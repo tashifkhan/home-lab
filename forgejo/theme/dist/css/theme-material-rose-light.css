@@ -19,6 +19,11 @@
   --muted: #514347;
   --line: #d5c2c6;
   --accent: #8c4a60;
+  --link: #8c4a60;
+  --text-ok: #1e7549;
+  --text-danger: #ba1a1a;
+  --text-warn: #92400e;
+  --title-muted: #615659;
   --on-accent: #ffffff;
   --highlight: #ffd9e2;
   --on-highlight: #703349;

@@ -44,9 +44,9 @@
     motion: svg('<path d="M1.5 8h3l1.5-3 2 6 1.5-3h5"/>', 14),
     palette: svg('<path d="M8 1.5a6.5 6.5 0 1 0 0 13c.9 0 1.4-.6 1.4-1.3 0-.8-.6-1.1-.6-1.8 0-.7.6-1.2 1.3-1.2h1.6a2.8 2.8 0 0 0 2.8-2.8C14.5 4.1 11.6 1.5 8 1.5Z"/><circle cx="4.8" cy="7.2" r=".8" fill="currentColor" stroke="none"/><circle cx="7" cy="4.5" r=".8" fill="currentColor" stroke="none"/><circle cx="10.3" cy="4.9" r=".8" fill="currentColor" stroke="none"/>', 13),
   };
-  // Half ink, half accent: stands for the whole panel without a label.
+  // Half ink, half highlight: stands for the whole panel without a label.
   const MARK =
-    '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="var(--accent)"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/></svg>';
+    '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="var(--highlight)"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/></svg>';
 
   const root = document.documentElement;
   const signedIn = window.__crtSignedIn === true;

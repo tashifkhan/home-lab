@@ -12,13 +12,13 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 a {
-  color: var(--accent);
+  color: var(--link);
   text-underline-offset: 2px;
   text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
 a:hover {
-  color: var(--accent);
+  color: var(--link);
   text-decoration-color: var(--accent);
 }
 
@@ -40,7 +40,7 @@ a:hover {
 #navbar .item:hover,
 #navbar .item.active {
   background: var(--hover) !important;
-  color: var(--accent) !important;
+  color: var(--link) !important;
 }
 
 #navbar #navbar-logo:hover { background: transparent !important; }
@@ -155,7 +155,7 @@ a:hover {
 
 .ui.button:hover {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--link);
   background: var(--hover);
 }
 
@@ -182,8 +182,9 @@ a:hover {
   transform: none;
 }
 
-.ui.label,
-.ui.labels .label {
+/* Issue labels and topics carry their own color inline; leave those alone. */
+.ui.label:not([style*="background"]),
+.ui.labels .label:not([style*="background"]) {
   border-radius: var(--radius-control) !important;
   border: 1px solid var(--line) !important;
   background: var(--surface-2) !important;
@@ -223,7 +224,7 @@ textarea:focus-visible,
   outline-offset: 2px;
 }
 
-.ui.menu,
+.ui.menu:not(.secondary):not(.text),
 .ui.dropdown .menu,
 .ui.popup,
 .tippy-box {
@@ -268,11 +269,11 @@ overflow-menu .overflow-menu-items > .item {
 
 overflow-menu .overflow-menu-items > .item:hover {
   background: var(--hover) !important;
-  color: var(--accent) !important;
+  color: var(--link) !important;
 }
 
 overflow-menu .overflow-menu-items > .item.active {
-  color: var(--accent) !important;
+  color: var(--link) !important;
   border-bottom-color: var(--accent) !important;
 }
 
@@ -326,7 +327,7 @@ overflow-menu .overflow-menu-items > .item.active {
   height: 32px;
   border-radius: 9px;
   background: color-mix(in srgb, var(--accent) 10%, var(--surface));
-  color: var(--accent);
+  color: var(--link);
 }
 
 .page-content.profile .flex-list:not(#activity-feed) > .flex-item > .flex-item-leading svg,
@@ -412,6 +413,115 @@ overflow-menu .overflow-menu-items > .item.active {
   font-size: 11px;
 }
 
+/* Secondary and text menus are bars of links, not popovers. The Actions
+   filter bar was drawn as an empty card. */
+.ui.secondary.menu:not(.pointing),
+.ui.text.menu {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Colored status labels (Open, Merged, Stable, Closed…). The neutral label
+   rule above flattened their background to surface-2 but kept white text,
+   so they vanished on light themes. They become tinted chips instead. */
+.ui.label.red { --tone: var(--color-red); }
+.ui.label.orange { --tone: var(--color-orange); }
+.ui.label.yellow { --tone: var(--color-yellow); }
+.ui.label.olive,
+.ui.label.green { --tone: var(--color-green); }
+.ui.label.teal { --tone: var(--color-cyan); }
+.ui.label.blue { --tone: var(--color-blue); }
+.ui.label.violet,
+.ui.label.purple { --tone: var(--color-purple); }
+.ui.label.pink { --tone: var(--color-pink); }
+.ui.label.brown { --tone: var(--color-brown); }
+.ui.label.grey { --tone: var(--muted); }
+.ui.label.black { --tone: var(--ink); }
+.ui.label.primary { --tone: var(--link); }
+
+.ui.label:is(.red, .orange, .yellow, .olive, .green, .teal, .blue, .violet, .purple, .pink, .brown, .grey, .black, .primary):not([style*="background"]) {
+  background: color-mix(in srgb, var(--tone) 13%, var(--surface)) !important;
+  border-color: color-mix(in srgb, var(--tone) 45%, var(--line)) !important;
+  color: var(--tone) !important;
+}
+
+.ui.label:is(.red, .orange, .yellow, .olive, .green, .teal, .blue, .violet, .purple, .pink, .brown, .grey, .black, .primary) svg {
+  color: inherit;
+}
+
+/* Watch / Star / Fork and their counts are one control. The wrapper is also
+   a .ui.button, so it picked up its own border and fill and the two halves
+   read as separate pills. */
+html[data-theme] .ui.labeled.button {
+  display: inline-flex;
+  align-items: stretch;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+html[data-theme] .ui.labeled.button > .button {
+  margin: 0 !important;
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme] .ui.labeled.button > .label {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0 0 -1px !important;
+  padding-inline: 10px !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 0 var(--button-radius) var(--button-radius) 0 !important;
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  font-size: 12px;
+}
+
+html[data-theme] .ui.labeled.button > .label:hover {
+  color: var(--link) !important;
+  border-color: var(--accent) !important;
+}
+
+/* Text inside the title bar takes the bar's own colors. Dump and sleeck use
+   an ink bar in light mode, where black author names and grey timestamps
+   disappeared (comment headers, the sign-in footer box). */
+.page-content .ui.attached.header :is(a:not(.ui.button):not(.label), .text.black, .author) {
+  color: var(--title-fg) !important;
+}
+
+.page-content .ui.attached.header :is(.text.grey, .muted-links, .text.light, relative-time) {
+  color: var(--title-muted) !important;
+}
+
+/* Code search hits keep their syntax color on a highlight that was tuned for
+   the stock theme; give them ink on a theme tint instead. */
+.search-highlight,
+.code-view .search-highlight,
+.lines-code .search-highlight {
+  background: color-mix(in srgb, var(--highlight) 32%, var(--code-bg)) !important;
+  color: var(--ink) !important;
+  border-radius: 2px;
+}
+
+/* The active summary item (commits, branches…) was filled with --line,
+   which is a saturated pink in Bubblegum and left ink at 1.7:1. */
+.repository-summary .repository-menu .item.active {
+  background: var(--active) !important;
+  color: var(--ink) !important;
+}
+
+/* The language bar hangs under the summary strip; a card shadow on the strip
+   cut across it in the offset-shadow families. */
+.repository-summary .ui.segment,
+.repository-summary .repository-menu {
+  box-shadow: none !important;
+}
+
 /* ── Dump / zine ─────────────────────────────────────────────────────────── */
 
 html[data-theme^="dump"] h1,
@@ -463,6 +573,16 @@ html[data-theme^="dump"] .page-content.explore .flex-item {
   box-shadow: 3px 3px 0 var(--ink);
 }
 
+html[data-theme^="dump"] .ui.labeled.button > .label {
+  border: 2px solid var(--ink) !important;
+  margin-left: -2px !important;
+  font-family: var(--font-mono);
+}
+
+html[data-theme^="dump"] .ui.labeled.button:not(.disabled):not(:has(> .button:disabled)) {
+  box-shadow: 3px 3px 0 var(--ink) !important;
+}
+
 /* ── sleeck ──────────────────────────────────────────────────────────────── */
 
 html[data-theme^="sleeck"] h1,
@@ -499,6 +619,16 @@ html[data-theme^="sleeck"] .ui.segment,
 html[data-theme^="sleeck"] .page-content.profile .flex-list:not(#activity-feed) > .flex-item,
 html[data-theme^="sleeck"] .page-content.explore .flex-item {
   box-shadow: 5px 5px 0 var(--ink);
+}
+
+html[data-theme^="sleeck"] .ui.labeled.button > .label {
+  border: 3px solid var(--ink) !important;
+  margin-left: -3px !important;
+  font-family: var(--font-mono);
+}
+
+html[data-theme^="sleeck"] .ui.labeled.button:not(.disabled):not(:has(> .button:disabled)) {
+  box-shadow: 5px 5px 0 var(--ink) !important;
 }
 
 /* ── Simple ──────────────────────────────────────────────────────────────── */

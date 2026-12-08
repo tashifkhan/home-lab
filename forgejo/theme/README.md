@@ -32,6 +32,11 @@ The script:
 
 - `tokens.mjs` — the only file to edit for palette changes. Material expands
   through `@material/material-color-utilities` at build time.
+- `build.mjs` fits text tokens to their backgrounds. `--accent` stays the
+  brand color for fills. `--link`, `--muted`, `--text-ok/danger/warn`,
+  `--title-muted` and the six `--syn-*` colors get pushed toward black or
+  white until they read at 4.5:1 on paper, surface, surface-2 and code-bg.
+  `check.mjs` fails the build if any of those pairs drops below 4.5.
 - `src/base.css` — semantic tokens → Forgejo variables.
 - `src/chrome.css` — components and family flourishes.
 - `src/chroma.css` — syntax, diff and console colors.

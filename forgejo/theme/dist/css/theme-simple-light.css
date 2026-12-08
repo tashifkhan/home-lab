@@ -19,6 +19,11 @@
   --muted: #5f6673;
   --line: #cfd6dd;
   --accent: #c94f1f;
+  --link: #b1461b;
+  --text-ok: #1e7549;
+  --text-danger: #b42318;
+  --text-warn: #92400e;
+  --title-muted: #6b6c6c;
   --on-accent: #ffffff;
   --highlight: #c94f1f;
   --on-highlight: #ffffff;
@@ -43,7 +48,7 @@
   --display-tracking: -0.015em;
   --ui-letter: 0;
   --button-transform: none;
-  --syn-keyword: #c94f1f;
+  --syn-keyword: #b5471c;
   --syn-string: #1f7a4c;
   --syn-number: #8b5000;
   --syn-comment: #5f6673;

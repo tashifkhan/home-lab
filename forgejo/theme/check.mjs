@@ -84,6 +84,8 @@ for (const slug of expected) {
     "highlight",
     "on-highlight",
     "code-bg",
+    "link",
+    "title-muted",
     "radius-card",
     "font-ui",
     "font-mono",
@@ -97,6 +99,17 @@ for (const slug of expected) {
     ["muted/paper", vars.muted, vars.paper, 4.5],
     ["on-highlight/highlight", vars["on-highlight"], vars.highlight, 4.5],
     ["accent/paper", vars.accent, vars.paper, 3],
+    // Text tokens build.mjs fits to every background they land on.
+    ...["paper", "surface", "surface-2", "code-bg"].flatMap((bg) => [
+      [`link/${bg}`, vars.link, vars[bg], 4.5],
+      [`muted/${bg}`, vars.muted, vars[bg], 4.5],
+      [`text-ok/${bg}`, vars["text-ok"], vars[bg], 4.5],
+      [`text-danger/${bg}`, vars["text-danger"], vars[bg], 4.5],
+      [`text-warn/${bg}`, vars["text-warn"], vars[bg], 4.5],
+    ]),
+    ...["keyword", "string", "number", "comment", "function", "type"].map((k) => [`syn-${k}/code-bg`, vars[`syn-${k}`], vars["code-bg"], 4.5]),
+    ["title-fg/title-bg", vars["title-fg"], vars["title-bg"], 4.5],
+    ["title-muted/title-bg", vars["title-muted"], vars["title-bg"], 4.5],
   ];
   for (const [label, a, b, min] of pairs) {
     const ratio = contrast(a, b);
