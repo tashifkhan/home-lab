@@ -8,7 +8,55 @@ import { families, materialBase, MATERIAL_SEEDS } from "./tokens.mjs";
 const here = dirname(fileURLToPath(import.meta.url));
 const dist = join(here, "dist");
 
-const KEBAB = (value) => value.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+/* Contrast fitting. Brand colors stay as written for fills; text that sits on
+   the theme's backgrounds (links, syntax, muted copy) is nudged toward black
+   or white until it reads at `min` against every background it lands on. */
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const toHex = (c) => `#${c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
+const luminance = (hex) => {
+  const [r, g, b] = rgb(hex).map((v) => {
+    v /= 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+export const contrast = (a, b) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+const mix = (a, b, t) => toHex(rgb(a).map((v, i) => v + (rgb(b)[i] - v) * t));
+
+function fit(fg, backgrounds, min) {
+  if (!/^#[0-9a-f]{6}$/i.test(fg)) return fg;
+  const bgs = backgrounds.filter((bg) => /^#[0-9a-f]{6}$/i.test(bg));
+  const worst = (c) => Math.min(...bgs.map((bg) => contrast(c, bg)));
+  if (worst(fg) >= min) return fg;
+  const darkBg = bgs.reduce((sum, bg) => sum + luminance(bg), 0) / bgs.length < 0.18;
+  const target = darkBg ? "#ffffff" : "#000000";
+  for (let t = 0.02; t <= 1; t += 0.02) {
+    const next = mix(fg, target, t);
+    if (worst(next) >= min) return next;
+  }
+  return target;
+}
+
+/* Derive the text-on-background tokens from a palette. */
+function finish(tokens) {
+  const grounds = [tokens.paper, tokens.surface, tokens.surface2, tokens.codeBg];
+  const syntax = Object.fromEntries(
+    Object.entries(tokens.syntax).map(([key, value]) => [key, fit(value, [tokens.codeBg, tokens.surface], 5)]),
+  );
+  return {
+    ...tokens,
+    link: fit(tokens.accent, grounds, 4.6),
+    muted: fit(tokens.muted, grounds, 4.6),
+    textOk: fit(tokens.ok, grounds, 4.6),
+    textDanger: fit(tokens.danger, grounds, 4.6),
+    textWarn: fit(tokens.warn, grounds, 4.6),
+    titleMuted: fit(mix(tokens.titleFg, tokens.titleBg, 0.3), [tokens.titleBg], 4.6),
+    syntax,
+  };
+}
 
 function materialTokens(seed, dark) {
   const source = Hct.fromInt(argbFromHex(seed.hex));
@@ -90,6 +138,11 @@ function themeCss({ family, slug, name, dark, tokens }) {
     ["--muted", tokens.muted],
     ["--line", tokens.line],
     ["--accent", tokens.accent],
+    ["--link", tokens.link],
+    ["--text-ok", tokens.textOk],
+    ["--text-danger", tokens.textDanger],
+    ["--text-warn", tokens.textWarn],
+    ["--title-muted", tokens.titleMuted],
     ["--on-accent", tokens.onAccent],
     ["--highlight", tokens.highlight],
     ["--on-highlight", tokens.onHighlight],
@@ -180,7 +233,7 @@ async function main() {
       themes.push({ slug, name: family.name, mode: dark ? "dark" : "light" });
       await writeFile(
         join(dist, "css", `theme-${slug}.css`),
-        themeCss({ family: family.slug, slug, name: family.name, dark, tokens: family[dark ? "dark" : "light"] }),
+        themeCss({ family: family.slug, slug, name: family.name, dark, tokens: finish(family[dark ? "dark" : "light"]) }),
       );
     }
   }
@@ -191,7 +244,7 @@ async function main() {
       themes.push({ slug, name: `Material · ${seed.name}`, mode: dark ? "dark" : "light" });
       await writeFile(
         join(dist, "css", `theme-${slug}.css`),
-        themeCss({ family: "material", slug, name: `Material · ${seed.name}`, dark, tokens: materialTokens(seed, dark) }),
+        themeCss({ family: "material", slug, name: `Material · ${seed.name}`, dark, tokens: finish(materialTokens(seed, dark)) }),
       );
     }
   }

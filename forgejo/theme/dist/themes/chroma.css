@@ -4,6 +4,20 @@
 /* Chroma + diff + console. The stock theme hardcodes these, so every custom
    theme overrides them from the same six syntax tokens. */
 
+/* Anything the token groups below miss falls back to ink, not the stock
+   theme's fixed hex (operators were #d73a49 at 2.7:1 on sleeck). */
+.chroma,
+.chroma .n,
+.chroma .nx,
+.chroma .p,
+.chroma .py,
+.chroma .ge {
+  color: var(--ink);
+}
+
+.chroma .o,
+.chroma .cp,
+.chroma .cpf,
 .chroma .k,
 .chroma .kc,
 .chroma .kd,
@@ -27,6 +41,7 @@
 .chroma .sr,
 .chroma .ss,
 .chroma .sx,
+.chroma .sa,
 .chroma .dl {
   color: var(--syn-string);
 }
@@ -54,12 +69,18 @@
 
 .chroma .nf,
 .chroma .fm,
+.chroma .bp,
+.chroma .nd,
+.chroma .ne,
+.chroma .nl,
 .chroma .na,
 .chroma .nb {
   color: var(--syn-function);
 }
 
 .chroma .nc,
+.chroma .ni,
+.chroma .no,
 .chroma .nn,
 .chroma .nt,
 .chroma .nv,
@@ -70,27 +91,30 @@
 }
 
 .chroma .gd {
-  color: var(--danger);
+  color: var(--text-danger);
   background: color-mix(in srgb, var(--danger) 12%, transparent);
 }
 
 .chroma .gi {
-  color: var(--ok);
+  color: var(--text-ok);
   background: color-mix(in srgb, var(--ok) 12%, transparent);
 }
 
 .chroma .gh,
 .chroma .gu {
-  color: var(--accent);
+  color: var(--link);
 }
 
-.chroma .gp {
+.chroma .gp,
+.chroma .go,
+.chroma .w {
   color: var(--muted);
 }
 
 .chroma .err,
-.chroma .gr {
-  color: var(--danger);
+.chroma .gr,
+.chroma .gt {
+  color: var(--text-danger);
 }
 
 .code-view .lines-code,

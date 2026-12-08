@@ -179,7 +179,7 @@
 .crt-dock__mode[aria-checked="true"] {
   border-color: color-mix(in srgb, var(--accent) 40%, transparent);
   background: color-mix(in srgb, var(--accent) 12%, var(--surface));
-  color: var(--accent);
+  color: var(--link, var(--accent));
 }
 
 /* ---- families ---- */

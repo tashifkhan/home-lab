@@ -19,6 +19,11 @@
   --muted: #5c564e;
   --line: #d9d2c3;
   --accent: #191713;
+  --link: #191713;
+  --text-ok: #1d7347;
+  --text-danger: #b63737;
+  --text-warn: #92400e;
+  --title-muted: #b4b1aa;
   --on-accent: #f6f3ea;
   --highlight: #f2e14c;
   --on-highlight: #191713;
@@ -43,10 +48,10 @@
   --display-tracking: 0.015em;
   --ui-letter: 0;
   --button-transform: uppercase;
-  --syn-keyword: #c2410c;
-  --syn-string: #1f7a4c;
-  --syn-number: #b45309;
-  --syn-comment: #857f7b;
+  --syn-keyword: #a7380a;
+  --syn-string: #1b6b43;
+  --syn-number: #9b4708;
+  --syn-comment: #625e5b;
   --syn-function: #2447c7;
-  --syn-type: #7c3aed;
+  --syn-type: #7235da;
 }
