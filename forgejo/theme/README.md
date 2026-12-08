@@ -62,4 +62,7 @@ The script:
   later added, it can take over; the header check is harmless.
 - `?tab=activity` is skipped by the custom heatmap because Forgejo already
   renders one there.
-- Theme CSS URLs carry Forgejo's version query; hard-refresh after a deploy.
+- The theme CSS URL carries Forgejo's version query, which only changes on a
+  Forgejo upgrade. Its `@import`s carry a hash of the shared CSS, so a deploy
+  reaches browsers without a hard refresh. Bump the `?v=` in the templates
+  when `profile.*` or `settings-dock.*` change.

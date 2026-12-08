@@ -187,8 +187,8 @@
   .crt-heatmap__cell { width: 9px; height: 9px; }
 }
 
-html[data-theme^="dump"] .crt-profile { box-shadow: 3px 3px 0 var(--ink); }
-html[data-theme^="sleeck"] .crt-profile { box-shadow: 5px 5px 0 var(--ink); }
+html[data-theme^="dump"] .crt-profile { box-shadow: 3px 3px 0 var(--shadow-ink, var(--ink)); }
+html[data-theme^="sleeck"] .crt-profile { box-shadow: 5px 5px 0 var(--shadow-ink, var(--ink)); }
 html[data-theme^="simple"] .crt-profile { box-shadow: none; }
 html[data-theme^="material"] .crt-profile { border-radius: 16px; }
 

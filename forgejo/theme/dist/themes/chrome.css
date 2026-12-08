@@ -121,12 +121,6 @@ a:hover {
   text-transform: none;
 }
 
-.ui.attached.segment,
-.ui.attached.header + .ui.segment {
-  border-color: var(--line) !important;
-  border-radius: 0 0 var(--radius-card) var(--radius-card) !important;
-  background: var(--surface) !important;
-}
 
 .ui.segment,
 .ui.card,
@@ -136,6 +130,65 @@ a:hover {
   border: var(--border-card) !important;
   border-radius: var(--radius-card) !important;
   box-shadow: var(--shadow-card) !important;
+}
+
+/* Attached segments stack into one card: rounded only at the outer ends,
+   square where two parts meet. The old rule rounded every attached
+   segment's bottom, so a box sitting under a search bar showed a rounded
+   corner butting into a square one. */
+.ui.attached.segment {
+  border-color: var(--line) !important;
+  border-radius: 0 !important;
+  background: var(--surface) !important;
+}
+
+.ui.top.attached.segment {
+  border-radius: var(--radius-card) var(--radius-card) 0 0 !important;
+}
+
+.ui.attached.segment:not(.top):not(:has(+ .ui.attached)),
+.ui.bottom.attached.segment,
+.ui.attached.header + .ui.segment:not(.attached) {
+  border-radius: 0 0 var(--radius-card) var(--radius-card) !important;
+}
+
+.ui.top.attached.segment:not(:has(+ .ui.attached)) {
+  border-radius: var(--radius-card) !important;
+}
+
+/* Only the last part of a stack casts the shadow. */
+.ui.attached:has(+ .ui.attached) {
+  box-shadow: none !important;
+}
+
+/* A segment group is one card. Its parts drew their own border, radius and
+   shadow inside the group's, so the repo summary showed two outlines. */
+.ui.segments {
+  background: var(--surface) !important;
+  border: var(--border-card) !important;
+  border-radius: var(--radius-card) !important;
+  box-shadow: var(--shadow-card) !important;
+  overflow: clip;
+}
+
+.ui.segments > .ui.segment,
+.ui.segments > details > .ui.segment {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.ui.segments > .ui.segment + .ui.segment {
+  border-top: 1px solid var(--line) !important;
+}
+
+/* A card inside a card keeps a hairline and nothing else. */
+.ui.segment .ui.segment:not(.attached),
+.ui.segment .ui.message,
+.ui.segment .ui.card {
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius-control) !important;
+  box-shadow: none !important;
 }
 
 .ui.divider { border-color: var(--line) !important; }
@@ -224,20 +277,106 @@ textarea:focus-visible,
   outline-offset: 2px;
 }
 
-.ui.menu:not(.secondary):not(.text),
-.ui.dropdown .menu,
-.ui.popup,
-.tippy-box {
+/* Menus that sit in the page (side menus, pagination) are cards. */
+.ui.menu:not(.secondary):not(.text) {
   background: var(--surface) !important;
   border: 1px solid var(--line) !important;
   border-radius: var(--radius-control) !important;
   box-shadow: var(--shadow-card) !important;
 }
 
+/* Popovers float above the page: the navbar's avatar and "+" menus
+   (details.dropdown), Fomantic dropdowns, popups and tippy boxes. They used
+   the page color with a hairline and a 14% black shadow, which on dark
+   themes left the menu text floating over the page with no edge. */
+details.dropdown > .content,
+.ui.dropdown .menu,
+.ui.popup,
+.tippy-box {
+  background: var(--pop) !important;
+  border: 1px solid color-mix(in srgb, var(--line) 70%, var(--ink)) !important;
+  border-radius: var(--radius-card) !important;
+  box-shadow: var(--shadow-pop) !important;
+  color: var(--ink);
+}
+
+details.dropdown > .content {
+  margin-top: 6px;
+  padding: 6px;
+  min-width: 220px;
+}
+
+details.dropdown > .content > .header {
+  padding: 6px 10px 8px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+details.dropdown > .content > .header strong {
+  color: var(--ink);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+details.dropdown > .content > hr {
+  margin: 6px -6px !important;
+  border: 0;
+  height: 1px;
+  background: var(--line) !important;
+}
+
+details.dropdown > .content > ul > li > :is(a, button) {
+  min-height: 34px !important;
+  padding-inline: 10px !important;
+  border-radius: var(--radius-control) !important;
+  color: var(--ink) !important;
+  font-size: 13px;
+}
+
+details.dropdown > .content > ul > li > :is(a, button) svg {
+  color: var(--muted);
+}
+
+details.dropdown > .content > ul > li > :is(a, button):hover,
+details.dropdown > .content > ul > li:focus-within > :is(a, button) {
+  background: var(--hover) !important;
+  color: var(--ink) !important;
+}
+
+details.dropdown > .content > ul > li > :is(a, button):hover svg {
+  color: var(--link);
+}
+
+details.dropdown > .content > ul > li > a.active {
+  background: var(--active) !important;
+  color: var(--link) !important;
+}
+
+details.dropdown > .content > ul > li > a.active svg {
+  color: var(--link);
+}
+
+#navbar details.dropdown > summary {
+  border-radius: var(--radius-control) !important;
+  margin-block: 6px;
+}
+
+#navbar details.dropdown > summary img.avatar {
+  border-radius: 6px;
+}
+
 .ui.dropdown .menu > .item:hover,
 .ui.menu .dropdown.item .menu .item:hover {
-  background: var(--accent) !important;
-  color: var(--on-accent) !important;
+  background: var(--hover) !important;
+  color: var(--ink) !important;
+}
+
+.ui.dropdown .menu > .item.active,
+.ui.dropdown .menu > .item.selected {
+  background: var(--active) !important;
+  color: var(--link) !important;
 }
 
 /* Tab strips are layout, not popovers: no card, one hairline underneath.
@@ -295,22 +434,27 @@ overflow-menu .overflow-menu-items > .item.active {
 .ui.table > tbody > tr > td { border-color: var(--line) !important; }
 .ui.table > tbody > tr:hover { background: var(--hover) !important; }
 
+/* ── Repo and user listings (profile, explore) ─────────────────────────────
+   Cards in an auto-fill grid. A repo card is its own grid: icon and name on
+   top, the description clamped to two lines, and a footer row with language,
+   stars and forks on the left and "Updated" on the right. The footer sits on
+   the last row, so cards in one row line up however long the text is.
+   Forgejo nests the parts in .flex-item-main / .flex-item-header; both are
+   display: contents so their children can take grid cells. */
+
 .page-content.profile .flex-list:not(#activity-feed),
 .page-content.explore .flex-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 14px;
   border: 0;
 }
 
 .page-content.profile .flex-list:not(#activity-feed) > .flex-item,
 .page-content.explore .flex-list > .flex-item {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
   min-width: 0;
-  padding: 16px;
+  padding: 16px 18px;
   border: var(--border-card);
   background: var(--surface);
   border-radius: var(--radius-card);
@@ -318,65 +462,238 @@ overflow-menu .overflow-menu-items > .item.active {
   transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
 }
 
-/* The repo icon sits in a small tinted tile instead of floating at 24px. */
+.page-content.profile .flex-list:not(#activity-feed) > .flex-item:hover,
+.page-content.explore .flex-list > .flex-item:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+}
+
+.page-content.profile .flex-list:not(#activity-feed) > .flex-item:has(> .flex-item-main > .flex-item-header),
+.page-content.explore .flex-list > .flex-item:has(> .flex-item-main > .flex-item-header) {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    "icon title title"
+    "desc desc  desc"
+    "meta meta  time";
+  row-gap: 12px;
+  column-gap: 0;
+  align-items: start;
+  align-content: stretch;
+}
+
+.page-content.profile .flex-list:not(#activity-feed) > .flex-item:has(> .flex-item-main > .flex-item-header) > .flex-item-main,
+.page-content.explore .flex-list > .flex-item:has(> .flex-item-main > .flex-item-header) > .flex-item-main,
+.page-content.profile .flex-list:not(#activity-feed) > .flex-item:has(> .flex-item-main > .flex-item-header) .flex-item-header,
+.page-content.explore .flex-list > .flex-item:has(> .flex-item-main > .flex-item-header) .flex-item-header {
+  display: contents;
+}
+
+/* The repo icon sits in a small tinted tile. */
 .page-content.profile .flex-list:not(#activity-feed) > .flex-item > .flex-item-leading,
 .page-content.explore .flex-list > .flex-item > .flex-item-leading {
+  grid-area: icon;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
   color: var(--link);
 }
 
 .page-content.profile .flex-list:not(#activity-feed) > .flex-item > .flex-item-leading svg,
 .page-content.explore .flex-list > .flex-item > .flex-item-leading svg {
-  width: 16px !important;
-  height: 16px !important;
+  width: 17px !important;
+  height: 17px !important;
 }
 
-.page-content.profile .flex-list:not(#activity-feed) > .flex-item > .flex-item-leading img,
-.page-content.explore .flex-list > .flex-item > .flex-item-leading img {
-  width: 32px !important;
-  height: 32px !important;
-  border-radius: 9px;
-}
-
-.page-content.profile .flex-list:not(#activity-feed) > .flex-item:hover,
-.page-content.explore .flex-list > .flex-item:hover {
-  transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
-  box-shadow: 0 14px 30px -20px color-mix(in srgb, var(--accent) 70%, transparent);
-}
-
-.page-content.profile .flex-list:not(#activity-feed) > .flex-item + .flex-item,
-.page-content.explore .flex-list > .flex-item + .flex-item {
-  border-top: var(--border-card);
-}
-
-.page-content.profile .flex-list:not(#activity-feed) .flex-item-title,
-.page-content.explore .flex-list .flex-item-title {
+.page-content.profile .flex-list:not(#activity-feed) > .flex-item:has(> .flex-item-main > .flex-item-header) .flex-item-title,
+.page-content.explore .flex-list > .flex-item:has(> .flex-item-main > .flex-item-header) .flex-item-title {
+  grid-area: title;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding-left: 12px;
   font-family: var(--font-display);
-  font-size: 17px;
+  font-size: 16px;
+  font-weight: var(--display-weight);
+  line-height: 1.25;
+}
+
+.page-content.profile .flex-list:not(#activity-feed) > .flex-item:has(> .flex-item-main > .flex-item-header) .flex-item-title > a.name,
+.page-content.explore .flex-list > .flex-item:has(> .flex-item-main > .flex-item-header) .flex-item-title > a.name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.page-content.profile .flex-list:not(#activity-feed) > .flex-item:has(> .flex-item-main > .flex-item-header):hover .flex-item-title > a.name,
+.page-content.explore .flex-list > .flex-item:has(> .flex-item-main > .flex-item-header):hover .flex-item-title > a.name {
+  color: var(--link);
+}
+
+/* Private / Archived / Template badges ride after the name. */
+.page-content.profile .flex-list:not(#activity-feed) > .flex-item:has(> .flex-item-main > .flex-item-header) .flex-item-title > span,
+.page-content.explore .flex-list > .flex-item:has(> .flex-item-main > .flex-item-header) .flex-item-title > span {
+  display: inline-flex;
+  flex: none;
+  gap: 4px;
+}
+
+.page-content.profile .flex-list:not(#activity-feed) > .flex-item:has(> .flex-item-main > .flex-item-header) .flex-item-title .ui.label,
+.page-content.explore .flex-list > .flex-item:has(> .flex-item-main > .flex-item-header) .flex-item-title .ui.label {
+  margin: 0 !important;
+  padding: 2px 6px !important;
+  font-size: 10px;
+  font-family: var(--font-ui);
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0.01em;
+  color: var(--muted) !important;
+}
+
+.page-content.profile .flex-list:not(#activity-feed) > .flex-item:has(> .flex-item-main > .flex-item-header) .flex-item-body,
+.page-content.explore .flex-list > .flex-item:has(> .flex-item-main > .flex-item-header) .flex-item-body {
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.page-content.profile .flex-list:not(#activity-feed) > .flex-item:has(> .flex-item-main > .flex-item-header) .flex-item-body:not(:last-child),
+.page-content.explore .flex-list > .flex-item:has(> .flex-item-main > .flex-item-header) .flex-item-body:not(:last-child) {
+  grid-area: desc;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Footer: a hairline across both cells, language and counts on the left,
+   the update time on the right. */
+.page-content.profile .flex-list:not(#activity-feed) > .flex-item:has(> .flex-item-main > .flex-item-header) .flex-item-trailing,
+.page-content.explore .flex-list > .flex-item:has(> .flex-item-main > .flex-item-header) .flex-item-trailing,
+.page-content.profile .flex-list:not(#activity-feed) > .flex-item:has(> .flex-item-main > .flex-item-header) .flex-item-body:last-child,
+.page-content.explore .flex-list > .flex-item:has(> .flex-item-main > .flex-item-header) .flex-item-body:last-child {
+  align-self: stretch;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.page-content.profile .flex-list:not(#activity-feed) > .flex-item:has(> .flex-item-main > .flex-item-header) .flex-item-trailing,
+.page-content.explore .flex-list > .flex-item:has(> .flex-item-main > .flex-item-header) .flex-item-trailing {
+  grid-area: meta;
+  /* One line, so its hairline meets the time cell's. Language names that
+     don't fit get cut, not wrapped. */
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.page-content.profile .flex-list:not(#activity-feed) > .flex-item:has(> .flex-item-main > .flex-item-header) .flex-item-trailing a,
+.page-content.explore .flex-list > .flex-item:has(> .flex-item-main > .flex-item-header) .flex-item-trailing a {
+  color: var(--muted) !important;
+  gap: 5px;
+}
+
+.page-content.profile .flex-list:not(#activity-feed) > .flex-item:has(> .flex-item-main > .flex-item-header) .flex-item-trailing a:hover,
+.page-content.explore .flex-list > .flex-item:has(> .flex-item-main > .flex-item-header) .flex-item-trailing a:hover {
+  color: var(--link) !important;
+}
+
+.page-content.profile .flex-list:not(#activity-feed) > .flex-item:has(> .flex-item-main > .flex-item-header) .flex-item-trailing .color-icon,
+.page-content.explore .flex-list > .flex-item:has(> .flex-item-main > .flex-item-header) .flex-item-trailing .color-icon {
+  width: 9px;
+  height: 9px;
+  margin-right: 1px !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--surface) 70%, transparent);
+}
+
+.page-content.profile .flex-list:not(#activity-feed) > .flex-item:has(> .flex-item-main > .flex-item-header) .flex-item-body:last-child,
+.page-content.explore .flex-list > .flex-item:has(> .flex-item-main > .flex-item-header) .flex-item-body:last-child {
+  grid-area: time;
+  padding-left: 12px;
+  white-space: nowrap;
+  text-align: right;
+}
+
+/* A repo without a description has one body: the time. */
+.page-content.profile .flex-list:not(#activity-feed) > .flex-item:has(> .flex-item-main > .flex-item-header) .flex-item-body:only-of-type,
+.page-content.explore .flex-list > .flex-item:has(> .flex-item-main > .flex-item-header) .flex-item-body:only-of-type {
+  grid-area: time;
+}
+
+/* User and organization cards: avatar left, name and details beside it. */
+.page-content.profile .flex-list:not(#activity-feed) > .flex-item:not(:has(> .flex-item-main > .flex-item-header)),
+.page-content.explore .flex-list > .flex-item:not(:has(> .flex-item-main > .flex-item-header)) {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  grid-template-areas:
+    "icon title"
+    "icon body";
+  column-gap: 14px;
+  row-gap: 4px;
+  align-items: center;
+}
+
+.page-content.profile .flex-list:not(#activity-feed) > .flex-item:not(:has(> .flex-item-main > .flex-item-header)) > .flex-item-main,
+.page-content.explore .flex-list > .flex-item:not(:has(> .flex-item-main > .flex-item-header)) > .flex-item-main {
+  display: contents;
+}
+
+.page-content.profile .flex-list:not(#activity-feed) > .flex-item:not(:has(> .flex-item-main > .flex-item-header)) > .flex-item-leading,
+.page-content.explore .flex-list > .flex-item:not(:has(> .flex-item-main > .flex-item-header)) > .flex-item-leading {
+  width: 48px;
+  height: 48px;
+  background: none;
+}
+
+.page-content.profile .flex-list:not(#activity-feed) > .flex-item:not(:has(> .flex-item-main > .flex-item-header)) > .flex-item-leading img,
+.page-content.explore .flex-list > .flex-item:not(:has(> .flex-item-main > .flex-item-header)) > .flex-item-leading img {
+  width: 48px !important;
+  height: 48px !important;
+  border-radius: var(--radius-control);
+}
+
+.page-content.profile .flex-list:not(#activity-feed) > .flex-item:not(:has(> .flex-item-main > .flex-item-header)) .flex-item-title,
+.page-content.explore .flex-list > .flex-item:not(:has(> .flex-item-main > .flex-item-header)) .flex-item-title {
+  grid-area: title;
+  align-self: end;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: 16px;
   font-weight: var(--display-weight);
 }
 
-.page-content.profile .flex-list:not(#activity-feed) .flex-item-body,
-.page-content.explore .flex-list .flex-item-body {
-  color: var(--muted);
+.page-content.profile .flex-list:not(#activity-feed) > .flex-item:not(:has(> .flex-item-main > .flex-item-header)) .flex-item-title a,
+.page-content.explore .flex-list > .flex-item:not(:has(> .flex-item-main > .flex-item-header)) .flex-item-title a {
+  color: var(--ink) !important;
 }
 
-.page-content.profile .flex-list:not(#activity-feed) .flex-item-trailing,
-.page-content.explore .flex-list .flex-item-trailing {
-  justify-content: flex-start;
-  font-size: 11.5px;
+.page-content.profile .flex-list:not(#activity-feed) > .flex-item:not(:has(> .flex-item-main > .flex-item-header)) .flex-item-body,
+.page-content.explore .flex-list > .flex-item:not(:has(> .flex-item-main > .flex-item-header)) .flex-item-body {
+  grid-area: body;
+  align-self: start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
   color: var(--muted);
+  font-size: 12.5px;
 }
 
 #repo-files-table,
-#readme,
-.repository .ui.segment {
+#readme {
   border-radius: var(--radius-card) !important;
   border-color: var(--line) !important;
 }
@@ -539,17 +856,17 @@ html[data-theme^="dump"] .crt-profile__head h3 {
 html[data-theme^="dump"] .ui.button {
   border: 2px solid var(--ink);
   border-radius: 0 !important;
-  box-shadow: 3px 3px 0 var(--ink);
+  box-shadow: 3px 3px 0 var(--shadow-ink);
   font-family: var(--font-mono);
   font-size: 11px;
 }
 
 html[data-theme^="dump"] .ui.button:hover {
-  box-shadow: 4px 4px 0 var(--ink);
+  box-shadow: 4px 4px 0 var(--shadow-ink);
 }
 
 html[data-theme^="dump"] .ui.primary.button {
-  box-shadow: 3px 3px 0 var(--ink);
+  box-shadow: 3px 3px 0 var(--shadow-ink);
 }
 
 html[data-theme^="dump"] body::after {
@@ -568,9 +885,10 @@ html[data-theme^="dump"] body::after {
 }
 
 html[data-theme^="dump"] .ui.segment,
+html[data-theme^="dump"] .ui.segments,
 html[data-theme^="dump"] .page-content.profile .flex-list:not(#activity-feed) > .flex-item,
-html[data-theme^="dump"] .page-content.explore .flex-item {
-  box-shadow: 3px 3px 0 var(--ink);
+html[data-theme^="dump"] .page-content.explore .flex-list > .flex-item {
+  box-shadow: 3px 3px 0 var(--shadow-ink);
 }
 
 html[data-theme^="dump"] .ui.labeled.button > .label {
@@ -580,7 +898,7 @@ html[data-theme^="dump"] .ui.labeled.button > .label {
 }
 
 html[data-theme^="dump"] .ui.labeled.button:not(.disabled):not(:has(> .button:disabled)) {
-  box-shadow: 3px 3px 0 var(--ink) !important;
+  box-shadow: 3px 3px 0 var(--shadow-ink) !important;
 }
 
 /* ── sleeck ──────────────────────────────────────────────────────────────── */
@@ -599,7 +917,7 @@ html[data-theme^="sleeck"] .flex-item-title {
 html[data-theme^="sleeck"] .ui.button {
   border: 3px solid var(--ink);
   border-radius: 0 !important;
-  box-shadow: 5px 5px 0 var(--ink);
+  box-shadow: 5px 5px 0 var(--shadow-ink);
   font-family: var(--font-mono);
   text-transform: uppercase;
 }
@@ -607,18 +925,19 @@ html[data-theme^="sleeck"] .ui.button {
 html[data-theme^="sleeck"] .ui.button:hover {
   background: var(--highlight) !important;
   color: var(--on-highlight) !important;
-  box-shadow: 4px 4px 0 var(--ink);
+  box-shadow: 4px 4px 0 var(--shadow-ink);
 }
 
 html[data-theme^="sleeck"] .ui.primary.button {
   border-color: var(--ink);
-  box-shadow: 5px 5px 0 var(--ink);
+  box-shadow: 5px 5px 0 var(--shadow-ink);
 }
 
 html[data-theme^="sleeck"] .ui.segment,
+html[data-theme^="sleeck"] .ui.segments,
 html[data-theme^="sleeck"] .page-content.profile .flex-list:not(#activity-feed) > .flex-item,
-html[data-theme^="sleeck"] .page-content.explore .flex-item {
-  box-shadow: 5px 5px 0 var(--ink);
+html[data-theme^="sleeck"] .page-content.explore .flex-list > .flex-item {
+  box-shadow: 5px 5px 0 var(--shadow-ink);
 }
 
 html[data-theme^="sleeck"] .ui.labeled.button > .label {
@@ -628,7 +947,18 @@ html[data-theme^="sleeck"] .ui.labeled.button > .label {
 }
 
 html[data-theme^="sleeck"] .ui.labeled.button:not(.disabled):not(:has(> .button:disabled)) {
-  box-shadow: 5px 5px 0 var(--ink) !important;
+  box-shadow: 5px 5px 0 var(--shadow-ink) !important;
+}
+
+/* The offset-shadow families draw popovers the same way as their cards. */
+html[data-theme^="dump"] :is(details.dropdown > .content, .ui.dropdown .menu, .ui.popup) {
+  border: 2px solid var(--ink) !important;
+  box-shadow: 4px 4px 0 var(--shadow-ink) !important;
+}
+
+html[data-theme^="sleeck"] :is(details.dropdown > .content, .ui.dropdown .menu, .ui.popup) {
+  border: 3px solid var(--ink) !important;
+  box-shadow: 6px 6px 0 var(--shadow-ink) !important;
 }
 
 /* ── Simple ──────────────────────────────────────────────────────────────── */
