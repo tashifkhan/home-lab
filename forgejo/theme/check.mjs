@@ -63,10 +63,10 @@ for (const slug of expected) {
 
   for (const needle of [
     './theme-forgejo-',
-    '../themes/fonts.css',
-    '../themes/base.css',
-    '../themes/chrome.css',
-    '../themes/chroma.css',
+    '../themes/fonts.css?v=',
+    '../themes/base.css?v=',
+    '../themes/chrome.css?v=',
+    '../themes/chroma.css?v=',
   ]) {
     if (!css.includes(needle)) failures.push(`${slug}: missing import ${needle}`);
   }
