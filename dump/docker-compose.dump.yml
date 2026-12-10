@@ -33,6 +33,40 @@ services:
       retries: 3
       start_period: 10s
 
+  # MCP server (dump-core docs/mcp.md): same image, dump-mcp instead of
+  # dump-api. Tailscale-only bind like the site; clients need a bearer token
+  # from mcp.env. Each deploy starts it on the deployed image. Restart it
+  # alone with `up -d --no-deps mcp`: without --no-deps compose also
+  # recreates `dump` without the deploy override (search key, start grace).
+  mcp:
+    image: dump-lab:latest
+    container_name: dump-mcp
+    command: ["/usr/local/bin/dump-mcp", "http"]
+    depends_on:
+      dump:
+        condition: service_healthy
+    ports:
+      - "${TAILSCALE_IP}:4217:8090"
+    # DUMP_MCP_USER, DUMP_MCP_PASSWORD, DUMP_MCP_TOKENS (not in git)
+    env_file:
+      - mcp.env
+    environment:
+      DUMP_MCP_ADDR: ":8090"
+      DUMP_MCP_API_URL: http://dump:8080
+      DUMP_MCP_PUBLIC_URL: https://dump.taf.sh
+      DUMP_MCP_TZ: Asia/Kolkata
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 64m
+    cpus: 0.25
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8090/healthz"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
   # Headless Chrome for /sites/ captures. Only dump-api talks to it; no
   # ports are published.
   chrome:
