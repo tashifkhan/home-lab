@@ -91,8 +91,8 @@
   margin: 0 0 10px;
   font-family: var(--font-mono);
   font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: var(--muted);
 }
 
@@ -340,8 +340,8 @@ a.crt-term__name:hover { text-decoration: underline; }
   grid-area: k;
   font-family: var(--font-mono);
   font-size: 10.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: var(--muted);
 }
 
@@ -1076,8 +1076,8 @@ html:is([data-theme^="blueprint"], [data-theme^="sleeck"]) .crt-hero__title {
   justify-content: space-between;
   font-family: "IBM Plex Mono", ui-monospace, monospace;
   font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: #5f5956;
 }
 
@@ -1085,7 +1085,7 @@ html:is([data-theme^="blueprint"], [data-theme^="sleeck"]) .crt-hero__title {
   font-family: "Anton", "Inter Tight Variable", sans-serif;
   font-weight: 400;
   letter-spacing: 0.01em;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .crt-home-card--studio .crt-home-card__line { color: #4a4542; }
@@ -1480,7 +1480,7 @@ html:is([data-theme^="blueprint"], [data-theme^="sleeck"]) .crt-hero__title {
 .crt-hero__bubble { max-width: none; white-space: nowrap; }
 
 /* An eyebrow used as the section heading keeps eyebrow size. */
-h2.crt-eyebrow { font-weight: 400; letter-spacing: 0.06em; }
+h2.crt-eyebrow { font-weight: 400; letter-spacing: 0.01em; }
 
 /* Line the desk up with the landing's 1120px column. */
 .crt-desk > .ui.container {

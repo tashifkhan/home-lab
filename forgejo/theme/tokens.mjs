@@ -140,7 +140,7 @@ export const families = {
       displayWeight: "400",
       displayTracking: "0.015em",
       uiLetter: "0",
-      buttonTransform: "uppercase",
+      buttonTransform: "none",
       syntax: {
         keyword: "#c2410c",
         string: "#1f7a4c",
@@ -181,7 +181,7 @@ export const families = {
       displayWeight: "400",
       displayTracking: "0.015em",
       uiLetter: "0",
-      buttonTransform: "uppercase",
+      buttonTransform: "none",
       syntax: {
         keyword: "#fb923c",
         string: "#7ee2a8",
@@ -227,7 +227,7 @@ export const families = {
       displayWeight: "700",
       displayTracking: "-0.03em",
       uiLetter: "0.01em",
-      buttonTransform: "uppercase",
+      buttonTransform: "none",
       syntax: {
         keyword: "#000000",
         string: "#1f7a4c",
@@ -268,7 +268,7 @@ export const families = {
       displayWeight: "700",
       displayTracking: "-0.03em",
       uiLetter: "0.01em",
-      buttonTransform: "uppercase",
+      buttonTransform: "none",
       syntax: {
         keyword: "#c4f042",
         string: "#7ee2a8",
@@ -576,7 +576,7 @@ export const families = {
       displayWeight: "700",
       displayTracking: "-0.01em",
       uiLetter: "0",
-      buttonTransform: "uppercase",
+      buttonTransform: "none",
       syntax: {
         keyword: "#1d4ed8",
         string: "#15803d",
@@ -617,7 +617,7 @@ export const families = {
       displayWeight: "700",
       displayTracking: "-0.01em",
       uiLetter: "0",
-      buttonTransform: "uppercase",
+      buttonTransform: "none",
       syntax: {
         keyword: "#7cc4ff",
         string: "#7ee2a8",
