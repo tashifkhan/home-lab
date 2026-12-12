@@ -209,19 +209,32 @@ body[data-themes] .upload-picker .button-vue--vue-primary:hover {
 	background: var(--tafs-soft) !important;
 }
 
-/* breadcrumbs: one size for the whole trail, parents muted, current in ink */
+/* breadcrumbs: body-sized text, parents muted, the current folder in ink */
 body[data-themes] .files-list__breadcrumbs .vue-crumb .button-vue__text,
 body[data-themes] .files-list__breadcrumbs .vue-crumb > a,
 body[data-themes] .files-list__breadcrumbs .vue-crumb .button-vue {
-	font-family: var(--tafs-font-display);
-	font-weight: var(--tafs-display-weight);
-	font-size: 18px;
+	font-family: var(--font-face);
+	font-weight: 500;
+	font-size: 15px;
 	color: var(--tafs-muted) !important;
 }
 body[data-themes] .files-list__breadcrumbs .vue-crumb:last-child .button-vue__text,
 body[data-themes] .files-list__breadcrumbs .vue-crumb:last-child .button-vue,
 body[data-themes] .files-list__breadcrumbs .vue-crumb:last-child > a {
+	font-weight: 600;
 	color: var(--tafs-ink) !important;
+}
+
+/* One center line for the whole toolbar. The toolbar is 64px tall; the
+   sidebar toggle is pinned at top: 8px and the filter chips sit at the top
+   of their full-height container, so both start 15px above the rest. The
+   toggle is positioned against the card, whose toolbar starts 8px lower. */
+body[data-themes] .app-navigation-toggle-wrapper {
+	top: calc(8px + (64px - var(--default-clickable-area)) / 2) !important;
+}
+body[data-themes] [class*="fileListFilters"] {
+	align-items: center !important;
+	align-self: stretch;
 }
 
 /* filter buttons become outline chips */

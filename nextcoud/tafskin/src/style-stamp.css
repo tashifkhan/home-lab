@@ -71,3 +71,7 @@ html[data-reduce-motion] body[data-themes] .button-vue--vue-primary {
 	transition: none;
 	transform: none !important;
 }
+/* the card's 2px border pushes the toolbar down; move the toggle with it */
+body[data-themes] .app-navigation-toggle-wrapper {
+	top: calc(10px + (64px - var(--default-clickable-area)) / 2) !important;
+}
