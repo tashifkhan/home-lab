@@ -816,6 +816,29 @@ body[data-themes] #app-dashboard .statuses .user-status-menu-item {
 	color: var(--tafs-ink) !important;
 	backdrop-filter: none !important;
 }
+/* Selected rows in Nextcloud's shared list (Mail, Talk, Contacts, Deck):
+   the soft accent like the sidebar, not a full accent fill. Every rule for
+   the active row reads these two variables, so redefine them in place. */
+body[data-themes] .list-item__wrapper--active,
+body[data-themes] .list-item__wrapper.active {
+	--color-primary-element: var(--tafs-accent-soft);
+	--color-primary-element-hover: var(--tafs-accent-soft);
+	--color-primary-element-text: var(--tafs-on-accent-soft);
+}
+body[data-themes] .list-item__wrapper--active .list-item,
+body[data-themes] .list-item__wrapper.active .list-item {
+	border-radius: var(--border-radius-container) !important;
+}
+
+/* Mail: the open thread's subject is a title, not a display headline */
+body[data-themes] #mail-thread-header-fields h2 {
+	font-family: var(--font-face) !important;
+	font-size: 22px !important;
+	font-weight: 600 !important;
+	line-height: 1.3 !important;
+	letter-spacing: 0;
+}
+
 body[data-themes] .settings-section h2 {
 	font-size: 22px;
 }
