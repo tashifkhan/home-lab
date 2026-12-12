@@ -665,33 +665,33 @@ body[data-themes] .files-list--grid .files-list__row:not(:has(.files-list__row-i
 /* recommendations strip: one row of tiles. Nextcloud hides extra rows by
    giving the wrapping list a fixed height, so the tile height and the list
    height have to agree or the second text line gets cut off. */
-body[data-themes] #recommendations {
+body[data-themes] .files-list__header-recommendations #recommendations {
 	height: 76px !important;
 	padding-top: 8px !important;
 	row-gap: 12px !important;
 }
-body[data-themes] #recommendations .recommendation-item,
-body[data-themes] #recommendations .recommendation {
+body[data-themes] .files-list__header-recommendations #recommendations .recommendation-item,
+body[data-themes] .files-list__header-recommendations #recommendations .recommendation {
 	height: 64px !important;
 }
-body[data-themes] #recommendations .recommendation {
+body[data-themes] .files-list__header-recommendations #recommendations .recommendation {
 	align-items: center;
 	gap: 10px;
 	padding: 0 14px !important;
 	background: var(--tafs-soft) !important;
 	border-radius: var(--border-radius-container) !important;
 }
-body[data-themes] #recommendations .recommendation:hover {
+body[data-themes] .files-list__header-recommendations #recommendations .recommendation:hover {
 	background: var(--tafs-soft-hover) !important;
 }
-body[data-themes] #recommendations .details,
-body[data-themes] #recommendations .file-name,
-body[data-themes] #recommendations .description {
+body[data-themes] .files-list__header-recommendations #recommendations .details,
+body[data-themes] .files-list__header-recommendations #recommendations .file-name,
+body[data-themes] .files-list__header-recommendations #recommendations .description {
 	height: auto !important;
 	line-height: 1.35 !important;
 	min-width: 0;
 }
-body[data-themes] #recommendations .description {
+body[data-themes] .files-list__header-recommendations #recommendations .description {
 	color: var(--tafs-muted) !important;
 }
 /* drag and drop notice */
@@ -757,16 +757,60 @@ body[data-themes] .toastify.toast {
 }
 
 /* ── settings, dashboard, other apps ── */
-body[data-themes] #app-dashboard .panel,
-body[data-themes] #app-dashboard .statuses .status,
-body[data-themes] #app-dashboard .panel--header {
-	background: var(--tafs-card) !important;
-	backdrop-filter: none !important;
-	border-radius: var(--border-radius-container-large) !important;
+/* Dashboard: each widget is a card with a quiet header, like Drive's home.
+   The page itself drops the content card so the widgets stand on paper. */
+body[data-themes] #content.app-dashboard #app-content-vue {
+	background: transparent !important;
+	border: 0 !important;
+	box-shadow: none !important;
 }
-body[data-themes] #app-dashboard h2 {
+body[data-themes] #app-dashboard > h2 {
+	font-family: var(--tafs-font-display);
+	font-weight: var(--tafs-display-weight);
 	color: var(--tafs-ink) !important;
 	text-shadow: none !important;
+}
+body[data-themes] #app-dashboard .panel {
+	background: var(--tafs-card) !important;
+	border: var(--tafs-border-width) solid var(--tafs-line) !important;
+	border-radius: var(--border-radius-container-large) !important;
+	backdrop-filter: none !important;
+	box-shadow: none;
+	overflow: hidden;
+}
+body[data-themes] #app-dashboard .panel--header {
+	background: transparent !important;
+	backdrop-filter: none !important;
+	border-bottom: 1px solid var(--tafs-line);
+}
+body[data-themes] #app-dashboard .panel--header h2 {
+	font-family: var(--font-face) !important;
+	font-size: 16px !important;
+	font-weight: 600 !important;
+	color: var(--tafs-ink) !important;
+	text-shadow: none !important;
+	gap: 10px;
+	padding-block: 16px 14px !important;
+	height: auto !important;
+}
+body[data-themes] #app-dashboard .panel--header h2 > span,
+body[data-themes] #app-dashboard .panel--header h2 > img {
+	width: 22px !important;
+	height: 22px !important;
+	background-size: 22px !important;
+	margin: 0 10px 0 0 !important;
+	vertical-align: -5px;
+}
+body[data-themes] #app-dashboard .panel--content {
+	padding-top: 8px;
+}
+body[data-themes] #app-dashboard .panel--content li > a:hover,
+body[data-themes] #app-dashboard .panel--content .item-list__entry:hover,
+body[data-themes] #app-dashboard .panel--content .recommendation:hover {
+	background: var(--tafs-soft) !important;
+}
+body[data-themes] #app-dashboard .panel--content .recommendation {
+	border-radius: var(--border-radius-element);
 }
 body[data-themes] #app-dashboard .edit-panels,
 body[data-themes] #app-dashboard .statuses .user-status-menu-item {
