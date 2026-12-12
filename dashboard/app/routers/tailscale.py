@@ -33,6 +33,9 @@ async def tailscale_devices(
         return HTMLResponse("", status_code=401)
 
     fresh = request.query_params.get("fresh") in ("1", "true", "yes")
+    # Batteries are read fresh on page load (battery=1) and on manual refresh;
+    # the background poll takes the cached values.
+    fresh_battery = fresh or request.query_params.get("battery") in ("1", "true", "yes")
 
     async def devices_or_error():
         try:
@@ -42,7 +45,7 @@ async def tailscale_devices(
             return [], None, str(exc)
 
     (devices, checked_at, error), batteries = await asyncio.gather(
-        devices_or_error(), get_batteries()
+        devices_or_error(), get_batteries(force=fresh_battery)
     )
     online_count = sum(1 for d in devices if d["online"])
 

@@ -5,133 +5,73 @@
     {{ ui.head("arr.tashif.codes · home lab · home-server + MacBook Air") }}
 </head>
 
-{%- macro link_btn(label, url, display, variant) -%}
-{%- set is_local = variant == 'local' -%}
-<a href="{{ url }}" title="{{ url }}" target="_blank" rel="noopener noreferrer"
-   class="m3-btn m3-state {{ 'm3-btn--tonal' if is_local else 'm3-btn--filled' }}">
-    <span class="m3-btn__label">{{ label }}</span>
-    <span class="m3-btn__url">{{ display }}</span>
-    <span class="m3-btn__icon">{{ ui.icon('arrow' if is_local else 'external', 'w-4 h-4') }}</span>
-</a>
-{%- endmacro -%}
-
-{%- macro short_chip(svc) -%}
-<a href="{{ svc.short_path }}" title="{{ svc.short_path }} → {{ svc.target_url }}" target="_blank" rel="noopener noreferrer"
-   class="m3-chip">{{ svc.short_path }}</a>
-{%- endmacro -%}
-
-{%- macro status(svc) -%}
-<span class="svc-status m3-dot block m-2" title="Health"></span>
-{%- endmacro -%}
-
 {%- macro q(svc) -%}{{ ([svc.name, svc.app, svc.desc, svc.slug] + svc.aliases) | join(' ') | lower }}{%- endmacro -%}
 
-{%- macro card_v(svc, i) -%}
-<div class="m3-card m3-enter flex flex-col" style="--i: {{ i }}" data-svc="{{ svc.name | lower }}" data-q="{{ q(svc) }}">
-    <div class="flex items-start justify-between mb-4">
-        <div class="m3-shape m3-shape--{{ svc.num % 4 }}">{{ ui.icon(svc.icon, "w-6 h-6") }}</div>
-        {{ status(svc) }}
-    </div>
-    <div class="m3-title-lg">{{ svc.name }}</div>
-    <div class="m3-body m3-variant mt-1">{{ svc.app }} · {{ svc.desc }}</div>
-    <div class="flex items-center gap-2 mt-3 mb-4 min-w-0">
-        <span class="m3-mono text-[11px] m3-outline-text truncate">{{ svc.hosts_display }}</span>
-        {{ short_chip(svc) }}
-    </div>
-    <div class="flex flex-col gap-2 mt-auto">
-        {% if svc.has_local %}{{ link_btn("Local", svc.local_url, svc.local_display, "local") }}{% endif %}
-        {% if svc.has_public %}{{ link_btn("Public", svc.public_url, svc.public_display, "public") }}{% endif %}
-    </div>
-</div>
-{%- endmacro -%}
-
-{%- macro card_w(svc, i) -%}
-<div class="m3-card m3-enter flex flex-col lg:flex-row lg:items-center gap-4 sm:px-6" style="--i: {{ i }}" data-svc="{{ svc.name | lower }}" data-q="{{ q(svc) }}">
-    <div class="flex items-center gap-4 min-w-0 flex-1">
-        <div class="m3-shape m3-shape--{{ svc.num % 4 }}">{{ ui.icon(svc.icon, "w-6 h-6") }}</div>
-        <div class="min-w-0 flex-1">
-            <div class="flex items-baseline gap-2.5 min-w-0">
-                <span class="m3-title-lg shrink-0">{{ svc.name }}</span>
-                <span class="hidden sm:inline m3-body m3-variant truncate">{{ svc.app }} · {{ svc.desc }}</span>
-            </div>
-            <div class="sm:hidden m3-body m3-variant mt-0.5">{{ svc.app }} · {{ svc.desc }}</div>
-            <div class="flex items-center gap-2 mt-2 min-w-0">
-                <span class="m3-mono text-[11px] m3-outline-text truncate">{{ svc.hosts_display }}</span>
-                {{ short_chip(svc) }}
-            </div>
-        </div>
-        <div class="self-start lg:hidden">{{ status(svc) }}</div>
-    </div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full lg:w-[27rem] shrink-0 min-w-0">
-        {% if svc.has_local %}{{ link_btn("Local", svc.local_url, svc.local_display, "local") }}{% else %}<div class="hidden sm:block"></div>{% endif %}
-        {% if svc.has_public %}{{ link_btn("Public", svc.public_url, svc.public_display, "public") }}{% else %}<div class="hidden sm:block"></div>{% endif %}
-    </div>
-    <div class="hidden lg:block shrink-0">{{ status(svc) }}</div>
+{#- One service per row. The row opens the public URL when there is one, the
+    tailnet URL otherwise; the two small buttons on the right open either. -#}
+{%- macro svc_row(svc, i) -%}
+{%- set primary = svc.public_url if svc.has_public else svc.local_url -%}
+<div class="svc m3-enter" style="--i: {{ [i, 14] | min }}" data-svc="{{ svc.name | lower }}" data-q="{{ q(svc) }}" data-k="{{ ([svc.name, svc.slug] + svc.aliases) | join(' ') | lower }}">
+    <a class="svc__main m3-state" href="{{ primary }}" target="_blank" rel="noopener noreferrer" title="{{ primary }}">
+        <span class="m3-shape m3-shape--sm m3-shape--{{ svc.num % 4 }}">{{ ui.icon(svc.icon, "w-5 h-5") }}</span>
+        <span class="svc__text">
+            <span class="svc__name">{{ svc.name }}<span class="svc-status m3-dot" title="Health"></span></span>
+            <span class="svc__sub">{{ svc.app }} · {{ svc.desc }}</span>
+        </span>
+    </a>
+    <span class="svc__actions">
+        <a class="svc__slug" href="{{ svc.short_path }}" target="_blank" rel="noopener noreferrer" title="{{ svc.short_path }} → {{ svc.target_url }}">{{ svc.short_path }}</a>
+        {% if svc.has_local %}<a class="svc__btn m3-state" href="{{ svc.local_url }}" target="_blank" rel="noopener noreferrer" title="Tailnet · {{ svc.local_display }}" aria-label="Open {{ svc.name }} on tailnet">{{ ui.icon('network', 'w-[18px] h-[18px]') }}</a>{% endif %}
+        {% if svc.has_public %}<a class="svc__btn svc__btn--pub m3-state" href="{{ svc.public_url }}" target="_blank" rel="noopener noreferrer" title="Public · {{ svc.public_display }}" aria-label="Open {{ svc.name }} publicly">{{ ui.icon('globe', 'w-[18px] h-[18px]') }}</a>{% endif %}
+    </span>
 </div>
 {%- endmacro -%}
 
 {%- macro folder_chip(folder) -%}
 <a href="{{ folder.public_url }}" target="_blank" rel="noopener noreferrer"
    title="{{ folder.dir_display }}" class="m3-assist-chip m3-state"
-   data-q="{{ folder.name | lower }} folder drive" data-local="{{ folder.local_url }}" data-public="{{ folder.public_url }}" data-name="{{ folder.name }}">
+   data-q="{{ folder.name | lower }} folder drive" data-k="{{ folder.name | lower | replace(' ', '-') }}" data-local="{{ folder.local_url }}" data-public="{{ folder.public_url }}" data-name="{{ folder.name }}">
     {{ ui.icon('folder', 'm3-assist-chip__icon') }}{{ folder.name }}
 </a>
-{%- endmacro -%}
-
-{%- macro section_head(label, count) -%}
-<div class="m3-section-head">
-    <h2 class="m3-headline">{{ label }}</h2>
-    <span class="m3-count">{{ count }}</span>
-</div>
 {%- endmacro -%}
 
 <body class="m3">
 {{ ui.appbar('dashboard', 'Dashboard') }}
 
-<div class="m3-page">
-    <section class="m3-hero">
-        <h1 class="m3-display">arr<span class="m3-primary-text">.tashif</span>.codes</h1>
-        <div class="flex flex-wrap items-center gap-2 mt-5">
-            <span class="m3-pill m3-pill--tonal"><span id="health-dot" class="m3-dot"></span><span id="health-summary">Checking {{ total }} services…</span></span>
+<div class="m3-page m3-page--wide">
+    <section class="m3-hero m3-hero--bar">
+        <div class="m3-hero__title">
+            <h1 class="m3-display">Services</h1>
+            <span class="m3-pill m3-pill--tonal"><span id="health-dot" class="m3-dot"></span><span id="health-summary">Checking {{ total }}…</span></span>
         </div>
+        <label class="m3-search">
+            {{ ui.icon('search', 'w-5 h-5 shrink-0') }}
+            <input id="q" type="search" placeholder="Search services" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Search services">
+            <kbd class="hidden sm:inline-grid">/</kbd>
+            <button type="button" id="q-clear" class="m3-icon-btn m3-icon-btn--sm m3-state" aria-label="Clear search" hidden>{{ ui.icon('close', 'w-5 h-5') }}</button>
+        </label>
     </section>
 
-    <label class="m3-search">
-        {{ ui.icon('search', 'w-6 h-6 shrink-0') }}
-        <input id="q" type="search" placeholder="Search services" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Search services">
-        <kbd class="hidden sm:inline-grid">/</kbd>
-        <button type="button" id="q-clear" class="m3-icon-btn m3-icon-btn--sm m3-state" aria-label="Clear search" hidden>{{ ui.icon('close', 'w-5 h-5') }}</button>
-    </label>
+    {% if pinned_folders %}
+    <section class="js-group mb-4" aria-label="Pinned folders">
+        <div class="m3-chip-row">
+            {% for folder in pinned_folders %}{{ folder_chip(folder) }}{% endfor %}
+        </div>
+    </section>
+    {% endif %}
 
-    <main class="flex flex-col gap-10">
+    <main class="svc-groups">
+        {% set ns = namespace(i=0) %}
         {% for section in sections %}
-        <section class="js-group">
-            {{ section_head(section.label, section.services | length) }}
-            {% if section.get('wide') %}
-            <div class="flex flex-col gap-3">
-                {% for svc in section.services %}{{ card_w(svc, loop.index0) }}{% endfor %}
-            </div>
-            {% elif section.cols == 4 %}
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                {% for svc in section.services %}{{ card_v(svc, loop.index0) }}{% endfor %}
-            </div>
-            {% elif section.cols == 2 %}
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {% for svc in section.services %}{{ card_v(svc, loop.index0) }}{% endfor %}
-            </div>
-            {% endif %}
-        </section>
-        {% if loop.index == 1 and pinned_folders %}
-        <section class="js-group" aria-label="Pinned folders">
-            <div class="m3-chip-row">
-                {% for folder in pinned_folders %}{{ folder_chip(folder) }}{% endfor %}
+        <section class="svc-group js-group">
+            <h2 class="svc-group__head"><span>{{ section.label }}</span><span class="m3-count">{{ section.services | length }}</span></h2>
+            <div class="svc-list">
+                {% for svc in section.services %}{{ svc_row(svc, ns.i) }}{% set ns.i = ns.i + 1 %}{% endfor %}
             </div>
         </section>
-        {% endif %}
         {% endfor %}
-        <p id="empty" class="m3-body m3-variant text-center py-10" hidden>Nothing matches.</p>
     </main>
-
+    <p id="empty" class="m3-body m3-variant text-center py-10" hidden>Nothing matches.</p>
 </div>
 
 {{ ui.navbar('dashboard') }}
@@ -182,7 +122,7 @@
         }
         const dot = document.getElementById("health-dot");
         if (dot && known) dot.dataset.state = up === known ? "up" : "down";
-        if (summary && known) summary.textContent = up === known ? `All ${known} services up` : `${up} of ${known} services up`;
+        if (summary && known) summary.textContent = up === known ? `All ${known} up` : `${up} of ${known} up`;
     }
     async function check() {
         try {
@@ -195,11 +135,24 @@
     }
     check();
 
-    // Search: filter cards and folder chips, Enter opens the first hit.
+    // Search: filter rows and folder chips. The best match gets a ring, and
+    // Enter goes to it in this tab (Cmd/Ctrl+Enter opens a new tab instead).
     const q = document.getElementById("q");
     const clear = document.getElementById("q-clear");
     const groups = [...document.querySelectorAll(".js-group")];
     const empty = document.getElementById("empty");
+    // Services first in page order, then folders.
+    const items = [...document.querySelectorAll(".svc[data-q]"), ...document.querySelectorAll(".m3-assist-chip[data-q]")];
+    let best = null;
+
+    // 0: exact name/slug/alias, 1: one of those starts with it, 2: any word does, 3: anywhere.
+    function rank(el, term) {
+        const keys = (el.dataset.k || "").split(" ");
+        if (keys.includes(term)) return 0;
+        if (keys.some(k => k.startsWith(term))) return 1;
+        if (el.dataset.q.split(/\s+/).some(w => w.startsWith(term))) return 2;
+        return 3;
+    }
     function filter() {
         const term = q.value.trim().toLowerCase();
         let any = false;
@@ -215,19 +168,39 @@
         }
         empty.hidden = any;
         clear.hidden = !term;
+
+        if (best) best.classList.remove("is-best");
+        best = null;
+        if (term) {
+            let top = 4;
+            for (const el of items) {
+                if (el.hidden) continue;
+                const r = rank(el, term);
+                if (r < top) { top = r; best = el; }
+                if (r === 0) break;
+            }
+            if (best) best.classList.add("is-best");
+        }
+    }
+    function bestHref() {
+        if (!best) return null;
+        return best.matches("a[href]") ? best.href : best.querySelector("a[href]").href;
     }
     q.addEventListener("input", filter);
     clear.addEventListener("click", () => { q.value = ""; filter(); q.focus(); });
     q.addEventListener("keydown", e => {
         if (e.key === "Enter") {
-            const first = document.querySelector(".js-group:not([hidden]) [data-q]:not([hidden]) a[href]");
-            if (first) window.open(first.href, "_blank", "noopener");
+            e.preventDefault();
+            const href = bestHref();
+            if (!href) return;
+            if (e.metaKey || e.ctrlKey) window.open(href, "_blank", "noopener");
+            else location.href = href;
         } else if (e.key === "Escape") {
             q.value = ""; filter(); q.blur();
         }
     });
     document.addEventListener("keydown", e => {
-        if (e.key === "/" && document.activeElement !== q) { e.preventDefault(); q.focus(); }
+        if (e.key === "/" && !e.target.closest("input, textarea, select, [contenteditable]")) { e.preventDefault(); q.focus(); }
     });
 })();
 </script>

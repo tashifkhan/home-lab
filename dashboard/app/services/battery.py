@@ -78,8 +78,13 @@ async def _refresh_agents() -> None:
     _agent_cache_at = time.monotonic()
 
 
-async def get_batteries() -> dict[str, dict]:
-    """Map Tailscale IP -> {"percent", "status", "charging"} for every reachable battery."""
+async def get_batteries(force: bool = False) -> dict[str, dict]:
+    """Map Tailscale IP -> {"percent", "status", "charging"} for every reachable battery.
+
+    `force` waits for a new read from every agent instead of serving the cache.
+    The Network page asks for that on load and on manual refresh, so the
+    numbers it shows are never up to _AGENT_TTL old.
+    """
     global _refresh
     out: dict[str, dict] = {}
     local = _read_local()
@@ -88,11 +93,11 @@ async def get_batteries() -> dict[str, dict]:
     if not _AGENT_IPS:
         return out
     stale = time.monotonic() - _agent_cache_at > _AGENT_TTL
-    if stale and (_refresh is None or _refresh.done()):
+    if (force or stale) and (_refresh is None or _refresh.done()):
         _refresh = asyncio.create_task(_refresh_agents())
-    if _agent_cache_at == 0.0:
-        # First request after start: wait for the first answer.
+    if force or _agent_cache_at == 0.0:
+        # A forced read, or the first request after start: wait for the answer.
+        # An in-flight read started moments ago is fresh enough to share.
         await asyncio.shield(_refresh)
     out.update(_agent_cache)
     return out
-

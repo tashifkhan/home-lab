@@ -36,6 +36,16 @@
     addEventListener("scroll", sync, { passive: true });
     sync();
 
+    // Each floating-bar tab plays its own small icon move on tap.
+    document.addEventListener("click", (e) => {
+        const item = e.target.closest(".m3-navitem");
+        if (!item) return;
+        item.classList.remove("is-tapped");
+        void item.offsetWidth;
+        item.classList.add("is-tapped");
+        item.addEventListener("animationend", () => item.classList.remove("is-tapped"), { once: true });
+    }, true);
+
     // Navigation feedback: the tapped tab lights up at once and a progress
     // bar runs under the app bar until the next page paints.
     const root = document.documentElement;
@@ -46,10 +56,10 @@
         if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
         const url = new URL(a.href, location.href);
         if (url.origin !== location.origin || (url.pathname === location.pathname && url.search === location.search)) return;
-        const tab = a.closest(".m3-navitem, .m3-tab");
+        const tab = a.closest(".m3-navitem, .m3-sideitem");
         if (tab) {
-            document.querySelectorAll(".m3-navitem[aria-current], .m3-tab[aria-current]").forEach((el) => el.removeAttribute("aria-current"));
-            document.querySelectorAll(`.m3-navitem[href="${a.getAttribute("href")}"], .m3-tab[href="${a.getAttribute("href")}"]`)
+            document.querySelectorAll(".m3-navitem[aria-current], .m3-sideitem[aria-current]").forEach((el) => el.removeAttribute("aria-current"));
+            document.querySelectorAll(`.m3-navitem[href="${a.getAttribute("href")}"], .m3-sideitem[href="${a.getAttribute("href")}"]`)
                 .forEach((el) => el.setAttribute("aria-current", "page"));
         }
         navigating(true);
@@ -57,6 +67,18 @@
     document.addEventListener("submit", (e) => { if (!e.defaultPrevented) navigating(true); });
     // Coming back through the back/forward cache should not show a stale bar.
     addEventListener("pageshow", () => navigating(false));
+
+    // 1, 2, 3 jump to Dashboard, Network, Links, unless you're typing.
+    document.addEventListener("keydown", (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+        if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")) return;
+        const i = "123".indexOf(e.key);
+        if (i < 0) return;
+        const tab = document.querySelectorAll(".m3-side__nav .m3-sideitem")[i];
+        if (!tab) return;
+        e.preventDefault();
+        if (!tab.hasAttribute("aria-current")) tab.click();
+    });
 
     // Snackbar
     let snack, timer;

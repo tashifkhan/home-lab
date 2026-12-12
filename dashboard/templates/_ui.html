@@ -21,12 +21,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 {#- Fonts load without blocking first paint; text shows in the system font until they arrive. -#}
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<link rel="stylesheet" href="/static/m3.css?v=7" />
+<link rel="stylesheet" href="/static/m3.css?v=10" />
 {#- Prebuilt from tailwind/ (see tailwind.config.js); no runtime compiler.
     Loads after m3.css so utilities win ties, as they did with the CDN build. -#}
-<link rel="stylesheet" href="/static/tw.css?v=1" />
+<link rel="stylesheet" href="/static/tw.css?v=2" />
 <link rel="stylesheet" href="/static/transitions.css?v=3" />
-<script src="/static/m3.js?v=3" defer></script>
+<script src="/static/m3.js?v=5" defer></script>
 <script type="speculationrules">{"prefetch": [{"where": {"href_matches": ["/", "/tailscale", "/go"]}, "eagerness": "moderate"}]}</script>
 {%- endmacro -%}
 
@@ -87,24 +87,18 @@
 ] -%}
 {%- set NAV_ICON = {'dashboard': 'dashboard', 'network': 'network', 'links': 'link'} -%}
 
-{#- Top app bar. `page_title` replaces the brand on phones once the hero scrolls off. -#}
+{#- Top app bar, phones and small tablets only. Wider screens get the sidebar.
+    `page_title` replaces the brand once the hero scrolls off. -#}
 {%- macro appbar(active=None, page_title='', show_nav=True) -%}
 <header class="m3-appbar">
     <div class="m3-appbar__inner">
         <a href="/" class="m3-brand" aria-label="arr.tashif.codes home">
-            <img class="m3-brand__logo" src="/static/icons/icon-192x192.png?v=3" alt="" width="36" height="36" decoding="async">
+            <img class="m3-brand__logo" src="/static/icons/icon-192x192.png?v=3" alt="" width="32" height="32" decoding="async">
             <span class="m3-brand__swap">
                 <span class="m3-brand__name">arr.tashif.codes</span>
                 {% if page_title %}<span class="m3-brand__page" aria-hidden="true">{{ page_title }}</span>{% endif %}
             </span>
         </a>
-        {% if show_nav %}
-        <nav class="m3-appbar__tabs" aria-label="Primary">
-            {% for key, href, label, _ in NAV %}
-            <a href="{{ href }}" class="m3-tab m3-state"{% if key == active %} aria-current="page"{% endif %}>{{ icon(NAV_ICON[key], 'w-[18px] h-[18px]') }}{{ label }}</a>
-            {% endfor %}
-        </nav>
-        {% endif %}
         <div class="m3-appbar__trail">
             {% if caller is defined %}{{ caller() }}{% endif %}
             {% if show_nav %}
@@ -118,13 +112,40 @@
 </header>
 {%- endmacro -%}
 
+{#- Primary navigation: a floating pill on phones, a sidebar on wider screens.
+    The sidebar is a rail at tablet widths and opens into a drawer on desktops. -#}
 {%- macro navbar(active) -%}
 <nav class="m3-navbar" aria-label="Primary">
-    {% for key, href, _, short in NAV %}
-    <a href="{{ href }}" class="m3-navitem"{% if key == active %} aria-current="page"{% endif %}>
-        <span class="m3-navitem__ind">{{ icon(NAV_ICON[key], 'w-6 h-6') }}</span>
-        <span>{{ short }}</span>
-    </a>
-    {% endfor %}
+    <div class="m3-navbar__bar">
+        {% for key, href, label, short in NAV %}
+        <a href="{{ href }}" class="m3-navitem m3-navitem--{{ key }}"{% if key == active %} aria-current="page"{% endif %} aria-label="{{ label }}">
+            <span class="m3-navitem__icon">{{ icon(NAV_ICON[key], 'w-6 h-6') }}</span>
+            <span class="m3-navitem__label"><span>{{ short }}</span></span>
+        </a>
+        {% endfor %}
+    </div>
 </nav>
+
+<aside class="m3-side" aria-label="Sidebar">
+    <a href="/" class="m3-side__brand" aria-label="arr.tashif.codes home">
+        <img class="m3-brand__logo" src="/static/icons/icon-192x192.png?v=3" alt="" width="36" height="36" decoding="async">
+        <span class="m3-side__name">arr<span class="m3-primary-text">.tashif</span>.codes</span>
+    </a>
+    <nav class="m3-side__nav" aria-label="Primary">
+        {% for key, href, label, short in NAV %}
+        <a href="{{ href }}" class="m3-sideitem m3-state"{% if key == active %} aria-current="page"{% endif %} title="{{ label }} ({{ loop.index }})" aria-keyshortcuts="{{ loop.index }}">
+            <span class="m3-sideitem__ind">{{ icon(NAV_ICON[key], 'w-6 h-6') }}</span>
+            <span class="m3-sideitem__label">{{ label }}</span>
+            <kbd class="m3-sideitem__key" aria-hidden="true">{{ loop.index }}</kbd>
+        </a>
+        {% endfor %}
+    </nav>
+    <form method="post" action="/logout" class="m3-side__foot">
+        <button type="submit" class="m3-sideitem m3-state" title="Sign out">
+            <span class="m3-sideitem__ind">{{ icon('logout', 'w-6 h-6') }}</span>
+            <span class="m3-sideitem__label">Sign out</span>
+        </button>
+    </form>
+    <div class="m3-progress m3-progress--page" aria-hidden="true"></div>
+</aside>
 {%- endmacro -%}

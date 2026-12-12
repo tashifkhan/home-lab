@@ -18,7 +18,7 @@
     }
 
     ::view-transition-group(nav-indicator),
-    ::view-transition-group(tab-indicator) {
+    ::view-transition-group(side-indicator) {
         animation-duration: 420ms;
         animation-timing-function: cubic-bezier(0.38, 1.21, 0.22, 1);
     }
