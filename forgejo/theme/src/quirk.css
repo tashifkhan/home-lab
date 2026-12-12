@@ -1519,3 +1519,15 @@ h2.crt-eyebrow { font-weight: 400; letter-spacing: 0.06em; }
 .crt-private-note b { color: var(--ink); }
 
 .flex-list > .crt-private-note { grid-column: 1 / -1; }
+
+/* Repos without an avatar borrow the owner's (see monograms() in quirk.js). */
+.flex-item-leading:has(> .crt-owner) { background: none !important; }
+.flex-item-leading:has(> .crt-owner) > svg { display: none; }
+
+.flex-item-leading > img.crt-owner {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: var(--radius-control);
+  object-fit: cover;
+  box-shadow: 0 0 0 1px var(--line);
+}

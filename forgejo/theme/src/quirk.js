@@ -175,27 +175,44 @@
     setTimeout(() => rain.remove(), 5600);
   });
 
-  // ── repo monograms ──
-  // Repos without an avatar show Forgejo's book icon. Swap it for two letters
-  // on a hue hashed from the repo name.
+  // ── repo icons without an avatar ──
+  // Forgejo shows a book icon for repos without their own avatar. Use the
+  // owner's avatar instead (/<owner>.png redirects to it), and fall back to
+  // two letters on a hue hashed from the repo name if that fails to load.
   function monograms(scope = document) {
-    scope.querySelectorAll(".flex-list > .flex-item > .flex-item-leading:not(:has(> img, > .crt-mono))").forEach((lead) => {
+    scope.querySelectorAll(".flex-list > .flex-item > .flex-item-leading:not(:has(> img, > .crt-mono, > .crt-owner))").forEach((lead) => {
+      if (!lead.querySelector("svg")) return;
       const item = lead.parentElement;
-      const link = item.querySelector(".flex-item-title a.name, .flex-item-title a");
-      if (!link || !lead.querySelector("svg")) return;
-      const full = link.textContent.trim();
-      const name = full.split("/").pop().replace(/^[.\-_]+/, "");
-      const parts = name.split(/[-_.\s]+/).filter(Boolean);
-      const letters = (parts.length > 1 ? parts[0][0] + parts[1][0] : name.slice(0, 2)).toUpperCase() || "?";
-      let hash = 0;
-      for (const ch of full) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
-      const tile = document.createElement("span");
-      tile.className = "crt-mono";
-      tile.setAttribute("aria-hidden", "true");
-      tile.style.setProperty("--mono-hue", String(hash % 360));
-      tile.textContent = letters;
-      lead.prepend(tile);
+      // The title holds an owner link and a repo link on explore, only the
+      // repo link on profiles and org pages. Take the one shaped /owner/repo.
+      const link = [...item.querySelectorAll(".flex-item-title a[href]")]
+        .find((a) => a.getAttribute("href").split("/").filter(Boolean).length === 2);
+      if (!link) return;
+      const [owner, repo] = link.getAttribute("href").split("/").filter(Boolean);
+      const sub = (window.config && window.config.appSubUrl) || "";
+
+      const img = document.createElement("img");
+      img.className = "crt-owner";
+      img.alt = "";
+      img.width = img.height = 34;
+      img.src = `${sub}/${owner}.png`;
+      img.addEventListener("error", () => img.replaceWith(monogram(owner, repo)), { once: true });
+      lead.prepend(img);
     });
+  }
+
+  function monogram(owner, repo) {
+    const name = repo.replace(/^[.\-_]+/, "");
+    const parts = name.split(/[-_.\s]+/).filter(Boolean);
+    const letters = (parts.length > 1 ? parts[0][0] + parts[1][0] : name.slice(0, 2)).toUpperCase() || "?";
+    let hash = 0;
+    for (const ch of `${owner}/${repo}`) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+    const tile = document.createElement("span");
+    tile.className = "crt-mono";
+    tile.setAttribute("aria-hidden", "true");
+    tile.style.setProperty("--mono-hue", String(hash % 360));
+    tile.textContent = letters;
+    return tile;
   }
 
   // ── meow ──
