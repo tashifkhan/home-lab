@@ -385,10 +385,46 @@ body[data-themes] .app-navigation-entry.active * {
 	color: var(--tafs-on-accent-soft) !important;
 	font-weight: 600;
 }
+/* Sidebar search: a soft pill like the header search. Nextcloud draws input
+   borders as box-shadows, so the outline has to go there. */
 body[data-themes] .app-navigation-search .input-field__input {
+	height: 36px !important;
 	border-radius: 999px !important;
 	background: var(--tafs-soft) !important;
-	border-color: transparent !important;
+	border: 0 !important;
+	box-shadow: none !important;
+	padding-inline-start: 14px !important;
+	transition: background var(--animation-quick), box-shadow var(--animation-quick);
+}
+body[data-themes] .app-navigation-search .input-field__input:hover {
+	background: var(--tafs-soft-hover) !important;
+}
+body[data-themes] .app-navigation-search .input-field__input:focus,
+body[data-themes] .app-navigation-search .input-field__input:focus-visible {
+	background: var(--tafs-card) !important;
+	box-shadow: 0 0 0 2px var(--tafs-accent) !important;
+	outline: none !important;
+}
+body[data-themes] .app-navigation-search .input-field__input::placeholder {
+	color: var(--tafs-muted) !important;
+}
+body[data-themes] .app-navigation-search .input-field__trailing-button {
+	top: 50% !important;
+	transform: translateY(-50%);
+	color: var(--tafs-muted) !important;
+}
+body[data-themes] .app-navigation-search {
+	align-items: center !important;
+}
+body[data-themes] .app-navigation-search .input-field__main-wrapper {
+	height: auto !important;
+}
+/* The clear button only means something once there is text to clear. */
+body[data-themes] .app-navigation-search .input-field__main-wrapper:has(.input-field__input:placeholder-shown) .input-field__trailing-button {
+	display: none !important;
+}
+body[data-themes] .app-navigation-search__actions .button-vue {
+	color: var(--tafs-muted) !important;
 }
 body[data-themes] .app-navigation-entry__settings-quota progress,
 body[data-themes] progress.progress-bar {
