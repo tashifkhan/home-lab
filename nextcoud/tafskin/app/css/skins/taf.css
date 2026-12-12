@@ -356,6 +356,21 @@ body[data-themes] .app-navigation-entry-link,
 body[data-themes] .app-navigation-entry .app-navigation-entry-button {
 	color: var(--tafs-ink) !important;
 }
+/* The pill is 40px, Nextcloud's icon and label are 34px: center them and
+   keep the icon off the rounded end. */
+body[data-themes] .app-navigation-entry-link {
+	min-height: 40px !important;
+	align-items: center !important;
+	padding-inline-start: 6px !important;
+}
+body[data-themes] .app-navigation-entry-link .app-navigation-entry-icon {
+	height: 40px !important;
+	align-self: center;
+}
+body[data-themes] .app-navigation-entry-link .app-navigation-entry__name {
+	line-height: 40px !important;
+	height: 40px;
+}
 body[data-themes] .app-navigation-entry:hover:not(.active) {
 	background: var(--tafs-soft) !important;
 }
