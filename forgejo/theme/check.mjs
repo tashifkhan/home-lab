@@ -1,7 +1,7 @@
 import { readFile, readdir, stat } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { families, MATERIAL_SEEDS } from "./tokens.mjs";
+import { families, MATERIAL_SEEDS, FAMILY_ORDER } from "./tokens.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dist = join(here, "dist");
@@ -36,7 +36,7 @@ function varsFrom(css) {
 }
 
 const expected = [];
-for (const key of ["taf", "dump", "sleeck", "simple", "bubblegum", "sketch"]) {
+for (const key of FAMILY_ORDER) {
   for (const mode of ["light", "dark"]) expected.push(`${families[key].slug}-${mode}`);
 }
 for (const seed of MATERIAL_SEEDS) {

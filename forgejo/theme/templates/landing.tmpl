@@ -1,0 +1,183 @@
+{{/* The git.taf.sh landing, shared by pages/home.tmpl (guests) and
+     pages/user/dashboard/dashboard.tmpl (signed in). Synced to
+     custom/templates/custom/landing.tmpl and included as "custom/landing".
+     quirk.js fills #crt-recent (public repos), #crt-posts (blog RSS) and
+     [data-delhi-clock]. */}}
+
+<section class="crt-hero">
+	<div class="crt-hero__art">
+		<button type="button" class="crt-hero__ember" data-ember-poke aria-label="Poke ember">
+			<img src="{{AssetUrlPrefix}}/img/ember.svg?v=1" width="152" height="168" alt="">
+		</button>
+		<p class="crt-hero__bubble" aria-hidden="true">it's a forge.<br>i'm the fire.</p>
+	</div>
+	<div class="crt-hero__text">
+		{{if .IsSigned}}
+			<p class="crt-eyebrow" data-greeting>welcome back</p>
+			<h1 class="crt-hero__title">hey {{.SignedUser.Name}} <button type="button" class="crt-kao" data-kaomoji aria-label="Change face">(˶ᵔ ᵕ ᵔ˶)</button></h1>
+			<p class="crt-hero__lede">The forge is warm. Pick up where you left off, or start something that will definitely only take a weekend.</p>
+			<div class="crt-hero__actions">
+				<a class="ui primary button" href="{{AppSubUrl}}/repo/create">+ new repo</a>
+				<a class="ui button" href="{{AppSubUrl}}/{{.SignedUser.Name}}?tab=repositories">my repos</a>
+				<a class="ui button" href="#crt-desk">my activity</a>
+			</div>
+		{{else}}
+			<p class="crt-eyebrow">git.taf.sh · self-hosted in delhi</p>
+			<h1 class="crt-hero__title">taf's forge <button type="button" class="crt-kao" data-kaomoji aria-label="Change face">(˶ᵔ ᵕ ᵔ˶)</button></h1>
+			<p class="crt-hero__lede">I'm Tashif. I build and run TalentSync, rah.clinic and RelayRoom, and this is where their code lives. One home server in Delhi, a few CI runners, and too many branches.</p>
+			<div class="crt-hero__actions">
+				<a class="ui primary button" href="{{AppSubUrl}}/explore/repos">explore repos</a>
+				<a class="ui button" href="mailto:me@taf.sh">say hi</a>
+				<a class="ui button" href="{{AppSubUrl}}/user/login">sign in</a>
+			</div>
+		{{end}}
+	</div>
+</section>
+
+<div class="crt-ticker" aria-hidden="true">
+	<div class="crt-ticker__track">
+		<div class="crt-ticker__set">
+			<span>talentsync</span><i>✦</i><span>rah.clinic</span><i>✦</i><span>relayroom</span><i>✦</i><span>go</span><i>✦</i><span>typescript</span><i>✦</i><span>fastapi</span><i>✦</i><span>expo</span><i>✦</i><span>kafka</span><i>✦</i><span>forgejo</span><i>✦</i><span>self-hosted</span><i>✦</i><span>(=^･ω･^=)</span><i>✦</i>
+		</div>
+		<div class="crt-ticker__set">
+			<span>talentsync</span><i>✦</i><span>rah.clinic</span><i>✦</i><span>relayroom</span><i>✦</i><span>go</span><i>✦</i><span>typescript</span><i>✦</i><span>fastapi</span><i>✦</i><span>expo</span><i>✦</i><span>kafka</span><i>✦</i><span>forgejo</span><i>✦</i><span>self-hosted</span><i>✦</i><span>(=^･ω･^=)</span><i>✦</i>
+		</div>
+	</div>
+</div>
+
+<section class="crt-homes" aria-labelledby="crt-homes-title">
+	<header class="crt-section-head">
+		<p class="crt-eyebrow">elsewhere</p>
+		<h2 id="crt-homes-title" class="crt-section-title">the forge has two siblings</h2>
+	</header>
+	<div class="crt-homes__grid">
+		<a class="crt-home-card crt-home-card--studio" href="https://taf.sh" rel="noopener">
+			<span class="crt-home-card__meta"><span>sheet 01/05</span><span>rev a</span></span>
+			<span class="crt-home-card__name">taf.sh</span>
+			<span class="crt-home-card__line">The studio. Products built end to end, then kept running. I take a few client builds a year.</span>
+			<span class="crt-home-card__cta">start a project {{svg "octicon-arrow-up-right" 16}}</span>
+		</a>
+		<a class="crt-home-card crt-home-card--shell" href="https://tashif.codes" rel="noopener">
+			<span class="crt-home-card__bar"><i></i><i></i><i></i></span>
+			<span class="crt-home-card__prompt"><b>➜</b> taf@tashif.codes <em>%</em> ls projects/</span>
+			<span class="crt-home-card__name">tashif.codes</span>
+			<span class="crt-home-card__line">The portfolio. Every project with live stats, plus the GitHub and LeetCode numbers.</span>
+			<span class="crt-home-card__cta">see the work {{svg "octicon-arrow-up-right" 16}}</span>
+		</a>
+	</div>
+</section>
+
+<section class="crt-products" aria-labelledby="crt-products-title">
+	<header class="crt-section-head">
+		<h2 id="crt-products-title" class="crt-eyebrow">what lives here</h2>
+	</header>
+	<div class="crt-products__grid">
+		<a class="crt-product" href="{{AppSubUrl}}/relayroom">
+			<img src="{{AppSubUrl}}/relayroom.png" width="48" height="48" alt="" loading="lazy">
+			<span class="crt-product__name">RelayRoom</span>
+			<span class="crt-product__tag">open source</span>
+			<span class="crt-product__line">One gateway for every AI subscription you already pay for. OpenAI, Claude and Gemini APIs on one port.</span>
+		</a>
+		<a class="crt-product" href="{{AppSubUrl}}/talentsync">
+			<img src="{{AppSubUrl}}/talentsync.png" width="48" height="48" alt="" loading="lazy">
+			<span class="crt-product__name">TalentSync</span>
+			<span class="crt-product__tag crt-product__tag--quiet">github mirror</span>
+			<span class="crt-product__line">Resume feedback and rewrites for job seekers. Evidence-backed candidate screening for recruiters.</span>
+		</a>
+		<a class="crt-product" href="{{AppSubUrl}}/rah.clinic">
+			<img src="{{AppSubUrl}}/rah.clinic.png" width="48" height="48" alt="" loading="lazy">
+			<span class="crt-product__name">rah.clinic</span>
+			<span class="crt-product__tag crt-product__tag--quiet">github mirror</span>
+			<span class="crt-product__line">A clinic that runs inside WhatsApp. Bookings, prescriptions, reminders and billing, no app for patients.</span>
+		</a>
+	</div>
+
+	<div class="crt-term" aria-label="Recently pushed">
+		<div class="crt-term__bar" aria-hidden="true"><i></i><i></i><i></i><span>taf@git.taf.sh: ~</span></div>
+		<div class="crt-term__body">
+			<p class="crt-term__cmd"><span class="crt-term__ps">taf@git.taf.sh ~ %</span> ls -t repos/ | head</p>
+			<ul class="crt-term__list" id="crt-recent" aria-live="polite">
+				<li class="crt-term__loading">fetching<span class="crt-dots"></span></li>
+			</ul>
+			<p class="crt-term__cmd"><span class="crt-term__ps">taf@git.taf.sh ~ %</span> <span class="crt-term__cursor" aria-hidden="true"></span></p>
+		</div>
+	</div>
+</section>
+
+<section class="crt-blog" aria-labelledby="crt-blog-title">
+	<header class="crt-section-head crt-section-head--row">
+		<div>
+			<p class="crt-eyebrow">writing</p>
+			<h2 id="crt-blog-title" class="crt-section-title">fresh off the blog</h2>
+		</div>
+		<a class="crt-more" href="https://tashif.codes/blog" rel="noopener">all posts {{svg "octicon-arrow-right" 16}}</a>
+	</header>
+	<ol class="crt-posts" id="crt-posts">
+		<li><a href="https://tashif.codes/blog/Ramachandra-College-CodeTrace-Copy" rel="noopener"><time>Aug 2026</time><b>A College Forked My Open Source Project and Forgot to Change the Analytics Key</b></a></li>
+		<li><a href="https://tashif.codes/blog/ML-In-The-Browser" rel="noopener"><time>Aug 2026</time><b>Run Your ML Model in the Browser: No Server Required (Pyodide vs ONNX)</b></a></li>
+		<li><a href="https://tashif.codes/blog/Scraping-Live-Data" rel="noopener"><time>Aug 2026</time><b>'This Website Has No API': Yes It Does, and Here's the No-Browser Way to Scrape It</b></a></li>
+	</ol>
+</section>
+
+<section class="crt-cats" aria-labelledby="crt-cats-title">
+	<header class="crt-section-head">
+		<p class="crt-eyebrow">the office</p>
+		<h2 id="crt-cats-title" class="crt-section-title">the cats who run this place <button type="button" class="crt-kao" data-kaomoji aria-label="Change face">(=^･ω･^=)</button></h2>
+		<p class="crt-section-lede">Every server needs a staff. Click one to say hi.</p>
+	</header>
+	<ul class="crt-cats__wall">
+		<li><button type="button" class="crt-cat" data-meow>
+			<img src="{{AssetUrlPrefix}}/img/cats/thinking.jpg?v=1" width="260" height="260" alt="A ginger kitten with a loading spinner over its head" loading="lazy">
+			<span class="crt-cat__cap"><b>still loading</b> thinking about your PR</span>
+		</button></li>
+		<li><button type="button" class="crt-cat" data-meow>
+			<img src="{{AssetUrlPrefix}}/img/cats/wizard.jpg?v=1" width="260" height="260" alt="A ginger cat in a wizard hat typing on a keyboard" loading="lazy">
+			<span class="crt-cat__cap"><b>the wizard</b> rebases by hand</span>
+		</button></li>
+		<li><button type="button" class="crt-cat crt-cat--pixel" data-meow>
+			<span class="crt-cat__stage" aria-hidden="true"><i>♪</i><img src="{{AssetUrlPrefix}}/img/cat.svg?v=1" width="144" height="144" alt=""><i>♫</i></span>
+			<span class="crt-cat__cap"><b>ci passed</b> so we dance</span>
+		</button></li>
+		<li><button type="button" class="crt-cat" data-meow>
+			<img src="{{AssetUrlPrefix}}/img/cats/cool.jpg?v=1" width="260" height="260" alt="A white and ginger cat adjusting black sunglasses" loading="lazy">
+			<span class="crt-cat__cap"><b>shipped on friday</b> nothing broke, probably</span>
+		</button></li>
+		<li><button type="button" class="crt-cat" data-meow>
+			<img src="{{AssetUrlPrefix}}/img/cats/xmas.jpg?v=1" width="260" height="260" alt="A sleepy ginger cat in a Christmas tree costume at an office laptop" loading="lazy">
+			<span class="crt-cat__cap"><b>holiday on-call</b> pager on, tree hat on</span>
+		</button></li>
+	</ul>
+</section>
+
+<section class="crt-contact" aria-labelledby="crt-contact-title">
+	<div class="crt-contact__main">
+		<p class="crt-eyebrow">contact</p>
+		<h2 id="crt-contact-title" class="crt-contact__title">say hi <span class="crt-contact__wave" aria-hidden="true">(ﾉ◕ヮ◕)ﾉ</span></h2>
+		<p class="crt-contact__lede">Want something built, found a bug in one of the products, or just want to talk about cats? Email works best.</p>
+		<div class="crt-contact__mail">
+			<a href="mailto:me@taf.sh">me@taf.sh</a>
+			<button type="button" class="crt-copy" data-copy="me@taf.sh" aria-label="Copy email address">{{svg "octicon-copy" 16}}<span>copy</span></button>
+		</div>
+		<p class="crt-contact__clock">Delhi, IST · it's <b data-delhi-clock>--:--</b> here</p>
+	</div>
+	<ul class="crt-socials">
+		<li><a href="https://www.linkedin.com/in/tashifkhan/" rel="noopener me">
+			<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
+			<span>LinkedIn</span><small>tashifkhan</small></a></li>
+		<li><a href="https://github.com/tashifkhan" rel="noopener me">
+			{{svg "octicon-mark-github" 18}}
+			<span>GitHub</span><small>tashifkhan</small></a></li>
+		<li><a href="https://tashif.codes/twitter" rel="noopener me">
+			<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.4l-5.8-7.58-6.63 7.58H.48l8.6-9.83L0 1.15h7.59l5.24 6.93 6.07-6.93zm-1.29 19.5h2.04L6.48 3.24H4.3l13.31 17.41z"/></svg>
+			<span>X / Twitter</span><small>via tashif.codes</small></a></li>
+		<li><a href="https://tashif.codes/blog" rel="noopener">
+			{{svg "octicon-book" 18}}
+			<span>Blog</span><small>tashif.codes/blog</small></a></li>
+		<li><a href="https://taf.sh" rel="noopener">
+			{{svg "octicon-rocket" 18}}
+			<span>Studio</span><small>taf.sh</small></a></li>
+		<li><a href="https://tashif.codes" rel="noopener">
+			{{svg "octicon-graph" 18}}
+			<span>Portfolio</span><small>tashif.codes</small></a></li>
+	</ul>
+</section>

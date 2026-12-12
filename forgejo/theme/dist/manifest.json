@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T06:55:14.297Z",
+  "generatedAt": "2026-12-12T16:19:08.666Z",
   "themes": [
     {
       "slug": "taf-light",
@@ -59,6 +59,46 @@
     {
       "slug": "sketch-dark",
       "name": "Sketch",
+      "mode": "dark"
+    },
+    {
+      "slug": "blueprint-light",
+      "name": "Blueprint",
+      "mode": "light"
+    },
+    {
+      "slug": "blueprint-dark",
+      "name": "Blueprint",
+      "mode": "dark"
+    },
+    {
+      "slug": "terminal-light",
+      "name": "Terminal",
+      "mode": "light"
+    },
+    {
+      "slug": "terminal-dark",
+      "name": "Terminal",
+      "mode": "dark"
+    },
+    {
+      "slug": "catppuccin-light",
+      "name": "Catppuccin",
+      "mode": "light"
+    },
+    {
+      "slug": "catppuccin-dark",
+      "name": "Catppuccin",
+      "mode": "dark"
+    },
+    {
+      "slug": "meow-light",
+      "name": "Meow",
+      "mode": "light"
+    },
+    {
+      "slug": "meow-dark",
+      "name": "Meow",
       "mode": "dark"
     },
     {

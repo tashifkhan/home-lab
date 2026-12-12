@@ -19,6 +19,10 @@
     { id: "simple", label: "Simple", paper: "#e8ebed", ink: "#3f3f3f", accent: "#c94f1f", font: '"Lexend Variable", sans-serif' },
     { id: "bubblegum", label: "Bubblegum", paper: "#f6e6ee", ink: "#5b5555", accent: "#b23e73", font: '"Antic", sans-serif' },
     { id: "sketch", label: "Sketch", paper: "#ffffff", ink: "#111111", accent: "#2447c7", font: '"Kalam", cursive' },
+    { id: "blueprint", label: "Blueprint", paper: "#eaf0f7", ink: "#0d2340", accent: "#ff6a1f", font: '"Space Mono", monospace' },
+    { id: "terminal", label: "Terminal", paper: "#050506", ink: "#f3f4f6", accent: "#7c83ff", font: '"Space Grotesk Variable", sans-serif' },
+    { id: "catppuccin", label: "Catppuccin", paper: "#1e1e2e", ink: "#cdd6f4", accent: "#cba6f7", font: '"Lexend Variable", sans-serif' },
+    { id: "meow", label: "Meow", paper: "#fff4e8", ink: "#3a2416", accent: "#ff8fb1", font: '"Lexend Variable", sans-serif' },
     { id: "material", label: "Material", paper: "#fdf7ff", ink: "#1d1b20", accent: "#6750a4", font: '"Google Sans Flex Variable", sans-serif' },
   ];
   const SEEDS = [
@@ -75,7 +79,7 @@
   function parseSlug(slug) {
     const material = /^material-([a-z]+)-(light|dark)$/.exec(slug || "");
     if (material) return { family: "material", seed: material[1], mode: material[2] };
-    const family = /^(taf|dump|sleeck|simple|bubblegum|sketch)-(light|dark)$/.exec(slug || "");
+    const family = /^(taf|dump|sleeck|simple|bubblegum|sketch|blueprint|terminal|catppuccin|meow)-(light|dark)$/.exec(slug || "");
     if (family) return { family: family[1], seed: "purple", mode: family[2] };
     return null;
   }

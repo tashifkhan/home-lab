@@ -1,0 +1,7 @@
+{{/* Guest landing for git.taf.sh. The page body lives in
+     templates/landing.tmpl ("custom/landing"), shared with the dashboard. */}}
+{{template "base/head" .}}
+<div role="main" aria-label="{{ctx.Locale.Tr "home"}}" class="page-content home crt-home">
+	{{template "custom/landing" .}}
+</div>
+{{template "base/footer" .}}

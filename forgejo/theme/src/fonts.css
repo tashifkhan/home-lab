@@ -189,3 +189,11 @@
   font-display: swap;
   src: url("./fonts/recursive-mono-casual.woff2") format("woff2");
 }
+
+@font-face {
+  font-family: "Space Grotesk Variable";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("./fonts/space-grotesk-latin-wght-normal.woff2") format("woff2");
+}

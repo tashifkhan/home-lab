@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Hct, SchemeTonalSpot, MaterialDynamicColors, argbFromHex, hexFromArgb } from "@material/material-color-utilities";
-import { families, materialBase, MATERIAL_SEEDS } from "./tokens.mjs";
+import { families, materialBase, MATERIAL_SEEDS, FAMILY_ORDER } from "./tokens.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dist = join(here, "dist");
@@ -219,7 +219,7 @@ async function main() {
   await mkdir(join(dist, "themes"), { recursive: true });
   await mkdir(join(dist, "img"), { recursive: true });
 
-  for (const file of ["base.css", "chrome.css", "chroma.css", "fonts.css", "profile.css", "profile.js", "settings-dock.css", "settings-dock.js"]) {
+  for (const file of ["base.css", "chrome.css", "chroma.css", "fonts.css", "profile.css", "profile.js", "settings-dock.css", "settings-dock.js", "quirk.css", "quirk.js"]) {
     const src = join(here, "src", file);
     if (!existsSync(src)) throw new Error(`missing ${src}`);
     await copyFile(src, join(dist, "themes", file));
@@ -245,7 +245,7 @@ async function main() {
   const version = createHash("sha256").update(Buffer.concat(shared)).digest("hex").slice(0, 10);
 
   const themes = [];
-  for (const key of ["taf", "dump", "sleeck", "simple", "bubblegum", "sketch"]) {
+  for (const key of FAMILY_ORDER) {
     const family = families[key];
     for (const dark of [false, true]) {
       const slug = `${family.slug}-${dark ? "dark" : "light"}`;

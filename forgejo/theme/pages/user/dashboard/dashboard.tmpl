@@ -1,0 +1,31 @@
+{{/* Forgejo 17.0.2's user/dashboard/dashboard.tmpl, rearranged: the shared
+     landing ("custom/landing") on top, the upstream heatmap, feed and repo
+     list below it under "your desk". Diff the desk part after upgrades. */}}
+{{template "base/head" .}}
+<div role="main" aria-label="{{.Title}}" class="page-content dashboard feeds">
+	{{template "user/dashboard/navbar" .}}
+	<div class="crt-home">
+		{{template "custom/landing" .}}
+	</div>
+	<section class="crt-desk" id="crt-desk" aria-labelledby="crt-desk-title">
+		<div class="ui container">
+			<header class="crt-section-head">
+				<p class="crt-eyebrow">your desk</p>
+				<h2 id="crt-desk-title" class="crt-section-title">what's been happening</h2>
+			</header>
+		</div>
+		<div class="ui container flex-container">
+			<div class="flex-container-main">
+				{{template "base/alert" .}}
+				{{template "user/heatmap" .}}
+				{{if .Feeds}}
+					{{template "user/dashboard/feeds" .}}
+				{{else}}
+					{{template "user/dashboard/guide" .}}
+				{{end}}
+			</div>
+			{{template "user/dashboard/repolist" .}}
+		</div>
+	</section>
+</div>
+{{template "base/footer" .}}
