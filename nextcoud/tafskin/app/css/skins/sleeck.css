@@ -524,28 +524,62 @@ body[data-themes] .files-list__breadcrumbs .vue-crumb:last-child > a {
 body[data-themes] .app-navigation-toggle-wrapper {
 	top: calc(8px + (64px - var(--default-clickable-area)) / 2) !important;
 }
-body[data-themes] [class*="fileListFilters"] {
+body[data-themes] .files-list__header [class*="fileListFilters"] {
 	align-items: center !important;
 	align-self: stretch;
 }
 
-/* filter buttons become outline chips */
-body[data-themes] [class*="fileListFilters"] .button-vue,
+/* filter buttons become Drive-style chips: hairline, medium label, muted
+   icon, room between them; a filter that is on takes the soft accent. */
+body[data-themes] .files-list__header [class*="fileListFilters"] {
+	gap: 8px !important;
+}
+body[data-themes] .files-list__header [class*="fileListFilters"] > * {
+	margin: 0 !important;
+}
+body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue,
 body[data-themes] .files-list__filters .button-vue {
-	border: var(--tafs-border-width) solid var(--tafs-line) !important;
-	border-radius: 10px !important;
-	min-height: 34px !important;
-	height: 34px;
-	padding-inline: 10px 14px !important;
+	border: 1px solid var(--tafs-line) !important;
+	border-radius: 8px !important;
+	min-height: 32px !important;
+	height: 32px;
+	padding-inline: 8px 12px !important;
+	background: transparent !important;
+	color: var(--tafs-ink) !important;
+	font-weight: 500 !important;
+	box-shadow: none !important;
+	transition: background var(--animation-quick), border-color var(--animation-quick);
 }
-body[data-themes] [class*="fileListFilters"] .button-vue:hover {
+body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue .button-vue__wrapper {
+	gap: 6px;
+}
+body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue .button-vue__icon {
+	width: 20px !important;
+	min-width: 20px !important;
+	height: 20px !important;
+	color: var(--tafs-muted);
+}
+body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue .button-vue__icon svg {
+	width: 18px;
+	height: 18px;
+}
+body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue .button-vue__text {
+	font-weight: 500 !important;
+}
+body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue:hover {
 	background: var(--tafs-soft) !important;
+	border-color: var(--color-border-dark) !important;
 }
-body[data-themes] [class*="fileListFilters"] .button-vue--vue-secondary,
-body[data-themes] [class*="fileListFilters"] .button-vue[aria-pressed="true"] {
+body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue--vue-secondary,
+body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue--vue-primary,
+body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue[aria-pressed="true"] {
 	background: var(--tafs-accent-soft) !important;
 	border-color: transparent !important;
 	color: var(--tafs-on-accent-soft) !important;
+}
+body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue--vue-secondary .button-vue__icon,
+body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue--vue-primary .button-vue__icon {
+	color: inherit;
 }
 
 /* list rows */
@@ -1333,8 +1367,10 @@ body[data-themes] .app-navigation-entry.active {
 	border: 2px solid var(--tafs-border-color);
 	box-shadow: var(--tafs-stamp-sm);
 }
-body[data-themes] [class*="fileListFilters"] .button-vue {
+/* chips stay light; a small stamp shows up on hover */
+body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue:hover {
 	border-color: var(--tafs-border-color) !important;
+	box-shadow: var(--tafs-stamp-sm) !important;
 }
 body[data-themes] .files-list--grid .files-list__row {
 	border: 2px solid var(--tafs-border-color) !important;

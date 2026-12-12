@@ -52,8 +52,10 @@ body[data-themes] .app-navigation-entry.active {
 	border: 2px solid var(--tafs-border-color);
 	box-shadow: var(--tafs-stamp-sm);
 }
-body[data-themes] [class*="fileListFilters"] .button-vue {
+/* chips stay light; a small stamp shows up on hover */
+body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue:hover {
 	border-color: var(--tafs-border-color) !important;
+	box-shadow: var(--tafs-stamp-sm) !important;
 }
 body[data-themes] .files-list--grid .files-list__row {
 	border: 2px solid var(--tafs-border-color) !important;

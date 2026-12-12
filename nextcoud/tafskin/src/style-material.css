@@ -20,8 +20,8 @@ body[data-themes] .upload-picker .button-vue--vue-primary {
 body[data-themes] .files-list__header-upload-button .button-vue--vue-primary .button-vue__icon {
 	color: inherit !important;
 }
-body[data-themes] [class*="fileListFilters"] .button-vue {
-	border-radius: 8px !important;
+/* M3 filter chips: 8px corners and the outline role */
+body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue {
 	border-color: var(--color-border-maxcontrast) !important;
 }
 body[data-themes] .modal-container,
