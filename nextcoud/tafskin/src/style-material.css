@@ -4,9 +4,9 @@ body[data-themes] #app-content-vue {
 	margin: 0 12px 12px 0;
 	border-radius: 16px !important;
 }
-body[data-themes] .button-vue--vue-primary,
-body[data-themes] .button-vue--vue-secondary,
-body[data-themes] .button-vue--vue-tertiary {
+/* M3 pill buttons, but only ones with a label: icon-only toggles stay round. */
+body[data-themes] .button-vue--vue-primary:not(.button-vue--icon-only),
+body[data-themes] .button-vue--vue-secondary:not(.button-vue--icon-only) {
 	border-radius: 999px !important;
 }
 body[data-themes] .files-list__header-upload-button .button-vue--vue-primary,

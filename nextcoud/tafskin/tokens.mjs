@@ -92,7 +92,7 @@ export const skins = {
     style: "material",
     borderWidth: "1px",
     fonts: { sans: ["Google Sans Flex", "google-sans-flex"], display: ["Google Sans Flex", "google-sans-flex"], mono: ["JetBrains Mono", "jetbrains-mono"] },
-    radius: { small: "8px", element: "20px", container: "16px", large: "28px" },
+    radius: { small: "8px", element: "12px", container: "16px", large: "28px" },
     displayWeight: 500,
     /* light/dark come from MATERIAL_SEEDS at build time */
   },
