@@ -12,19 +12,21 @@ php /dev/stdin "${office_bundle}" <<'PHP'
 <?php
 $path = $argv[1];
 $source = file_get_contents($path);
-$marker = 'taf-eurooffice-pdf-viewer-action-v2';
+$marker = 'taf-eurooffice-pdf-viewer-action-v3';
 
 if (str_contains($source, $marker)) {
 	echo "Euro-Office PDF viewer action is already installed\n";
 	exit(0);
 }
 
-// Replace the first bridge revision when this script is upgraded in place.
+// Replace an earlier bridge revision when this script is upgraded in place.
 // The bridge is appended to the bundle, so removing from its marker to EOF is
 // safe and keeps this patch idempotent across container restarts.
-$oldMarker = "\n/* taf-eurooffice-pdf-viewer-action-v1 */";
-if (($offset = strpos($source, $oldMarker)) !== false) {
-	$source = substr($source, 0, $offset);
+foreach (['v1', 'v2'] as $old) {
+	$oldMarker = "\n/* taf-eurooffice-pdf-viewer-action-{$old} */";
+	if (($offset = strpos($source, $oldMarker)) !== false) {
+		$source = substr($source, 0, $offset);
+	}
 }
 
 // The connector registers this only in the Files action menu. Give the action
@@ -37,7 +39,7 @@ $source = str_replace(
 
 $bridge = <<<'JS'
 
-/* taf-eurooffice-pdf-viewer-action-v2 */
+/* taf-eurooffice-pdf-viewer-action-v3 */
 (() => {
 	const actionId = 'eurooffice-pdf-viewer-edit';
 	const styleId = `${actionId}-style`;
@@ -116,7 +118,8 @@ $bridge = <<<'JS'
 				min-width: 44px;
 				border: 0;
 				border-radius: var(--border-radius-pill, 999px);
-				color: currentColor;
+				/* The viewer header is black in every theme; match its close button. */
+				color: #ebebeb;
 				background: transparent;
 				cursor: pointer;
 			}
