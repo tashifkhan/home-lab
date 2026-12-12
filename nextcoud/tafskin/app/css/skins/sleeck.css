@@ -830,6 +830,28 @@ body[data-themes] .list-item__wrapper.active .list-item {
 	border-radius: var(--border-radius-container) !important;
 }
 
+/* Deck: cards are soft raised tiles with a hairline, not 2px outlines */
+body[data-themes] .app-deck .stack .card {
+	background: var(--tafs-soft) !important;
+	border: 1px solid var(--tafs-line) !important;
+	border-radius: var(--border-radius-container) !important;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
+}
+body[data-themes] .app-deck .stack .card:hover {
+	background: var(--tafs-soft-hover) !important;
+	border-color: var(--color-border-dark) !important;
+}
+body[data-themes] .app-deck .stack .card.current-card,
+body[data-themes] .app-deck .stack .card:focus-visible {
+	border-color: var(--tafs-accent) !important;
+	box-shadow: 0 0 0 1px var(--tafs-accent);
+}
+body[data-themes] .app-deck .stack__header h3,
+body[data-themes] .app-deck .stack__title {
+	font-family: var(--font-face) !important;
+	font-weight: 600 !important;
+}
+
 /* Mail: the open thread's subject is a title, not a display headline */
 body[data-themes] #mail-thread-header-fields h2 {
 	font-family: var(--font-face) !important;
