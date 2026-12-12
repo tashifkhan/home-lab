@@ -240,6 +240,24 @@
         "ink": "#efdfe1",
         "accent": "#ffb0c8"
       }
+    },
+    {
+      "id": "nextcloud",
+      "family": "nextcloud",
+      "label": "Nextcloud",
+      "font": "system-ui",
+      "light": {
+        "paper": "#ffffff",
+        "card": "#ffffff",
+        "ink": "#222222",
+        "accent": "#00679e"
+      },
+      "dark": {
+        "paper": "#171717",
+        "card": "#171717",
+        "ink": "#ebebeb",
+        "accent": "#0091f2"
+      }
     }
   ],
   "seeds": [

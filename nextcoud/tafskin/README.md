@@ -4,7 +4,8 @@ A Nextcloud app that gives drive.tashif.codes the Telegram Drive look: a paper
 page, a transparent header with a pill search, sidebar pills and the content
 in one floating card. It ships the seven Telegram Drive skins (taf.sh, Dump,
 sleeck, Bubblegum, Simple, Sketch, Material with seven seed colors), each in
-light and dark.
+light and dark, plus a "Nextcloud" option that keeps the stock look and only
+adds the appearance menu.
 
 ## Using it
 
@@ -46,6 +47,11 @@ are generated. Edit `tokens.mjs` and `src/`.
   the light palette on `body[data-themes]`, the dark palette under Nextcloud's
   `data-theme-dark` and system-dark selectors, then `src/skin.css` and one of
   `src/style-{stamp,sketch,material}.css`. Switching skins swaps one `<link>`.
+- `src/menu.css` styles the menu and settings section for every skin.
+  `app/css/skins/nextcloud.css` is only that file, with its tokens pointed at
+  Nextcloud's own variables.
+- Grid view in Files follows Drive: folders are one-line tiles, files are
+  preview cards, and files start on a new line after the folders.
 - `src/main.js` is the menu and settings section, bundled to `app/js/main.mjs`.
 - `app/lib/Listener/InjectSkin.php` adds the stylesheet, script and a
   `tafskin-skin` meta tag on every template page, including login.

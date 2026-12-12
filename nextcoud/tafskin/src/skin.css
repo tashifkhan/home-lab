@@ -350,6 +350,99 @@ body[data-themes] .files-list--grid .files-list__row-icon-preview {
 	border-radius: var(--border-radius-element);
 }
 
+/* Grid view, Drive style: folders are compact one-line tiles (icon + name),
+   files keep a preview card. Nextcloud sorts folders first, so they fill
+   their own grid rows; align-self keeps a folder from stretching when it
+   shares the last row with a file card. */
+body[data-themes] .files-list--grid tbody {
+	grid-auto-rows: auto !important;
+	align-items: start;
+	/* the virtual list reserves height for full cards; keep rows at the top */
+	align-content: start !important;
+}
+body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]) {
+	flex-direction: row !important;
+	align-items: center !important;
+	align-self: start;
+	height: 56px !important;
+	min-height: 56px !important;
+	padding: 0 4px 0 14px !important;
+	gap: 0;
+}
+body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]) .files-list__row-name {
+	flex-direction: row !important;
+	align-items: center !important;
+	flex: 1 1 auto;
+	min-width: 0;
+	height: 56px !important;
+	gap: 12px;
+	padding-inline-end: 34px;
+}
+body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]) .files-list__row-icon {
+	flex: none;
+	width: 24px !important;
+	height: 24px !important;
+	min-width: 24px;
+}
+body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]) .files-list__row-icon > [class*="folder"],
+body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]) .files-list__row-icon > [class*="folder"] svg {
+	width: 24px !important;
+	height: 24px !important;
+}
+body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]) .files-list__row-icon > :not([class*="folder"]) {
+	transform: scale(.6);
+	transform-origin: bottom right;
+}
+body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]) .files-list__row-name-link {
+	height: 56px !important;
+	min-width: 0;
+	flex: 1 1 auto;
+	justify-content: flex-start;
+}
+body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]) .files-list__row-name-text {
+	padding: 0 !important;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]) .files-list__row-mtime {
+	display: none !important;
+}
+body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]) .files-list__row-actions {
+	top: 50% !important;
+	bottom: auto !important;
+	inset-inline-end: 4px !important;
+	transform: translateY(-50%);
+}
+/* the checkbox replaces the icon on hover, like Drive's selection */
+body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]) .files-list__row-checkbox {
+	top: 50% !important;
+	inset-inline-start: 4px !important;
+	transform: translateY(-50%);
+	opacity: 0;
+	z-index: 2;
+}
+body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]):is(:hover, :focus-within, .files-list__row--active) .files-list__row-checkbox,
+body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]):has(.checkbox-radio-switch--checked) .files-list__row-checkbox {
+	opacity: 1;
+}
+body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]):is(:hover, :focus-within, .files-list__row--active) .files-list__row-icon,
+body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]):has(.checkbox-radio-switch--checked) .files-list__row-icon {
+	visibility: hidden;
+}
+
+/* files start on a fresh line after the folders, as in Drive */
+body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]) + .files-list__row:not(:has(.files-list__row-icon > [class*="folder"])) {
+	grid-column-start: 1;
+}
+
+/* file cards: the preview sits in an inset well, name and date below */
+body[data-themes] .files-list--grid .files-list__row:not(:has(.files-list__row-icon > [class*="folder"])) .files-list__row-icon {
+	border-radius: var(--border-radius-element);
+	background: var(--tafs-card);
+	overflow: hidden;
+}
+
 /* recommendations strip: one row of tiles. Nextcloud hides extra rows by
    giving the wrapping list a fixed height, so the tile height and the list
    height have to agree or the second text line gets cut off. */
@@ -509,324 +602,6 @@ body[data-themes] .guest-box a {
 	color: var(--tafs-ink);
 }
 
-/* ── appearance menu (src/main.js) ── */
-/* Nextcloud gives bare <button>s a tinted fill, padding and min-height. */
-body button.tafskin-trigger,
-body .tafskin-pop button,
-body .tafskin-settings button {
-	font-weight: 400 !important;
-	margin: 0 !important;
-	min-height: 0 !important;
-	min-width: 0 !important;
-	box-sizing: border-box !important;
-	font-family: inherit !important;
-	line-height: 1.2 !important;
-	cursor: pointer !important;
-}
-.tafskin-trigger {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	width: 44px !important;
-	height: 44px !important;
-	margin-inline: 2px;
-	border: 0 !important;
-	border-radius: 999px !important;
-	background: transparent !important;
-	color: var(--tafs-ink) !important;
-	cursor: pointer;
-	padding: 0 !important;
-}
-.tafskin-trigger svg {
-	width: 20px;
-	height: 20px;
-}
-.tafskin-trigger:focus-visible,
-.tafskin-pop button:focus-visible,
-.tafskin-settings button:focus-visible {
-	outline: 2px solid var(--tafs-accent-text);
-	outline-offset: 2px;
-}
-.tafskin-trigger--floating {
-	position: fixed;
-	inset-inline-end: 16px;
-	inset-block-end: 16px;
-	z-index: 10010;
-	width: 48px !important;
-	height: 48px !important;
-	background: var(--tafs-card) !important;
-	border: var(--tafs-border-width) solid var(--tafs-line) !important;
-	box-shadow: 0 2px 8px rgba(0, 0, 0, .12) !important;
-}
-.tafskin-pop {
-	position: fixed;
-	z-index: 10020;
-	width: min(280px, calc(100vw - 16px));
-	max-height: calc(100vh - 80px);
-	overflow-y: auto;
-	padding: 6px;
-	background: var(--tafs-card);
-	color: var(--tafs-ink);
-	border: 1px solid var(--tafs-line);
-	border-radius: var(--border-radius-container);
-	box-shadow: 0 8px 28px rgba(0, 0, 0, .18), 0 1px 3px rgba(0, 0, 0, .08);
-	font-family: var(--font-face);
-	font-size: 14px;
-	animation: tafskin-in .14s ease-out;
-}
-@keyframes tafskin-in {
-	from { opacity: 0; transform: translateY(-4px) scale(.98); }
-}
-.tafskin-pop[hidden] {
-	display: none;
-}
-.tafskin-label {
-	padding: 8px 10px 4px;
-	font-size: 12px;
-	font-weight: 600;
-	color: var(--tafs-muted);
-}
-.tafskin-sep {
-	height: 1px;
-	margin: 6px 4px;
-	background: var(--tafs-line);
-}
-.tafskin-modes {
-	display: grid;
-	grid-template-columns: repeat(3, 1fr);
-	gap: 4px;
-	padding: 2px 4px 4px;
-}
-.tafskin-mode {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 4px;
-	padding: 8px 4px !important;
-	border: 1px solid var(--tafs-line) !important;
-	border-radius: var(--border-radius-element) !important;
-	background: transparent !important;
-	color: var(--tafs-ink) !important;
-	font: inherit;
-	font-size: 13px;
-	cursor: pointer;
-}
-.tafskin-mode svg {
-	width: 18px;
-	height: 18px;
-}
-.tafskin-mode:hover {
-	background: var(--tafs-soft) !important;
-}
-.tafskin-mode[aria-checked="true"] {
-	background: var(--tafs-accent-soft) !important;
-	color: var(--tafs-on-accent-soft) !important;
-	border-color: transparent !important;
-	font-weight: 600 !important;
-}
-.tafskin-row {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	width: 100% !important;
-	min-height: 40px;
-	padding: 6px 10px !important;
-	border: 0 !important;
-	border-radius: var(--border-radius-element) !important;
-	background: transparent !important;
-	color: var(--tafs-ink) !important;
-	font: inherit;
-	text-align: start;
-	cursor: pointer;
-}
-.tafskin-row:hover {
-	background: var(--tafs-soft) !important;
-}
-.tafskin-row[aria-checked="true"] {
-	background: var(--tafs-accent-soft) !important;
-	color: var(--tafs-on-accent-soft) !important;
-	font-weight: 600 !important;
-}
-.tafskin-row .tafskin-check {
-	margin-inline-start: auto;
-	width: 18px;
-	height: 18px;
-	opacity: 0;
-}
-.tafskin-row[aria-checked="true"] .tafskin-check {
-	opacity: 1;
-}
-.tafskin-swatch {
-	display: inline-flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	flex: none;
-	width: 28px;
-	height: 28px;
-	border-radius: 8px;
-	border: 1px solid rgba(0, 0, 0, .14);
-	font-size: 11px;
-	line-height: 1;
-	font-weight: 400;
-}
-.tafskin-swatch i {
-	display: block;
-	width: 12px;
-	height: 3px;
-	margin-top: 3px;
-	border-radius: 2px;
-}
-.tafskin-seeds {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 6px;
-	padding: 4px 10px 8px 48px;
-}
-.tafskin-seed {
-	width: 22px !important;
-	height: 22px !important;
-	padding: 0 !important;
-	border-radius: 999px !important;
-	border: 2px solid var(--tafs-card) !important;
-	box-shadow: 0 0 0 1px var(--tafs-line) !important;
-	cursor: pointer;
-}
-.tafskin-seed[aria-checked="true"] {
-	box-shadow: 0 0 0 2px var(--tafs-ink) !important;
-}
-.tafskin-switch {
-	position: relative;
-	margin-inline-start: auto;
-	flex: none;
-	width: 36px;
-	height: 20px;
-	border-radius: 999px;
-	background: var(--tafs-line);
-	transition: background .15s;
-}
-.tafskin-switch::after {
-	content: "";
-	position: absolute;
-	top: 2px;
-	inset-inline-start: 2px;
-	width: 16px;
-	height: 16px;
-	border-radius: 999px;
-	background: var(--tafs-card);
-	box-shadow: 0 1px 2px rgba(0, 0, 0, .25);
-	transition: transform .15s;
-}
-[aria-checked="true"] > .tafskin-switch {
-	background: var(--tafs-accent);
-}
-[aria-checked="true"] > .tafskin-switch::after {
-	transform: translateX(16px);
-}
-.tafskin-row.tafskin-plain[aria-checked] {
-	background: transparent !important;
-	color: var(--tafs-ink) !important;
-	font-weight: 400 !important;
-}
-.tafskin-row.tafskin-plain:hover {
-	background: var(--tafs-soft) !important;
-}
-.tafskin-link {
-	color: var(--tafs-muted);
-	text-decoration: none;
-	font-size: 13px;
-}
-
-/* personal settings: the same controls as cards */
-.tafskin-settings {
-	max-width: 900px;
-}
-.tafskin-settings .tafskin-label {
-	padding-inline: 0;
-	font-size: 14px;
-}
-.tafskin-settings .tafskin-modes {
-	grid-template-columns: repeat(3, minmax(0, 160px));
-	padding-inline: 0;
-	gap: 8px;
-}
-.tafskin-cards {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-	gap: 12px;
-	margin: 4px 0 12px;
-}
-.tafskin-card {
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-	padding: 8px !important;
-	border: 2px solid var(--tafs-line) !important;
-	border-radius: var(--border-radius-container) !important;
-	background: var(--tafs-card) !important;
-	color: var(--tafs-ink) !important;
-	font: inherit;
-	text-align: start;
-	cursor: pointer;
-}
-.tafskin-card:hover {
-	border-color: var(--tafs-line-strong, var(--color-border-dark)) !important;
-}
-.tafskin-card[aria-checked="true"] {
-	border-color: var(--tafs-accent) !important;
-}
-.tafskin-card__preview {
-	display: grid;
-	grid-template-columns: 30% 1fr;
-	gap: 6px;
-	height: 92px;
-	padding: 8px;
-	border-radius: calc(var(--border-radius-container) - 4px);
-	overflow: hidden;
-}
-.tafskin-card__preview b {
-	grid-column: 1 / -1;
-	height: 12px;
-	border-radius: 999px;
-	opacity: .35;
-}
-.tafskin-card__preview span {
-	border-radius: 6px;
-}
-.tafskin-card__preview em {
-	display: flex;
-	flex-direction: column;
-	gap: 5px;
-	padding: 8px;
-	border-radius: 8px;
-	font-style: normal;
-	font-size: 15px;
-	line-height: 1;
-}
-.tafskin-card__preview em i {
-	display: block;
-	height: 4px;
-	border-radius: 2px;
-	opacity: .3;
-}
-.tafskin-card__name {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	padding: 0 4px 2px;
-	font-weight: 600;
-}
-.tafskin-settings .tafskin-seeds {
-	padding-inline-start: 0;
-}
-.tafskin-settings .tafskin-row {
-	max-width: 420px;
-	padding-inline: 0 !important;
-}
-.tafskin-settings .tafskin-note {
-	color: var(--tafs-muted);
-	margin-top: 4px;
-}
 @media (max-width: 640px) {
 	body[data-themes] .unified-search-input__field {
 		height: 40px !important;
@@ -834,7 +609,4 @@ body .tafskin-settings button {
 	body[data-themes] .app-content {
 		border-radius: var(--border-radius-container) !important;
 	}
-}
-html[data-reduce-motion] .tafskin-pop {
-	animation: none;
 }

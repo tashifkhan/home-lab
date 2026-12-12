@@ -565,6 +565,99 @@ body[data-themes] .files-list--grid .files-list__row-icon-preview {
 	border-radius: var(--border-radius-element);
 }
 
+/* Grid view, Drive style: folders are compact one-line tiles (icon + name),
+   files keep a preview card. Nextcloud sorts folders first, so they fill
+   their own grid rows; align-self keeps a folder from stretching when it
+   shares the last row with a file card. */
+body[data-themes] .files-list--grid tbody {
+	grid-auto-rows: auto !important;
+	align-items: start;
+	/* the virtual list reserves height for full cards; keep rows at the top */
+	align-content: start !important;
+}
+body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]) {
+	flex-direction: row !important;
+	align-items: center !important;
+	align-self: start;
+	height: 56px !important;
+	min-height: 56px !important;
+	padding: 0 4px 0 14px !important;
+	gap: 0;
+}
+body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]) .files-list__row-name {
+	flex-direction: row !important;
+	align-items: center !important;
+	flex: 1 1 auto;
+	min-width: 0;
+	height: 56px !important;
+	gap: 12px;
+	padding-inline-end: 34px;
+}
+body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]) .files-list__row-icon {
+	flex: none;
+	width: 24px !important;
+	height: 24px !important;
+	min-width: 24px;
+}
+body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]) .files-list__row-icon > [class*="folder"],
+body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]) .files-list__row-icon > [class*="folder"] svg {
+	width: 24px !important;
+	height: 24px !important;
+}
+body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]) .files-list__row-icon > :not([class*="folder"]) {
+	transform: scale(.6);
+	transform-origin: bottom right;
+}
+body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]) .files-list__row-name-link {
+	height: 56px !important;
+	min-width: 0;
+	flex: 1 1 auto;
+	justify-content: flex-start;
+}
+body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]) .files-list__row-name-text {
+	padding: 0 !important;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]) .files-list__row-mtime {
+	display: none !important;
+}
+body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]) .files-list__row-actions {
+	top: 50% !important;
+	bottom: auto !important;
+	inset-inline-end: 4px !important;
+	transform: translateY(-50%);
+}
+/* the checkbox replaces the icon on hover, like Drive's selection */
+body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]) .files-list__row-checkbox {
+	top: 50% !important;
+	inset-inline-start: 4px !important;
+	transform: translateY(-50%);
+	opacity: 0;
+	z-index: 2;
+}
+body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]):is(:hover, :focus-within, .files-list__row--active) .files-list__row-checkbox,
+body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]):has(.checkbox-radio-switch--checked) .files-list__row-checkbox {
+	opacity: 1;
+}
+body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]):is(:hover, :focus-within, .files-list__row--active) .files-list__row-icon,
+body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]):has(.checkbox-radio-switch--checked) .files-list__row-icon {
+	visibility: hidden;
+}
+
+/* files start on a fresh line after the folders, as in Drive */
+body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]) + .files-list__row:not(:has(.files-list__row-icon > [class*="folder"])) {
+	grid-column-start: 1;
+}
+
+/* file cards: the preview sits in an inset well, name and date below */
+body[data-themes] .files-list--grid .files-list__row:not(:has(.files-list__row-icon > [class*="folder"])) .files-list__row-icon {
+	border-radius: var(--border-radius-element);
+	background: var(--tafs-card);
+	overflow: hidden;
+}
+
 /* recommendations strip: one row of tiles. Nextcloud hides extra rows by
    giving the wrapping list a fixed height, so the tile height and the list
    height have to agree or the second text line gets cut off. */
@@ -724,7 +817,17 @@ body[data-themes] .guest-box a {
 	color: var(--tafs-ink);
 }
 
-/* ── appearance menu (src/main.js) ── */
+@media (max-width: 640px) {
+	body[data-themes] .unified-search-input__field {
+		height: 40px !important;
+	}
+	body[data-themes] .app-content {
+		border-radius: var(--border-radius-container) !important;
+	}
+}
+
+/* Appearance menu and settings section (src/main.js). Shared by every skin,
+   including the Nextcloud one, so it only reads --tafs-* tokens. */
 /* Nextcloud gives bare <button>s a tinted fill, padding and min-height. */
 body button.tafskin-trigger,
 body .tafskin-pop button,
@@ -1041,14 +1144,6 @@ body .tafskin-settings button {
 .tafskin-settings .tafskin-note {
 	color: var(--tafs-muted);
 	margin-top: 4px;
-}
-@media (max-width: 640px) {
-	body[data-themes] .unified-search-input__field {
-		height: 40px !important;
-	}
-	body[data-themes] .app-content {
-		border-radius: var(--border-radius-container) !important;
-	}
 }
 html[data-reduce-motion] .tafskin-pop {
 	animation: none;

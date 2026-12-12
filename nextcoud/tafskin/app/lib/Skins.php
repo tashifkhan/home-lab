@@ -7,7 +7,7 @@ namespace OCA\TafSkin;
 
 final class Skins {
 	public const DEFAULT = 'taf';
-	public const IDS = ['taf', 'zine', 'sleeck', 'bubblegum', 'simple', 'sketch', 'material-purple', 'material-blue', 'material-teal', 'material-green', 'material-amber', 'material-red', 'material-rose'];
+	public const IDS = ['taf', 'zine', 'sleeck', 'bubblegum', 'simple', 'sketch', 'material-purple', 'material-blue', 'material-teal', 'material-green', 'material-amber', 'material-red', 'material-rose', 'nextcloud'];
 
 	public static function valid(?string $id): bool {
 		return $id !== null && in_array($id, self::IDS, true);
