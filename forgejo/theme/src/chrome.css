@@ -1021,3 +1021,374 @@ html[data-theme^="sketch"] .page-content .ui.top.attached.header {
 html[data-theme^="sketch"] .ui.table > tbody > tr > td {
   border-bottom-style: dashed;
 }
+
+/* ── Blueprint: taf.sh's drafting sheet ──────────────────────────────────── */
+
+html[data-theme^="blueprint"] body {
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--accent) 10%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 10%, transparent) 1px, transparent 1px),
+    linear-gradient(color-mix(in srgb, var(--accent) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 5%, transparent) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-attachment: fixed;
+}
+
+html[data-theme^="blueprint"] #navbar,
+html[data-theme^="blueprint"] .page-footer {
+  background: color-mix(in srgb, var(--nav) 88%, transparent) !important;
+  backdrop-filter: blur(6px);
+}
+
+html[data-theme^="blueprint"] #navbar #navbar-logo::after {
+  content: "git.taf.sh · rev b";
+}
+
+html[data-theme^="blueprint"] h1,
+html[data-theme^="blueprint"] h2,
+html[data-theme^="blueprint"] .ui.header {
+  text-transform: lowercase;
+}
+
+html[data-theme^="blueprint"] .ui.button {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  border: 1px solid var(--ink) !important;
+}
+
+html[data-theme^="blueprint"] .ui.button:hover {
+  border-color: var(--highlight) !important;
+  box-shadow: 3px 3px 0 var(--highlight) !important;
+}
+
+/* Corner ticks on cards, like crop marks on a drawing. */
+html[data-theme^="blueprint"] :is(.ui.segment, .crt-term, .crt-elsewhere a) {
+  background-image:
+    linear-gradient(var(--highlight), var(--highlight)),
+    linear-gradient(var(--highlight), var(--highlight));
+  background-size: 10px 2px, 2px 10px;
+  background-position: -1px -1px, -1px -1px;
+  background-repeat: no-repeat;
+}
+
+/* ── Terminal: after CodeTrace (codetrace.xyz) ───────────────────────────── */
+
+/* A faint grid that fades out below the fold, like CodeTrace's hero. */
+html[data-theme^="terminal"] body {
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--ink) 4%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--ink) 4%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px;
+  background-attachment: fixed;
+}
+
+html[data-theme^="terminal"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 45% at 50% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%),
+    linear-gradient(to bottom, transparent 30%, var(--paper) 95%);
+}
+
+html[data-theme^="terminal"] #navbar,
+html[data-theme^="terminal"] .page-footer {
+  background: color-mix(in srgb, var(--nav) 82%, transparent) !important;
+  backdrop-filter: blur(10px);
+}
+
+html[data-theme^="terminal"] #navbar #navbar-logo::after {
+  content: "git.taf.sh";
+  font-family: var(--font-ui);
+  font-size: 15px;
+  letter-spacing: -0.01em;
+}
+
+/* $ explore   $ taf.sh   $ blog */
+/* Fomantic draws menu dividers with .item::before, so undo its box first. */
+html[data-theme^="terminal"] #navbar .navbar-left a.item:not(#navbar-logo)::before {
+  display: inline !important;
+  position: static;
+  width: auto;
+  height: auto;
+  background: none;
+  content: "$";
+  margin-right: 0.5ch;
+  color: var(--text-ok);
+}
+
+html[data-theme^="terminal"] :is(code, kbd, .ui.label, .crt-term__tag) {
+  font-family: var(--font-mono);
+}
+
+html[data-theme^="terminal"] .ui.button {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  border: 1px solid var(--line) !important;
+}
+
+html[data-theme^="terminal"] .ui.button:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line)) !important;
+}
+
+html[data-theme^="terminal"] .ui.primary.button {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 24px -6px color-mix(in srgb, var(--accent) 70%, transparent) !important;
+}
+
+html[data-theme^="terminal"] :is(.crt-home, .crt-lost) .ui.primary.button::after {
+  content: " →";
+}
+
+html[data-theme^="terminal"] .ui.segment,
+html[data-theme^="terminal"] .page-content.profile .flex-list:not(#activity-feed) > .flex-item,
+html[data-theme^="terminal"] .page-content.explore .flex-list > .flex-item {
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+html[data-theme^="terminal"] .page-content.explore .flex-list > .flex-item:hover,
+html[data-theme^="terminal"] .page-content.profile .flex-list:not(#activity-feed) > .flex-item:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line)) !important;
+}
+
+/* The landing: pill eyebrow, glowing face, CodeTrace-style window. */
+html[data-theme^="terminal"] .crt-eyebrow {
+  display: inline-block;
+  padding: 3px 10px;
+  border: 1px solid color-mix(in srgb, var(--highlight) 55%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--highlight) 8%, transparent);
+  color: var(--text-ok);
+  font-size: 11px;
+}
+
+html[data-theme^="terminal"] .crt-eyebrow::before { content: "// "; }
+
+html[data-theme^="terminal"] .crt-kao {
+  color: var(--accent);
+  text-shadow: 0 0 22px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+html[data-theme^="terminal"] .crt-term {
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+html[data-theme^="terminal"] .crt-term__bar {
+  justify-content: flex-start;
+  border-bottom: 1px solid var(--line);
+}
+
+html[data-theme^="terminal"] .crt-term__bar span {
+  margin-inline: auto;
+  translate: -24px 0;
+}
+
+html[data-theme^="terminal"] .crt-term__name { color: var(--link); }
+
+html[data-theme^="terminal"] .crt-term__cursor {
+  box-shadow: 0 0 12px var(--accent);
+}
+
+/* ── Catppuccin ──────────────────────────────────────────────────────────── */
+
+html[data-theme^="catppuccin"] #navbar #navbar-logo::after {
+  content: "git.taf.sh ฅ^•ﻌ•^ฅ";
+}
+
+html[data-theme^="catppuccin"] .ui.primary.button {
+  background: linear-gradient(120deg, var(--accent), var(--highlight)) !important;
+  border: 0 !important;
+  color: var(--on-accent) !important;
+}
+
+html[data-theme^="catppuccin"] .ui.button {
+  border-radius: 999px !important;
+}
+
+html[data-theme^="catppuccin"] .crt-hero__title {
+  background: linear-gradient(100deg, var(--ink) 40%, var(--accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html[data-theme^="catppuccin"] .crt-hero__title .crt-kao {
+  -webkit-text-fill-color: var(--link);
+}
+
+/* ── Meow: the office cats ───────────────────────────────────────────────── */
+
+/* Paw prints, drawn in the accent through a mask so one SVG serves both modes. */
+html[data-theme^="meow"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--accent);
+  opacity: 0.07;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg%3E%3Cellipse cx='40' cy='52' rx='11' ry='9'/%3E%3Ccircle cx='27' cy='38' r='4.5'/%3E%3Ccircle cx='36' cy='31' r='4.5'/%3E%3Ccircle cx='46' cy='31' r='4.5'/%3E%3Ccircle cx='54' cy='38' r='4.5'/%3E%3C/g%3E%3Cg transform='rotate(24 118 116)'%3E%3Cellipse cx='118' cy='122' rx='11' ry='9'/%3E%3Ccircle cx='105' cy='108' r='4.5'/%3E%3Ccircle cx='114' cy='101' r='4.5'/%3E%3Ccircle cx='124' cy='101' r='4.5'/%3E%3Ccircle cx='132' cy='108' r='4.5'/%3E%3C/g%3E%3C/svg%3E") repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg%3E%3Cellipse cx='40' cy='52' rx='11' ry='9'/%3E%3Ccircle cx='27' cy='38' r='4.5'/%3E%3Ccircle cx='36' cy='31' r='4.5'/%3E%3Ccircle cx='46' cy='31' r='4.5'/%3E%3Ccircle cx='54' cy='38' r='4.5'/%3E%3C/g%3E%3Cg transform='rotate(24 118 116)'%3E%3Cellipse cx='118' cy='122' rx='11' ry='9'/%3E%3Ccircle cx='105' cy='108' r='4.5'/%3E%3Ccircle cx='114' cy='101' r='4.5'/%3E%3Ccircle cx='124' cy='101' r='4.5'/%3E%3Ccircle cx='132' cy='108' r='4.5'/%3E%3C/g%3E%3C/svg%3E") repeat;
+}
+
+html[data-theme^="meow"] #navbar #navbar-logo::after {
+  content: "git.taf.sh =^･ω･^=";
+}
+
+html[data-theme^="meow"] .ui.button {
+  border-radius: 999px !important;
+  border: 1.5px solid var(--line) !important;
+  box-shadow: 0 2px 0 var(--line) !important;
+  transition: translate 120ms ease, box-shadow 120ms ease;
+}
+
+html[data-theme^="meow"] .ui.button:active {
+  translate: 0 2px;
+  box-shadow: none !important;
+}
+
+html[data-theme^="meow"] .ui.primary.button {
+  border-color: color-mix(in srgb, var(--accent) 70%, #000) !important;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--accent) 60%, #000) !important;
+}
+
+html[data-theme^="meow"] .page-content.explore .flex-list > .flex-item:hover,
+html[data-theme^="meow"] .page-content.profile .flex-list:not(#activity-feed) > .flex-item:hover {
+  border-color: var(--highlight) !important;
+  rotate: -0.4deg;
+}
+
+html[data-theme^="meow"] .crt-hero__title::after {
+  content: " ฅ";
+  color: var(--highlight);
+}
+
+/* ── Card shapes: attached pieces and joined controls ────────────────────── */
+
+/* Forgejo builds cards from a top attached header plus plain .ui.attached
+   pieces, and only marks the last one .bottom some of the time. The header
+   got the theme's radius and the last piece kept square corners. Round
+   whichever attached piece ends the run. */
+.ui.attached:is(.segment, .table, .header):not(.top):not(:has(~ .ui.attached:is(.segment, .table, .header))) {
+  border-bottom-left-radius: var(--radius-card) !important;
+  border-bottom-right-radius: var(--radius-card) !important;
+}
+
+.ui.attached:is(.segment, .table, .header):not(.top):not(:last-child):has(~ .ui.attached:is(.segment, .table, .header)) {
+  border-radius: 0 !important;
+}
+
+/* Tables paint row backgrounds into the corners, so the rounding didn't
+   show and the last row poked out. Clip them to the card's shape. */
+.ui.attached.table.segment,
+.commit-table,
+#repo-files-table {
+  clip-path: inset(0 round var(--radius-card));
+}
+
+.ui.attached.table.segment:not(:has(~ .ui.attached)),
+.commit-table:not(:has(~ .ui.attached)) {
+  clip-path: inset(0 round 0 0 var(--radius-card) var(--radius-card));
+}
+
+/* The code search bar sits on top of the file table as one card. */
+.code-search {
+  border-radius: var(--radius-card) var(--radius-card) 0 0 !important;
+}
+
+.code-search ~ #repo-files-table,
+:has(> .code-search) ~ #repo-files-table {
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+  clip-path: inset(0 round 0 0 var(--radius-card) var(--radius-card));
+}
+
+/* Joined controls: HTTPS / SSH, the clone URL, copy and the menu read as one
+   capsule. The pill families had rounded every button on its own. */
+html[data-theme] .ui.action.input > :is(.button, input, .dropdown, .ui.dropdown),
+html[data-theme] .ui.buttons > .button {
+  border-radius: 0 !important;
+  margin: 0 !important;
+}
+
+html[data-theme] .ui.action.input > :nth-child(1 of :is(.button, input, .dropdown)),
+html[data-theme] .ui.buttons > .button:first-child {
+  border-top-left-radius: var(--radius-control) !important;
+  border-bottom-left-radius: var(--radius-control) !important;
+}
+
+html[data-theme] .ui.action.input > :nth-last-child(1 of :is(.button, input, .dropdown)),
+html[data-theme] .ui.buttons > .button:last-child {
+  border-top-right-radius: var(--radius-control) !important;
+  border-bottom-right-radius: var(--radius-control) !important;
+}
+
+html[data-theme] .ui.action.input > :is(.button, input, .dropdown) + :is(.button, input, .dropdown) {
+  margin-left: -1px !important;
+}
+
+/* ── Repo card topics ────────────────────────────────────────────────────── */
+
+/* The card grid had no slot for topics, so they fell into the 34px icon
+   column: one pill per line, text running past the border. Cards with
+   topics get a full-width row between the description and the footer. */
+.page-content.profile .flex-list:not(#activity-feed) > .flex-item:has(> .flex-item-main > .flex-item-header):has(.repo-topics),
+.page-content.explore .flex-list > .flex-item:has(> .flex-item-main > .flex-item-header):has(.repo-topics) {
+  grid-template-rows: auto 1fr auto auto;
+  grid-template-areas:
+    "icon title title"
+    "desc desc  desc"
+    "tags tags  tags"
+    "meta meta  time";
+}
+
+
+.page-content.profile .flex-list > .flex-item .repo-topics,
+.page-content.explore .flex-list > .flex-item .repo-topics {
+  grid-area: tags;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+}
+
+.page-content.profile .flex-list > .flex-item .repo-topics .ui.label,
+.page-content.explore .flex-list > .flex-item .repo-topics .ui.label {
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+  margin: 0 !important;
+  padding: 3px 9px !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)) !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface)) !important;
+  color: var(--link) !important;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-transform: none;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.page-content.profile .flex-list > .flex-item .repo-topics .ui.label:hover,
+.page-content.explore .flex-list > .flex-item .repo-topics .ui.label:hover {
+  border-color: var(--accent) !important;
+  background: color-mix(in srgb, var(--accent) 18%, var(--surface)) !important;
+}
+
+.page-content.profile .flex-list > .flex-item .repo-topics .ui.label::before,
+.page-content.explore .flex-list > .flex-item .repo-topics .ui.label::before {
+  content: "#";
+  margin-right: 1px;
+  opacity: 0.55;
+}

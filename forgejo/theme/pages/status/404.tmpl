@@ -1,0 +1,18 @@
+{{/* Forgejo 17's status/404.tmpl with ember and friendlier copy. Keep the
+     repo header and the NotFoundPrompt / NotFoundGoBackURL hooks intact. */}}
+{{template "base/head" .}}
+<div role="main" aria-label="{{.Title}}" class="page-content ui {{if .IsRepo}}repository{{end}}">
+	{{if .IsRepo}}{{template "repo/header" .}}{{end}}
+	<div class="ui container center crt-lost">
+		<figure class="crt-lost__cat"><img src="{{AssetUrlPrefix}}/img/cats/thinking.jpg?v=1" width="180" height="180" alt="A ginger kitten with a loading spinner over its head"><figcaption>still loading…</figcaption></figure>
+		<h1 class="error-code">404</h1>
+		<p class="crt-lost__kao" aria-hidden="true">(╥﹏╥)</p>
+		<p>{{if .NotFoundPrompt}}{{.NotFoundPrompt}}{{else}}The office cat checked every branch. Nothing lives at this address, or it's private and you're not signed in.{{end}}</p>
+		<div class="crt-lost__actions">
+			{{if .NotFoundGoBackURL}}<a class="ui primary button" href="{{.NotFoundGoBackURL}}">{{ctx.Locale.Tr "go_back"}}</a>{{end}}
+			<a class="ui button" href="{{AppSubUrl}}/">take me home</a>
+			<a class="ui button" href="{{AppSubUrl}}/explore/repos">explore repos</a>
+		</div>
+	</div>
+</div>
+{{template "base/footer" .}}

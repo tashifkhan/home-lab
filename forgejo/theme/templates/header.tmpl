@@ -1,7 +1,7 @@
-{{/* Pre-paint root redirect + profile styles. The edge rule is the primary
-     redirect; this covers direct origin / tailnet access. */}}
+{{/* Pre-paint theme restore, favicon refresh, profile and quirk styles.
+     No root redirect: guests get pages/home.tmpl, signed-in users the dashboard. */}}
 <script>
-  window.__crtSignedIn = {{if .SignedUser}}true{{else}}false{{end}};
+  window.__crtSignedIn = {{if .IsSigned}}true{{else}}false{{end}};
   (function () {
     try {
       // The settings dock's reduce motion switch, set before anything animates.
@@ -26,12 +26,49 @@
           document.documentElement.dataset.theme = slug;
         }
       }
-      if (location.pathname === "/" && !location.search) {
-        var target = "{{if .SignedUser}}/{{.SignedUser.Name}}{{else}}/taf{{end}}?tab=repositories";
-        location.replace(target);
-      }
+      // Tab titles. Forgejo writes "<page> - <APP_NAME>": the full name on a
+      // profile, the whole description on a repo. Rewritten once the body
+      // exists, since the page type comes from .page-content's classes.
+      document.addEventListener("DOMContentLoaded", function () {
+        var app = " - taf's forge";
+        var t = document.title;
+        var page = t.indexOf(app) > -1 ? t.slice(0, t.lastIndexOf(app)) : t;
+        var parts = location.pathname.split("/").filter(Boolean);
+        var main = document.querySelector(".page-content");
+        var is = function (c) { return main && main.classList.contains(c); };
+        var site = " · git.taf.sh";
+        var title;
+        if (document.querySelector(".error-code")) {
+          title = "404 (╥﹏╥)" + site;
+        } else if (!parts.length) {
+          title = window.__crtSignedIn ? "dashboard (˶ᵔ ᵕ ᵔ˶)" + site : "taf's forge (˶ᵔ ᵕ ᵔ˶) .ᐟ.ᐟ";
+        } else if (is("user") && is("profile")) {
+          title = "@" + parts[0] + " ฅ^•ﻌ•^ฅ" + site;
+        } else if (is("organization") && parts.length === 1) {
+          title = parts[0] + site;
+        } else if (is("repository") && parts.length >= 2) {
+          var repo = parts[0] + "/" + parts[1];
+          if (parts.length === 2) {
+            title = (parts[0] === parts[1] ? parts[1] : parts[1] + " · " + parts[0]) + site;
+          } else {
+            // "Issues - owner/repo" → "Issues · owner/repo"
+            var first = page.split(" - ")[0];
+            var what = first && first.indexOf(repo) === -1 ? first : parts[2];
+            title = what + " · " + repo;
+          }
+        } else {
+          title = page + site;
+        }
+        document.title = title;
+      });
+      // Forgejo links the logo and favicon without a version, and browsers
+      // keep them for six hours. Point the favicons at the current build.
+      document.querySelectorAll('link[rel~="icon"]').forEach(function (icon) {
+        icon.href = icon.href.split("?")[0] + "?v=3";
+      });
     } catch (e) {}
   })();
 </script>
 <link rel="stylesheet" href="{{AssetUrlPrefix}}/themes/profile.css?v=6">
-<link rel="stylesheet" href="{{AssetUrlPrefix}}/themes/settings-dock.css?v=3">
+<link rel="stylesheet" href="{{AssetUrlPrefix}}/themes/settings-dock.css?v=4">
+<link rel="stylesheet" href="{{AssetUrlPrefix}}/themes/quirk.css?v=13">
