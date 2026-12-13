@@ -172,3 +172,9 @@ docker exec -u abc nextcloud php /app/www/public/occ maintenance:mimetype:update
 
 `config.php` enables HEIC / TIFF / SVG preview providers in addition to the
 stock image/text/PDF set.
+
+### Skin
+
+The `tafskin` app (in `tafskin/`) restyles every page with the Telegram Drive
+skins and adds an appearance menu to the header. Deploy with
+`tafskin/deploy.sh`; details are in [tafskin/README.md](tafskin/README.md).

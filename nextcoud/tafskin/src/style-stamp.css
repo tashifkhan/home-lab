@@ -1,0 +1,85 @@
+/* ── stamp skins (Dump, sleeck, Bubblegum): thick borders, offset shadows ── */
+body[data-themes] {
+	--tafs-stamp-sm: 2px 2px 0 var(--tafs-shadow-color);
+	--tafs-stamp-md: 4px 4px 0 var(--tafs-shadow-color);
+}
+body[data-themes] .app-content,
+body[data-themes] #app-content-vue,
+body[data-themes] .app-sidebar,
+body[data-themes] .guest-box,
+body[data-themes] .login-box,
+body[data-themes] #app-dashboard .panel {
+	border: 2px solid var(--tafs-border-color) !important;
+	box-shadow: var(--tafs-stamp-md) !important;
+}
+body[data-themes] .app-content,
+body[data-themes] #app-content-vue {
+	margin: 0 14px 14px 0;
+}
+body[data-themes] .v-popper__popper .v-popper__inner,
+body[data-themes] .header-menu__content,
+body[data-themes] .modal-container,
+body[data-themes] .tafskin-pop {
+	border: 2px solid var(--tafs-border-color) !important;
+	box-shadow: var(--tafs-stamp-md) !important;
+}
+body[data-themes] .button-vue--vue-primary,
+body[data-themes] .files-list__header-upload-button .button-vue--vue-primary,
+body[data-themes] .upload-picker .button-vue--vue-primary,
+body[data-themes] .tafskin-trigger--floating {
+	border: 2px solid var(--tafs-border-color) !important;
+	box-shadow: var(--tafs-stamp-sm) !important;
+	transition: transform .08s, box-shadow .08s;
+}
+body[data-themes] .button-vue--vue-primary:hover,
+body[data-themes] .upload-picker .button-vue--vue-primary:hover {
+	transform: translate(-1px, -1px);
+	box-shadow: 3px 3px 0 var(--tafs-shadow-color) !important;
+}
+body[data-themes] .button-vue--vue-primary:active,
+body[data-themes] .upload-picker .button-vue--vue-primary:active {
+	transform: translate(2px, 2px);
+	box-shadow: none !important;
+}
+body[data-themes] .unified-search-input__field {
+	border: 2px solid var(--tafs-border-color) !important;
+	background: var(--tafs-card) !important;
+}
+body[data-themes] .unified-search-input__field:focus-within {
+	box-shadow: var(--tafs-stamp-sm) !important;
+}
+body[data-themes] .app-navigation-entry.active {
+	border: 2px solid var(--tafs-border-color);
+	box-shadow: var(--tafs-stamp-sm);
+}
+/* chips stay light; a small stamp shows up on hover */
+body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue:hover,
+body[data-themes] .app-photos .photos-navigation__content .button-vue:hover {
+	border-color: var(--tafs-border-color) !important;
+	box-shadow: var(--tafs-stamp-sm) !important;
+}
+body[data-themes] .files-list--grid .files-list__row {
+	border: 2px solid var(--tafs-border-color) !important;
+	background: var(--tafs-card) !important;
+}
+body[data-themes] .files-list--grid .files-list__row:hover {
+	box-shadow: var(--tafs-stamp-sm);
+}
+body[data-themes] .input-field__input,
+body[data-themes] #body-login input[type="text"],
+body[data-themes] #body-login input[type="password"] {
+	border: 2px solid var(--tafs-border-color) !important;
+}
+html[data-reduce-motion] body[data-themes] .button-vue--vue-primary {
+	transition: none;
+	transform: none !important;
+}
+/* the card's 2px border pushes the toolbar down; move the toggle with it */
+body[data-themes] .app-navigation-toggle-wrapper {
+	top: calc(10px + (64px - var(--default-clickable-area)) / 2) !important;
+}
+
+/* Tasks: same card-border offset for its 64px header */
+body[data-themes] :is(#content, #content-vue):is(.app-tasks, .app-photos, .app-activity) .app-navigation-toggle-wrapper {
+	top: calc(2px + (64px - var(--default-clickable-area)) / 2) !important;
+}

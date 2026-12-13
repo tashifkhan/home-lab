@@ -1,0 +1,62 @@
+/* ── Sketch: inked outlines and wobbly hand-drawn corners ── */
+body[data-themes] {
+	--tafs-wobble: 255px 15px 225px 15px / 15px 225px 15px 255px;
+	--tafs-wobble-soft: 18px 6px 16px 8px / 8px 16px 6px 18px;
+}
+body[data-themes] .app-content,
+body[data-themes] #app-content-vue,
+body[data-themes] .guest-box,
+body[data-themes] .login-box,
+body[data-themes] .modal-container,
+body[data-themes] #app-dashboard .panel {
+	border: 1.5px solid var(--tafs-ink) !important;
+	border-radius: var(--tafs-wobble-soft) !important;
+}
+body[data-themes] .app-content,
+body[data-themes] #app-content-vue {
+	margin: 0 12px 12px 0;
+}
+body[data-themes] .button-vue--vue-primary,
+body[data-themes] .upload-picker .button-vue--vue-primary,
+body[data-themes] .unified-search-input__field {
+	border: 1.5px solid var(--tafs-ink) !important;
+	border-radius: var(--tafs-wobble) !important;
+}
+body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue,
+body[data-themes] .app-photos .photos-navigation__content .button-vue {
+	border-radius: var(--tafs-wobble) !important;
+}
+body[data-themes] .unified-search-input__field {
+	background: var(--tafs-card) !important;
+}
+body[data-themes] .app-navigation-entry.active {
+	border-radius: var(--tafs-wobble) !important;
+	box-shadow: inset 0 -3px 0 var(--tafs-accent);
+}
+body[data-themes] .files-list--grid .files-list__row {
+	border: 1.5px solid var(--tafs-line) !important;
+	border-radius: var(--tafs-wobble-soft) !important;
+	background: var(--tafs-card) !important;
+}
+body[data-themes] .files-list--grid .files-list__row:hover {
+	border-color: var(--tafs-ink) !important;
+}
+body[data-themes] .v-popper__popper .v-popper__inner,
+body[data-themes] .tafskin-pop {
+	border: 1.5px solid var(--tafs-ink) !important;
+	border-radius: var(--tafs-wobble-soft) !important;
+	box-shadow: none !important;
+}
+body[data-themes] .files-list__breadcrumbs .vue-crumb:last-child .button-vue__text {
+	text-decoration: underline wavy var(--tafs-accent) 1.5px;
+	text-underline-offset: 6px;
+}
+/* the card's 1.5px outline pushes the toolbar down; move the toggle with it */
+body[data-themes] .app-navigation-toggle-wrapper {
+	top: calc(9.5px + (64px - var(--default-clickable-area)) / 2) !important;
+}
+
+/* Tasks: same card-border offset for its 64px header */
+body[data-themes] :is(#content, #content-vue):is(.app-tasks, .app-photos, .app-activity) .app-navigation-toggle-wrapper {
+	top: calc(1.5px + (64px - var(--default-clickable-area)) / 2) !important;
+}

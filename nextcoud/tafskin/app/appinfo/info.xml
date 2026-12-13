@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	  xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+	<id>tafskin</id>
+	<name>taf skin</name>
+	<summary>Drive-style skins for Nextcloud with a light, dark and system mode</summary>
+	<description>Seven skins from taf.sh and Telegram Drive, an appearance menu in the header and a section in Personal settings → Appearance.</description>
+	<version>1.0.20</version>
+	<licence>agpl</licence>
+	<author>taf</author>
+	<namespace>TafSkin</namespace>
+	<category>customization</category>
+	<bugs>https://git.taf.sh/</bugs>
+	<dependencies>
+		<nextcloud min-version="30" max-version="40"/>
+	</dependencies>
+	<settings>
+		<personal>OCA\TafSkin\Settings\Personal</personal>
+	</settings>
+</info>

@@ -1,0 +1,300 @@
+{
+  "skins": [
+    {
+      "id": "taf",
+      "family": "taf",
+      "label": "taf.sh",
+      "font": "Inter Tight",
+      "light": {
+        "paper": "#f6f1e9",
+        "card": "#fdfaf4",
+        "ink": "#171615",
+        "accent": "#0f7a6c"
+      },
+      "dark": {
+        "paper": "#0e0d0d",
+        "card": "#151313",
+        "ink": "#f2f1f0",
+        "accent": "#4fd1c5"
+      }
+    },
+    {
+      "id": "zine",
+      "family": "zine",
+      "label": "Dump",
+      "font": "Anton",
+      "light": {
+        "paper": "#f6f3ea",
+        "card": "#fffef8",
+        "ink": "#191713",
+        "accent": "#f2e14c"
+      },
+      "dark": {
+        "paper": "#0c0e11",
+        "card": "#15181d",
+        "ink": "#f0f3f6",
+        "accent": "#f5d033"
+      }
+    },
+    {
+      "id": "sleeck",
+      "family": "sleeck",
+      "label": "sleeck",
+      "font": "Space Mono",
+      "light": {
+        "paper": "#e0d6ff",
+        "card": "#ffffff",
+        "ink": "#000000",
+        "accent": "#c4f042"
+      },
+      "dark": {
+        "paper": "#1a1333",
+        "card": "#0f0c1a",
+        "ink": "#e8e0ff",
+        "accent": "#c4f042"
+      }
+    },
+    {
+      "id": "bubblegum",
+      "family": "bubblegum",
+      "label": "Bubblegum",
+      "font": "Antic",
+      "light": {
+        "paper": "#f6e6ee",
+        "card": "#fdedc9",
+        "ink": "#5b5b5b",
+        "accent": "#bf488d"
+      },
+      "dark": {
+        "paper": "#12242e",
+        "card": "#1c2e38",
+        "ink": "#f3e3ea",
+        "accent": "#fbe2a7"
+      }
+    },
+    {
+      "id": "simple",
+      "family": "simple",
+      "label": "Simple",
+      "font": "Lexend",
+      "light": {
+        "paper": "#e8ebed",
+        "card": "#ffffff",
+        "ink": "#333333",
+        "accent": "#c65130"
+      },
+      "dark": {
+        "paper": "#09090f",
+        "card": "#0d0e15",
+        "ink": "#dce1ec",
+        "accent": "#c65130"
+      }
+    },
+    {
+      "id": "sketch",
+      "family": "sketch",
+      "label": "Sketch",
+      "font": "Kalam",
+      "light": {
+        "paper": "#ffffff",
+        "card": "#f6f4ef",
+        "ink": "#111111",
+        "accent": "#2447c7"
+      },
+      "dark": {
+        "paper": "#17181b",
+        "card": "#1f2024",
+        "ink": "#ecebe7",
+        "accent": "#93a8ff"
+      }
+    },
+    {
+      "id": "material-purple",
+      "family": "material",
+      "label": "Material",
+      "seed": "purple",
+      "font": "Google Sans Flex",
+      "light": {
+        "paper": "#f2ecf4",
+        "card": "#fdf7ff",
+        "ink": "#1d1b20",
+        "accent": "#65558f"
+      },
+      "dark": {
+        "paper": "#211f24",
+        "card": "#141218",
+        "ink": "#e6e0e9",
+        "accent": "#cfbdfe"
+      }
+    },
+    {
+      "id": "material-blue",
+      "family": "material",
+      "label": "Material",
+      "seed": "blue",
+      "font": "Google Sans Flex",
+      "light": {
+        "paper": "#eeedf4",
+        "card": "#faf8ff",
+        "ink": "#1a1b21",
+        "accent": "#495d92"
+      },
+      "dark": {
+        "paper": "#1e1f25",
+        "card": "#121318",
+        "ink": "#e2e2e9",
+        "accent": "#b2c5ff"
+      }
+    },
+    {
+      "id": "material-teal",
+      "family": "material",
+      "label": "Material",
+      "seed": "teal",
+      "font": "Google Sans Flex",
+      "light": {
+        "paper": "#e9efee",
+        "card": "#f4fbfa",
+        "ink": "#161d1d",
+        "accent": "#006a6a"
+      },
+      "dark": {
+        "paper": "#1a2121",
+        "card": "#0e1514",
+        "ink": "#dde4e3",
+        "accent": "#80d5d4"
+      }
+    },
+    {
+      "id": "material-green",
+      "family": "material",
+      "label": "Material",
+      "seed": "green",
+      "font": "Google Sans Flex",
+      "light": {
+        "paper": "#edefe5",
+        "card": "#f8faf0",
+        "ink": "#191d16",
+        "accent": "#446732"
+      },
+      "dark": {
+        "paper": "#1d211a",
+        "card": "#11140f",
+        "ink": "#e1e4d9",
+        "accent": "#a9d291"
+      }
+    },
+    {
+      "id": "material-amber",
+      "family": "material",
+      "label": "Material",
+      "seed": "amber",
+      "font": "Google Sans Flex",
+      "light": {
+        "paper": "#faebe0",
+        "card": "#fff8f5",
+        "ink": "#211a14",
+        "accent": "#865319"
+      },
+      "dark": {
+        "paper": "#261e18",
+        "card": "#19120c",
+        "ink": "#efe0d5",
+        "accent": "#fdb975"
+      }
+    },
+    {
+      "id": "material-red",
+      "family": "material",
+      "label": "Material",
+      "seed": "red",
+      "font": "Google Sans Flex",
+      "light": {
+        "paper": "#fceae7",
+        "card": "#fff8f7",
+        "ink": "#231918",
+        "accent": "#904a42"
+      },
+      "dark": {
+        "paper": "#271d1c",
+        "card": "#1a1110",
+        "ink": "#f1dedc",
+        "accent": "#ffb4aa"
+      }
+    },
+    {
+      "id": "material-rose",
+      "family": "material",
+      "label": "Material",
+      "seed": "rose",
+      "font": "Google Sans Flex",
+      "light": {
+        "paper": "#faeaed",
+        "card": "#fff8f8",
+        "ink": "#22191c",
+        "accent": "#8c4a60"
+      },
+      "dark": {
+        "paper": "#261d20",
+        "card": "#191113",
+        "ink": "#efdfe1",
+        "accent": "#ffb0c8"
+      }
+    },
+    {
+      "id": "nextcloud",
+      "family": "nextcloud",
+      "label": "Nextcloud",
+      "font": "system-ui",
+      "light": {
+        "paper": "#ffffff",
+        "card": "#ffffff",
+        "ink": "#222222",
+        "accent": "#00679e"
+      },
+      "dark": {
+        "paper": "#171717",
+        "card": "#171717",
+        "ink": "#ebebeb",
+        "accent": "#0091f2"
+      }
+    }
+  ],
+  "seeds": [
+    {
+      "slug": "purple",
+      "name": "Purple",
+      "hex": "#6750a4"
+    },
+    {
+      "slug": "blue",
+      "name": "Blue",
+      "hex": "#0b57d0"
+    },
+    {
+      "slug": "teal",
+      "name": "Teal",
+      "hex": "#006a6a"
+    },
+    {
+      "slug": "green",
+      "name": "Green",
+      "hex": "#386a20"
+    },
+    {
+      "slug": "amber",
+      "name": "Amber",
+      "hex": "#8b5000"
+    },
+    {
+      "slug": "red",
+      "name": "Red",
+      "hex": "#b3261e"
+    },
+    {
+      "slug": "rose",
+      "name": "Rose",
+      "hex": "#984061"
+    }
+  ]
+}
