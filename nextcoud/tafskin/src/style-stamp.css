@@ -77,3 +77,8 @@ html[data-reduce-motion] body[data-themes] .button-vue--vue-primary {
 body[data-themes] .app-navigation-toggle-wrapper {
 	top: calc(10px + (64px - var(--default-clickable-area)) / 2) !important;
 }
+
+/* Tasks: same card-border offset for its 64px header */
+body[data-themes] #content.app-tasks .app-navigation-toggle-wrapper {
+	top: calc(2px + (64px - var(--default-clickable-area)) / 2) !important;
+}

@@ -969,6 +969,211 @@ body[data-themes] .app-deck .stack__title {
 	font-weight: 600 !important;
 }
 
+/* Tasks. The header becomes a 64px toolbar on the card, so the sidebar
+   toggle (positioned for a 64px toolbar above) lands on its center line,
+   and the "add a task" field reads as a soft search-style pill. */
+body[data-themes] #content.app-tasks .header {
+	align-items: center;
+	min-height: 64px;
+	padding: 0 12px 0 calc(var(--default-clickable-area) + 20px) !important;
+	background: var(--tafs-card) !important;
+	gap: 4px;
+}
+body[data-themes] #content.app-tasks .header__input .input-field__input {
+	height: 40px !important;
+	border: 0 !important;
+	box-shadow: none !important;
+	border-radius: 999px !important;
+	background: var(--tafs-soft) !important;
+}
+body[data-themes] #content.app-tasks .header__input .input-field__input:hover {
+	background: var(--tafs-soft-hover) !important;
+}
+body[data-themes] #content.app-tasks .header__input .input-field__input:focus,
+body[data-themes] #content.app-tasks .header__input .input-field__input:focus-visible {
+	background: var(--tafs-card) !important;
+	box-shadow: 0 0 0 2px var(--tafs-accent) !important;
+}
+body[data-themes] #content.app-tasks .header__input .input-field__icon--leading {
+	inset-inline-start: 6px;
+	color: var(--tafs-muted);
+}
+body[data-themes] #content.app-tasks .header__input .input-field,
+body[data-themes] #content.app-tasks .header__input .input-field__main-wrapper,
+body[data-themes] #content.app-tasks .header__input .input-field__icon--leading {
+	height: 40px !important;
+}
+body[data-themes] #content.app-tasks .header__input .input-field__label {
+	inset-inline-start: 40px !important;
+	margin-inline-start: 0 !important;
+}
+body[data-themes] #content.app-tasks .header__input .input-field__input {
+	padding-inline-start: 40px !important;
+	margin: 0 !important;
+}
+body[data-themes] #content.app-tasks .header__input .input-field__main-wrapper {
+	padding: 0 !important;
+}
+/* submit arrow: centered on the 40px pill */
+body[data-themes] #content.app-tasks .header__input .input-field__trailing-button {
+	top: 50% !important;
+	bottom: auto !important;
+	translate: 0 -50%;
+	margin: 0 !important;
+	inset-inline-end: 5px !important;
+}
+/* the label acts as the placeholder: centered while empty, gone once typed,
+   instead of floating onto the focus ring */
+body[data-themes] #content.app-tasks .header__input .input-field__input:placeholder-shown + .input-field__label {
+	inset-block-start: 50% !important;
+	translate: 0 -50%;
+	font-size: inherit !important;
+	background: none !important;
+	padding: 0 !important;
+	color: var(--tafs-muted) !important;
+}
+body[data-themes] #content.app-tasks .header__input .input-field__input:focus + .input-field__label,
+body[data-themes] #content.app-tasks .header__input .input-field__input:not(:placeholder-shown) + .input-field__label {
+	display: none !important;
+}
+/* the header starts at the card's top edge, not 8px below like Files */
+body[data-themes] #content.app-tasks .app-navigation-toggle-wrapper {
+	top: calc((64px - var(--default-clickable-area)) / 2) !important;
+}
+
+/* list name: a small muted title with its color dot, not a 50% ghost */
+body[data-themes] #content.app-tasks .task-list {
+	padding: 0 16px 24px !important;
+}
+body[data-themes] #content.app-tasks .task-list .heading {
+	margin: 12px 4px 10px !important;
+}
+body[data-themes] #content.app-tasks .task-list .heading__name {
+	opacity: 1;
+	font-family: var(--font-face) !important;
+	letter-spacing: 0 !important;
+	color: var(--tafs-muted);
+	font-size: 14px;
+	font-weight: 600;
+}
+body[data-themes] #content.app-tasks .task-list .heading__icon-bullet {
+	width: 10px;
+	min-width: 10px;
+	height: 10px;
+	margin-inline-end: 10px;
+}
+
+/* each list is one card: a hairline frame, rows split by hairlines */
+body[data-themes] #content.app-tasks .grouped-tasks > ol {
+	filter: none !important;
+	border: 1px solid var(--tafs-line);
+	border-radius: var(--border-radius-container);
+	background: var(--tafs-card);
+	overflow: clip;
+}
+body[data-themes] #content.app-tasks .grouped-tasks > ol:empty {
+	display: none;
+}
+body[data-themes] #content.app-tasks .task-item__body {
+	height: 48px !important;
+	padding-inline: 6px 4px;
+	background: transparent !important;
+	border-top: 1px solid var(--tafs-line) !important;
+	border-radius: 0 !important;
+	transition: background-color .12s;
+}
+body[data-themes] #content.app-tasks .grouped-tasks > ol > .task-item:first-child > .task-item__body {
+	border-top: 0 !important;
+}
+body[data-themes] #content.app-tasks .task-item__body:hover {
+	background: var(--tafs-soft) !important;
+}
+body[data-themes] #content.app-tasks .task-item__body--active,
+body[data-themes] #content.app-tasks .task-item__body--active:hover {
+	background: var(--tafs-accent-soft) !important;
+}
+body[data-themes] #content.app-tasks .task-item__body .summary span {
+	line-height: 48px !important;
+	font-weight: 500;
+}
+/* subtasks hang off their parent with a guide line instead of a box edge */
+body[data-themes] #content.app-tasks .task-item__subtasks {
+	margin-inline-start: 0 !important;
+}
+body[data-themes] #content.app-tasks .task-item__subtasks > ol > .task-item > .task-item__body {
+	padding-inline-start: calc(6px + var(--default-clickable-area));
+	border-top: 1px solid var(--tafs-line) !important;
+}
+body[data-themes] #content.app-tasks .task-item__subtasks .task-item__subtasks > ol > .task-item > .task-item__body {
+	padding-inline-start: calc(6px + 2 * var(--default-clickable-area));
+}
+
+/* checkboxes: muted outlines; read-only ones (Deck, shared lists) get a
+   dashed outline instead of Nextcloud's solid white square */
+body[data-themes] #content.app-tasks .task-checkbox input + label:not([class*="priority--"]) {
+	color: var(--color-border-maxcontrast) !important;
+}
+body[data-themes] #content.app-tasks .task-checkbox input + label:hover {
+	color: var(--tafs-accent-text) !important;
+}
+body[data-themes] #content.app-tasks .task-checkbox input:checked + label {
+	color: var(--tafs-accent-text) !important;
+}
+body[data-themes] #content.app-tasks .task-checkbox input:disabled:not(:checked) + label .material-design-icon {
+	display: none;
+}
+body[data-themes] #content.app-tasks .task-checkbox input:disabled:not(:checked) + label::before {
+	content: "";
+	width: 14px;
+	height: 14px;
+	border: 1.5px dashed var(--color-border-maxcontrast);
+	border-radius: 4px;
+}
+body[data-themes] #content.app-tasks .task-checkbox input:disabled + label:hover {
+	color: var(--color-border-maxcontrast) !important;
+}
+
+/* tags, dates and row icons in the skin's own colors */
+body[data-themes] #content.app-tasks .tags-list .tag {
+	height: 24px !important;
+	padding: 0 10px !important;
+	font-size: 12px;
+	font-weight: 500;
+	background: var(--tafs-accent-soft) !important;
+	color: var(--tafs-accent-text);
+}
+body[data-themes] #content.app-tasks .task-body__icons .date:not(.date--overdue) {
+	color: var(--tafs-accent-text) !important;
+}
+body[data-themes] #content.app-tasks .task-body__icons .date {
+	font-size: 12px !important;
+	font-weight: 500;
+}
+body[data-themes] #content.app-tasks .task-body__icons > .material-design-icon,
+body[data-themes] #content.app-tasks .task-body__icons .action-item:not([class*="priority--"]) {
+	color: var(--tafs-muted);
+}
+
+/* "Load the completed tasks": a quiet text button under the card */
+body[data-themes] #content.app-tasks .loadmore {
+	top: 0 !important;
+	margin-top: 16px;
+}
+body[data-themes] #content.app-tasks .loadmore > * {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 14px;
+	border-radius: 999px;
+	color: var(--tafs-muted);
+	font-weight: 500;
+	cursor: pointer;
+}
+body[data-themes] #content.app-tasks .loadmore > *:hover {
+	background: var(--tafs-soft);
+	color: var(--tafs-ink);
+}
+
 /* Mail: the open thread's subject is a title, not a display headline */
 body[data-themes] #mail-thread-header-fields h2 {
 	font-family: var(--font-face) !important;
@@ -1435,4 +1640,9 @@ html[data-reduce-motion] body[data-themes] .button-vue--vue-primary {
 /* the card's 2px border pushes the toolbar down; move the toggle with it */
 body[data-themes] .app-navigation-toggle-wrapper {
 	top: calc(10px + (64px - var(--default-clickable-area)) / 2) !important;
+}
+
+/* Tasks: same card-border offset for its 64px header */
+body[data-themes] #content.app-tasks .app-navigation-toggle-wrapper {
+	top: calc(2px + (64px - var(--default-clickable-area)) / 2) !important;
 }

@@ -54,3 +54,8 @@ body[data-themes] .files-list__breadcrumbs .vue-crumb:last-child .button-vue__te
 body[data-themes] .app-navigation-toggle-wrapper {
 	top: calc(9.5px + (64px - var(--default-clickable-area)) / 2) !important;
 }
+
+/* Tasks: same card-border offset for its 64px header */
+body[data-themes] #content.app-tasks .app-navigation-toggle-wrapper {
+	top: calc(1.5px + (64px - var(--default-clickable-area)) / 2) !important;
+}
