@@ -80,6 +80,6 @@ body[data-themes] .app-navigation-toggle-wrapper {
 }
 
 /* Tasks: same card-border offset for its 64px header */
-body[data-themes] :is(#content, #content-vue):is(.app-tasks, .app-photos) .app-navigation-toggle-wrapper {
+body[data-themes] :is(#content, #content-vue):is(.app-tasks, .app-photos, .app-activity) .app-navigation-toggle-wrapper {
 	top: calc(2px + (64px - var(--default-clickable-area)) / 2) !important;
 }

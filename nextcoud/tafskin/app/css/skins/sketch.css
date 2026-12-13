@@ -550,6 +550,7 @@ body[data-themes] .files-list__header [class*="fileListFilters"] > * {
 	margin: 0 !important;
 }
 body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue,
+body[data-themes] .app-activity .activity-filter__range .button-vue,
 body[data-themes] .app-photos .photos-navigation__content .button-vue,
 body[data-themes] .files-list__filters .button-vue {
 	border: 1px solid var(--tafs-line) !important;
@@ -564,10 +565,12 @@ body[data-themes] .files-list__filters .button-vue {
 	transition: background var(--animation-quick), border-color var(--animation-quick);
 }
 body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue .button-vue__wrapper,
+body[data-themes] .app-activity .activity-filter__range .button-vue .button-vue__wrapper,
 body[data-themes] .app-photos .photos-navigation__content .button-vue .button-vue__wrapper {
 	gap: 6px;
 }
 body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue .button-vue__icon,
+body[data-themes] .app-activity .activity-filter__range .button-vue .button-vue__icon,
 body[data-themes] .app-photos .photos-navigation__content .button-vue .button-vue__icon {
 	width: 20px !important;
 	min-width: 20px !important;
@@ -575,15 +578,18 @@ body[data-themes] .app-photos .photos-navigation__content .button-vue .button-vu
 	color: var(--tafs-muted);
 }
 body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue .button-vue__icon svg,
+body[data-themes] .app-activity .activity-filter__range .button-vue .button-vue__icon svg,
 body[data-themes] .app-photos .photos-navigation__content .button-vue .button-vue__icon svg {
 	width: 18px;
 	height: 18px;
 }
 body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue .button-vue__text,
+body[data-themes] .app-activity .activity-filter__range .button-vue .button-vue__text,
 body[data-themes] .app-photos .photos-navigation__content .button-vue .button-vue__text {
 	font-weight: 500 !important;
 }
 body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue:hover,
+body[data-themes] .app-activity .activity-filter__range .button-vue:hover,
 body[data-themes] .app-photos .photos-navigation__content .button-vue:hover {
 	background: var(--tafs-soft) !important;
 	border-color: var(--color-border-dark) !important;
@@ -1046,7 +1052,7 @@ body[data-themes] #content.app-tasks .header__input .input-field__input:not(:pla
 	display: none !important;
 }
 /* the header starts at the card's top edge, not 8px below like Files */
-body[data-themes] :is(#content, #content-vue):is(.app-tasks, .app-photos) .app-navigation-toggle-wrapper {
+body[data-themes] :is(#content, #content-vue):is(.app-tasks, .app-photos, .app-activity) .app-navigation-toggle-wrapper {
 	top: calc((64px - var(--default-clickable-area)) / 2) !important;
 }
 
@@ -1302,6 +1308,131 @@ body[data-themes] .app-photos .app-navigation .vs__search::placeholder {
 }
 body[data-themes] .app-photos .app-navigation .vs__actions {
 	padding-inline: 4px 10px !important;
+}
+
+/* Activity. The filter row becomes a 64px toolbar so the sidebar toggle
+   lines up; search and account picker are soft pills, "Any time" a chip. */
+body[data-themes] .app-activity .activity-filter {
+	min-height: 64px;
+	padding: 0 !important;
+	justify-content: center;
+}
+body[data-themes] .app-activity .activity-filter__controls {
+	align-items: center;
+	gap: 8px;
+}
+body[data-themes] .app-activity .activity-filter__search .input-field__main-wrapper {
+	padding: 0 !important;
+	height: 36px !important;
+}
+body[data-themes] .app-activity .activity-filter__search .input-field__icon--leading {
+	height: 36px !important;
+}
+body[data-themes] .app-activity .activity-filter__search .input-field__input,
+body[data-themes] .app-activity .activity-filter__actor .vs__dropdown-toggle {
+	height: 36px !important;
+	min-height: 36px !important;
+	margin: 0 !important;
+	border: 0 !important;
+	box-shadow: none !important;
+	border-radius: 999px !important;
+	background: var(--tafs-soft) !important;
+}
+body[data-themes] .app-activity .activity-filter__search .input-field__input:hover,
+body[data-themes] .app-activity .activity-filter__actor .vs__dropdown-toggle:hover {
+	background: var(--tafs-soft-hover) !important;
+}
+body[data-themes] .app-activity .activity-filter__search .input-field__input:focus,
+body[data-themes] .app-activity .activity-filter__search .input-field__input:focus-visible,
+body[data-themes] .app-activity .activity-filter__actor.vs--open .vs__dropdown-toggle {
+	background: var(--tafs-card) !important;
+	box-shadow: 0 0 0 2px var(--tafs-accent) !important;
+}
+body[data-themes] .app-activity .activity-filter__search .input-field__label {
+	color: var(--tafs-muted) !important;
+}
+body[data-themes] .app-activity .activity-filter__actor .vs__selected-options {
+	padding-inline-start: 10px !important;
+}
+body[data-themes] .app-activity .activity-filter__actor .vs__search,
+body[data-themes] .app-activity .activity-filter__actor .vs__search:focus {
+	border: 0 !important;
+	box-shadow: none !important;
+	margin: 0 !important;
+}
+body[data-themes] .app-activity .activity-filter__actor .vs__search::placeholder {
+	color: var(--tafs-muted) !important;
+}
+body[data-themes] .app-activity .activity-filter__actor .vs__actions {
+	border: 0 !important;
+	padding-inline: 4px 10px !important;
+}
+
+/* day headings: small muted labels that stay on top while scrolling */
+body[data-themes] .app-activity .activity-group__heading {
+	font-family: var(--font-face) !important;
+	font-size: 14px !important;
+	font-weight: 600 !important;
+	letter-spacing: 0 !important;
+	color: var(--tafs-muted) !important;
+	padding: 18px 8px 8px !important;
+	background: var(--tafs-card) !important;
+	z-index: 2;
+}
+
+/* entries: rows split by hairlines, soft on hover */
+body[data-themes] .app-activity .activity-entry {
+	padding: 12px 8px !important;
+	border-radius: var(--border-radius-element);
+	gap: 4px;
+	transition: background var(--animation-quick);
+}
+body[data-themes] .app-activity .activity-group ul > li + li .activity-entry,
+body[data-themes] .app-activity .activity-group ul > .activity-entry + .activity-entry {
+	box-shadow: 0 -1px 0 var(--tafs-line);
+}
+body[data-themes] .app-activity .activity-entry:hover {
+	background: var(--tafs-soft);
+}
+body[data-themes] .app-activity .activity-entry__icon {
+	margin-inline-end: 8px !important;
+}
+body[data-themes] .app-activity .activity-entry__content__subject {
+	line-height: 22px;
+}
+body[data-themes] .app-activity .activity-entry__date {
+	color: var(--tafs-muted) !important;
+	font-size: 13px;
+	white-space: nowrap;
+}
+/* previews: one row of even 44px thumbnails instead of mixed 48-250px images */
+body[data-themes] .app-activity .activity-entry ul:has(.activity-entry__preview) {
+	gap: 6px !important;
+	padding-inline-start: 32px !important;
+	padding-top: 8px !important;
+	flex-wrap: wrap;
+}
+body[data-themes] .app-activity .activity-entry__preview {
+	display: block;
+	width: 44px;
+	height: 44px;
+	margin: 0 !important;
+	border-radius: var(--border-radius-element);
+	overflow: hidden;
+	background: var(--tafs-soft);
+	outline: 1px solid var(--tafs-line);
+	outline-offset: -1px;
+}
+body[data-themes] .app-activity .activity-entry__preview-image {
+	width: 44px !important;
+	height: 44px !important;
+	max-width: none !important;
+	max-height: none !important;
+	margin: 0 !important;
+	object-fit: cover;
+	border-radius: 0 !important;
+	font-size: 0;
+	color: transparent;
 }
 
 /* Mail: the open thread's subject is a title, not a display headline */
@@ -1751,6 +1882,6 @@ body[data-themes] .app-navigation-toggle-wrapper {
 }
 
 /* Tasks: same card-border offset for its 64px header */
-body[data-themes] :is(#content, #content-vue):is(.app-tasks, .app-photos) .app-navigation-toggle-wrapper {
+body[data-themes] :is(#content, #content-vue):is(.app-tasks, .app-photos, .app-activity) .app-navigation-toggle-wrapper {
 	top: calc(1.5px + (64px - var(--default-clickable-area)) / 2) !important;
 }
