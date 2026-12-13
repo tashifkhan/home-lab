@@ -304,6 +304,10 @@ body[data-themes] .unified-search-input__field * {
 body[data-themes] .unified-search-input__field input::placeholder {
 	color: var(--tafs-muted) !important;
 }
+/* ⌘ K keycaps: same inset from the pill's end as the icon from its start */
+body[data-themes] .unified-search-input__shortcut {
+	inset-inline-end: 14px !important;
+}
 
 /* ── content: sidebar on paper, main area is the card ── */
 body[data-themes] #content,
@@ -548,6 +552,7 @@ body[data-themes] .files-list__header [class*="fileListFilters"] > * {
 	margin: 0 !important;
 }
 body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue,
+body[data-themes] .app-photos .photos-navigation__content .button-vue,
 body[data-themes] .files-list__filters .button-vue {
 	border: 1px solid var(--tafs-line) !important;
 	border-radius: 8px !important;
@@ -560,23 +565,28 @@ body[data-themes] .files-list__filters .button-vue {
 	box-shadow: none !important;
 	transition: background var(--animation-quick), border-color var(--animation-quick);
 }
-body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue .button-vue__wrapper {
+body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue .button-vue__wrapper,
+body[data-themes] .app-photos .photos-navigation__content .button-vue .button-vue__wrapper {
 	gap: 6px;
 }
-body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue .button-vue__icon {
+body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue .button-vue__icon,
+body[data-themes] .app-photos .photos-navigation__content .button-vue .button-vue__icon {
 	width: 20px !important;
 	min-width: 20px !important;
 	height: 20px !important;
 	color: var(--tafs-muted);
 }
-body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue .button-vue__icon svg {
+body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue .button-vue__icon svg,
+body[data-themes] .app-photos .photos-navigation__content .button-vue .button-vue__icon svg {
 	width: 18px;
 	height: 18px;
 }
-body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue .button-vue__text {
+body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue .button-vue__text,
+body[data-themes] .app-photos .photos-navigation__content .button-vue .button-vue__text {
 	font-weight: 500 !important;
 }
-body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue:hover {
+body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue:hover,
+body[data-themes] .app-photos .photos-navigation__content .button-vue:hover {
 	background: var(--tafs-soft) !important;
 	border-color: var(--color-border-dark) !important;
 }
@@ -1038,7 +1048,7 @@ body[data-themes] #content.app-tasks .header__input .input-field__input:not(:pla
 	display: none !important;
 }
 /* the header starts at the card's top edge, not 8px below like Files */
-body[data-themes] #content.app-tasks .app-navigation-toggle-wrapper {
+body[data-themes] :is(#content, #content-vue):is(.app-tasks, .app-photos) .app-navigation-toggle-wrapper {
 	top: calc((64px - var(--default-clickable-area)) / 2) !important;
 }
 
@@ -1173,6 +1183,127 @@ body[data-themes] #content.app-tasks .loadmore > * {
 body[data-themes] #content.app-tasks .loadmore > *:hover {
 	background: var(--tafs-soft);
 	color: var(--tafs-ink);
+}
+
+/* Photos. Same 64px toolbar as Files: the page title in body type, the
+   Density / Slideshow / Album buttons as Files-style chips. */
+body[data-themes] .app-photos .photos-navigation {
+	min-height: 64px;
+	padding: 0 16px 0 calc(var(--default-clickable-area) + 20px) !important;
+	background: var(--tafs-card) !important;
+	align-items: center !important;
+}
+body[data-themes] .app-photos .photos-navigation__title__main {
+	font-family: var(--font-face) !important;
+	font-size: 18px !important;
+	font-weight: 600 !important;
+	letter-spacing: 0 !important;
+	line-height: 32px !important;
+}
+body[data-themes] .app-photos .photos-navigation__content,
+body[data-themes] .app-photos .photos-navigation__content__left,
+body[data-themes] .app-photos .timeline__header__left {
+	align-items: center !important;
+	gap: 8px !important;
+}
+
+/* month headings: "December" in ink, the year muted, body type */
+body[data-themes] .app-photos .section-header {
+	font-family: var(--font-face) !important;
+	font-size: 17px !important;
+	font-weight: 500 !important;
+	letter-spacing: 0 !important;
+	color: var(--tafs-muted) !important;
+	padding-block: 20px 10px !important;
+	margin: 0 !important;
+	line-height: 24px !important;
+}
+body[data-themes] .app-photos .section-header b {
+	color: var(--tafs-ink);
+	font-weight: 600;
+}
+
+/* tiles: rounded, with the skin's soft well while the preview loads */
+body[data-themes] .app-photos .file-container {
+	background: transparent !important;
+}
+body[data-themes] .app-photos .file-container .file,
+body[data-themes] .app-photos .file-container .file__images,
+body[data-themes] .app-photos .file-container img {
+	border-radius: var(--border-radius-element) !important;
+}
+body[data-themes] .app-photos .file-container .file__images {
+	background: var(--tafs-soft);
+	overflow: hidden;
+}
+
+/* sidebar: the search and the filter picker as soft pills, like Files */
+body[data-themes] .app-photos .app-navigation .input-field__input,
+body[data-themes] .app-photos .app-navigation .vs__dropdown-toggle {
+	min-height: 36px !important;
+	border: 0 !important;
+	box-shadow: none !important;
+	border-radius: 999px !important;
+	background: var(--tafs-soft) !important;
+}
+body[data-themes] .app-photos .app-navigation .input-field__input:hover,
+body[data-themes] .app-photos .app-navigation .vs__dropdown-toggle:hover {
+	background: var(--tafs-soft-hover) !important;
+}
+body[data-themes] .app-photos .app-navigation .input-field__input:focus-visible,
+body[data-themes] .app-photos .app-navigation .input-field__input:focus,
+body[data-themes] .app-photos .app-navigation .vs--open .vs__dropdown-toggle {
+	background: var(--tafs-card) !important;
+	box-shadow: 0 0 0 2px var(--tafs-accent) !important;
+}
+body[data-themes] .app-photos .app-navigation .vs__actions {
+	border: 0 !important;
+}
+/* the filter picker lines up with the search box above: same width, a
+   filter icon where the magnifier is, text starting on the same line,
+   and no divider before the chevron */
+/* the search's wrapper is 34px with 2px padding around a 36px input, so
+   the input hangs 4px below its magnifier; let the input fill it */
+body[data-themes] .app-photos .app-navigation .input-field__main-wrapper {
+	padding: 0 !important;
+	height: 36px !important;
+}
+body[data-themes] .app-photos .app-navigation .input-field__icon--leading {
+	height: 36px !important;
+}
+body[data-themes] .app-photos .app-navigation .vs__dropdown-toggle {
+	position: relative;
+	padding: 0 !important;
+}
+body[data-themes] .app-photos .app-navigation .vs__dropdown-toggle::before {
+	content: "";
+	position: absolute;
+	inset-inline-start: 7px;
+	top: 50%;
+	width: 20px;
+	height: 20px;
+	translate: 0 -50%;
+	background: var(--tafs-muted);
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14 12v7.88c.04.3-.06.62-.29.83a1 1 0 0 1-1.41 0l-2.01-2.01a1 1 0 0 1-.29-.83V12h-.03L4.21 4.62a1 1 0 0 1 .17-1.4c.19-.14.4-.22.62-.22h14c.22 0 .43.08.62.22a1 1 0 0 1 .17 1.4L14.03 12z'/%3E%3C/svg%3E") center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14 12v7.88c.04.3-.06.62-.29.83a1 1 0 0 1-1.41 0l-2.01-2.01a1 1 0 0 1-.29-.83V12h-.03L4.21 4.62a1 1 0 0 1 .17-1.4c.19-.14.4-.22.62-.22h14c.22 0 .43.08.62.22a1 1 0 0 1 .17 1.4L14.03 12z'/%3E%3C/svg%3E") center / contain no-repeat;
+	pointer-events: none;
+}
+body[data-themes] .app-photos .app-navigation .vs__selected-options {
+	padding: 0 !important;
+}
+body[data-themes] .app-photos .app-navigation .vs__search,
+body[data-themes] .app-photos .app-navigation .vs__search:focus {
+	border: 0 !important;
+	box-shadow: none !important;
+	margin: 0 !important;
+	height: 36px !important;
+	padding-inline: 30px 0 !important;
+}
+body[data-themes] .app-photos .app-navigation .vs__search::placeholder {
+	color: var(--tafs-muted) !important;
+}
+body[data-themes] .app-photos .app-navigation .vs__actions {
+	padding-inline: 4px 10px !important;
 }
 
 /* Mail: the open thread's subject is a title, not a display headline */

@@ -22,7 +22,8 @@ body[data-themes] .unified-search-input__field {
 	border: 1.5px solid var(--tafs-ink) !important;
 	border-radius: var(--tafs-wobble) !important;
 }
-body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue {
+body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue,
+body[data-themes] .app-photos .photos-navigation__content .button-vue {
 	border-radius: var(--tafs-wobble) !important;
 }
 body[data-themes] .unified-search-input__field {
@@ -56,6 +57,6 @@ body[data-themes] .app-navigation-toggle-wrapper {
 }
 
 /* Tasks: same card-border offset for its 64px header */
-body[data-themes] #content.app-tasks .app-navigation-toggle-wrapper {
+body[data-themes] :is(#content, #content-vue):is(.app-tasks, .app-photos) .app-navigation-toggle-wrapper {
 	top: calc(1.5px + (64px - var(--default-clickable-area)) / 2) !important;
 }

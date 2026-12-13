@@ -53,7 +53,8 @@ body[data-themes] .app-navigation-entry.active {
 	box-shadow: var(--tafs-stamp-sm);
 }
 /* chips stay light; a small stamp shows up on hover */
-body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue:hover {
+body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue:hover,
+body[data-themes] .app-photos .photos-navigation__content .button-vue:hover {
 	border-color: var(--tafs-border-color) !important;
 	box-shadow: var(--tafs-stamp-sm) !important;
 }
@@ -79,6 +80,6 @@ body[data-themes] .app-navigation-toggle-wrapper {
 }
 
 /* Tasks: same card-border offset for its 64px header */
-body[data-themes] #content.app-tasks .app-navigation-toggle-wrapper {
+body[data-themes] :is(#content, #content-vue):is(.app-tasks, .app-photos) .app-navigation-toggle-wrapper {
 	top: calc(2px + (64px - var(--default-clickable-area)) / 2) !important;
 }

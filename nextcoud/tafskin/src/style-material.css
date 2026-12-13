@@ -21,7 +21,8 @@ body[data-themes] .files-list__header-upload-button .button-vue--vue-primary .bu
 	color: inherit !important;
 }
 /* M3 filter chips: 8px corners and the outline role */
-body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue {
+body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue,
+body[data-themes] .app-photos .photos-navigation__content .button-vue {
 	border-color: var(--color-border-maxcontrast) !important;
 }
 body[data-themes] .modal-container,
