@@ -1491,6 +1491,89 @@ body[data-themes] .guest-box a {
 	color: var(--tafs-ink);
 }
 
+/* Icon-only buttons never need side padding. Some Nextcloud states give
+   them 12px, which squeezes a 30px icon into an 8px slot (the "..." row
+   menu on phones showed only its middle dot). */
+body[data-themes] .button-vue--icon-only {
+	padding-inline: 0 !important;
+}
+
+/* ── phones and narrow windows (Nextcloud's overlay-sidebar breakpoint) ── */
+@media (max-width: 1024px) {
+	/* the card gets the same 8px gutter on both sides */
+	body[data-themes] > #content-vue,
+	body[data-themes] > #content {
+		width: 100% !important;
+		box-sizing: border-box !important;
+		margin-inline: 0 !important;
+		padding-inline: 8px !important;
+	}
+	/* the sidebar slides over the content: give it its own surface */
+	body[data-themes] .app-navigation:not(.app-navigation--close, .app-navigation--closed) {
+		background: var(--tafs-paper) !important;
+		border-radius: 0 var(--body-container-radius) var(--body-container-radius) 0 !important;
+		box-shadow: 0 8px 32px rgba(0, 0, 0, .35) !important;
+		padding-top: 8px;
+	}
+	/* the toggle sits inside the card, not on its edge */
+	/* apps that nest #content-vue in #content (Tasks) already have the gutter */
+	body[data-themes] > #content > #content-vue {
+		/* position: fixed in Tasks, so 100% would be the whole screen */
+		width: calc(100% - 16px) !important;
+		margin-inline: 0 !important;
+		padding-inline-start: 0 !important;
+	}
+	body[data-themes] .app-navigation--close .app-navigation-toggle-wrapper {
+		translate: 8px 0;
+	}
+	/* dim the page behind the open sidebar; its toggle stays on top */
+	body[data-themes]:has(.app-navigation:not(.app-navigation--close, .app-navigation--closed)) #app-content-vue::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		z-index: 1300;
+		background: rgba(0, 0, 0, .45);
+		border-radius: inherit;
+		pointer-events: none;
+	}
+	/* grid: two or more columns that fill the width */
+	body[data-themes] .files-list--grid tbody {
+		grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important;
+		padding-inline: 10px !important;
+		gap: 10px !important;
+	}
+	body[data-themes] .files-list--grid .files-list__row {
+		width: 100% !important;
+		min-width: 0 !important;
+		max-width: none !important;
+	}
+	/* on phones Nextcloud floats "New" (--narrow); keep it inside the card */
+	body[data-themes] .files-list__header-upload-button--narrow {
+		inset-inline-end: 22px !important;
+		bottom: calc(22px + env(safe-area-inset-bottom, 0px)) !important;
+		z-index: 1500;
+	}
+	body[data-themes] .files-list__header-upload-button--narrow .button-vue--vue-primary {
+		--button-size: 56px;
+		width: 56px !important;
+		min-width: 56px !important;
+		height: 56px !important;
+		min-height: 56px !important;
+		padding: 0 !important;
+		justify-content: center;
+		border-radius: 18px !important;
+		box-shadow: 0 6px 20px rgba(0, 0, 0, .3), 0 2px 6px rgba(0, 0, 0, .2) !important;
+	}
+	body[data-themes]:has(.app-navigation:not(.app-navigation--close, .app-navigation--closed)) .files-list__header-upload-button {
+		opacity: 0;
+		pointer-events: none;
+	}
+	/* the list's last rows can scroll clear of the floating button */
+	body[data-themes] .files-list__tfoot {
+		padding-bottom: 80px !important;
+	}
+}
+
 @media (max-width: 640px) {
 	body[data-themes] .unified-search-input__field {
 		height: 40px !important;
