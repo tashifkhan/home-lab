@@ -623,7 +623,9 @@ body[data-themes] .files-list__row-icon-preview {
 /* grid view: tiles in soft wells */
 body[data-themes] .files-list--grid tbody {
 	gap: 12px !important;
-	padding: 12px !important;
+	/* inline only: the virtual list scrolls by setting padding-block itself */
+	padding-inline: 12px !important;
+	margin-block: 12px;
 }
 body[data-themes] .files-list--grid .files-list__row {
 	background: var(--tafs-soft) !important;
@@ -647,8 +649,11 @@ body[data-themes] .files-list--grid .files-list__row-icon-preview {
 body[data-themes] .files-list--grid tbody {
 	grid-auto-rows: auto !important;
 	align-items: start;
-	/* the virtual list reserves height for full cards; keep rows at the top */
+	/* the virtual list reserves rows x card height as min-height, which
+	   leaves a gap above the footer once folders are 56px tiles. Its
+	   padding-block already holds the space for rows it hasn't rendered. */
 	align-content: start !important;
+	min-height: 0 !important;
 }
 body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]) {
 	flex-direction: row !important;
@@ -679,9 +684,24 @@ body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon >
 	width: 24px !important;
 	height: 24px !important;
 }
-body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]) .files-list__row-icon > :not([class*="folder"]) {
-	transform: scale(.6);
-	transform-origin: bottom right;
+body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]) .files-list__row-icon {
+	position: relative;
+}
+/* shared/link/team badge: sized to the 24px folder and centered on its body */
+body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]) .files-list__row-icon-overlay {
+	position: absolute !important;
+	inset: 0 !important;
+	margin: auto !important;
+	width: 12px !important;
+	height: 12px !important;
+	max-width: none !important;
+	max-height: none !important;
+	transform: translateY(1.5px);
+	color: var(--tafs-soft) !important;
+}
+body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]) .files-list__row-icon-overlay svg {
+	width: 12px !important;
+	height: 12px !important;
 }
 body[data-themes] .files-list--grid .files-list__row:has(.files-list__row-icon > [class*="folder"]) .files-list__row-name-link {
 	height: 56px !important;
