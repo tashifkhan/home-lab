@@ -580,6 +580,18 @@ body[data-themes] .files-list__header [class*="fileListFilters"] .button-vue--vu
 	color: inherit;
 }
 
+/* the summary footer sits at the bottom of the card even when the folder
+   has only a few rows: the table fills the scroll area and the footer
+   takes the leftover space above it */
+body[data-themes] .files-list > .files-list__table {
+	display: flex !important;
+	flex-direction: column;
+	flex: 1 0 auto;
+}
+body[data-themes] .files-list__table > .files-list__tfoot {
+	margin-top: auto;
+}
+
 /* list rows */
 body[data-themes] .files-list__thead,
 body[data-themes] .files-list__tfoot {

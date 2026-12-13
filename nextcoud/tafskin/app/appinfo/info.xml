@@ -5,7 +5,7 @@
 	<name>taf skin</name>
 	<summary>Drive-style skins for Nextcloud with a light, dark and system mode</summary>
 	<description>Seven skins from taf.sh and Telegram Drive, an appearance menu in the header and a section in Personal settings → Appearance.</description>
-	<version>1.0.14</version>
+	<version>1.0.15</version>
 	<licence>agpl</licence>
 	<author>taf</author>
 	<namespace>TafSkin</namespace>
