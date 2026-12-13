@@ -482,7 +482,8 @@ body[data-themes] .files-list__header-upload-button .button-vue--vue-primary,
 body[data-themes] .upload-picker .button-vue--vue-primary {
 	--button-size: 44px;
 	min-height: 44px !important;
-	padding-inline: 14px 20px !important;
+	/* the + glyph has ~3px of air inside its 20px box, so 15 + 3 matches 18 */
+	padding-inline: 15px 18px !important;
 	border-radius: 16px !important;
 	background: var(--tafs-card) !important;
 	color: var(--tafs-ink) !important;
@@ -493,6 +494,18 @@ body[data-themes] .upload-picker .button-vue--vue-primary {
 body[data-themes] .files-list__header-upload-button .button-vue--vue-primary .button-vue__icon,
 body[data-themes] .upload-picker .button-vue--vue-primary .button-vue__icon {
 	color: var(--tafs-accent-text) !important;
+}
+/* the icon slot is a 40px square by default, which pads the + on both
+   sides and pushes the content right; shrink it to the glyph */
+body[data-themes] .files-list__header-upload-button .button-vue--vue-primary .button-vue__icon,
+body[data-themes] .upload-picker .button-vue--vue-primary .button-vue__icon {
+	width: 20px !important;
+	min-width: 20px !important;
+	height: 20px !important;
+}
+body[data-themes] .files-list__header-upload-button .button-vue--vue-primary .button-vue__wrapper,
+body[data-themes] .upload-picker .button-vue--vue-primary .button-vue__wrapper {
+	gap: 8px;
 }
 body[data-themes] .files-list__header-upload-button .button-vue--vue-primary:hover,
 body[data-themes] .upload-picker .button-vue--vue-primary:hover {
