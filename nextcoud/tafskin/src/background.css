@@ -1,0 +1,31 @@
+/* Optional layer: Nextcloud's own background image (Personal settings →
+   Appearance and accessibility → Background) behind the skin. Loaded only
+   when the account turns it on; the menu adds html.tafskin-nobg to switch
+   it off without a reload.
+
+   The image sits under a wash of the skin's paper color so header text in
+   the skin's ink stays readable on any photo, and the sidebar becomes a
+   frosted panel instead of text straight on the picture. */
+
+html:not(.tafskin-nobg) body[data-themes] {
+	--tafs-wash: color-mix(in srgb, var(--tafs-paper) 45%, transparent);
+	background-color: var(--tafs-paper) !important;
+	background-image: linear-gradient(var(--tafs-wash), var(--tafs-wash)), var(--image-background, none) !important;
+	background-size: cover !important;
+	background-position: center !important;
+	background-attachment: fixed !important;
+}
+
+html:not(.tafskin-nobg) body[data-themes] #app-navigation-vue,
+html:not(.tafskin-nobg) body[data-themes] #app-navigation {
+	background: color-mix(in srgb, var(--tafs-paper) 80%, transparent) !important;
+	backdrop-filter: blur(18px) saturate(1.2) !important;
+	-webkit-backdrop-filter: blur(18px) saturate(1.2) !important;
+	border-radius: var(--body-container-radius) !important;
+}
+
+/* the dashboard has no content card; give its greeting a soft shadow so it
+   reads on busy parts of the photo */
+html:not(.tafskin-nobg) body[data-themes] #app-dashboard > h2 {
+	text-shadow: 0 1px 12px color-mix(in srgb, var(--tafs-paper) 70%, transparent) !important;
+}

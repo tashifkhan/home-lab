@@ -144,7 +144,6 @@ function varsBlock(t, skin, dark) {
     "--primary-invert-if-dark": isBright(t.accent) ? "no" : "invert(100%)",
     "--color-background-plain": t.paper,
     "--color-background-plain-text": t.ink,
-    "--image-background": "none",
     "--background-image-invert-if-bright": isBright(t.paper) ? "invert(100%)" : "no",
     "--color-text-selection": t.ink,
     "--color-background-selection": t.accentSoft,
@@ -304,6 +303,8 @@ if (!result.success) {
 fs.mkdirSync(path.join(APP, "js"), { recursive: true });
 const js = await result.outputs[0].text();
 fs.writeFileSync(path.join(APP, "js/main.mjs"), js);
+/* the optional background-image layer, loaded on top of any skin */
+fs.copyFileSync(path.join(ROOT, "src/background.css"), path.join(APP, "css/background.css"));
 
 const bad = report.filter((r) => r.ink < 4.5 || r.muted < 4.5 || r.onAccent < 4.5 || r.onSoft < 4.5);
 console.log(`built ${manifest.skins.length} skins, ${usedFonts.size} fonts, js ${(js.length / 1024).toFixed(1)} KiB`);

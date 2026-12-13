@@ -57,7 +57,6 @@ body[data-themes] {
 	--primary-invert-if-dark: invert(100%);
 	--color-background-plain: #faeaed;
 	--color-background-plain-text: #22191c;
-	--image-background: none;
 	--background-image-invert-if-bright: invert(100%);
 	--color-text-selection: #22191c;
 	--color-background-selection: #ffd9e2;
@@ -127,7 +126,6 @@ body[data-themes] {
 		--primary-invert-if-dark: no;
 		--color-background-plain: #261d20;
 		--color-background-plain-text: #efdfe1;
-		--image-background: none;
 		--background-image-invert-if-bright: no;
 		--color-text-selection: #efdfe1;
 		--color-background-selection: #5a3f47;
@@ -197,7 +195,6 @@ body[data-themes][data-theme-dark] {
 	--primary-invert-if-dark: no;
 	--color-background-plain: #261d20;
 	--color-background-plain-text: #efdfe1;
-	--image-background: none;
 	--background-image-invert-if-bright: no;
 	--color-text-selection: #efdfe1;
 	--color-background-selection: #5a3f47;
@@ -878,6 +875,9 @@ body[data-themes] #content.app-dashboard #app-content-vue {
 	background: transparent !important;
 	border: 0 !important;
 	box-shadow: none !important;
+	/* the card rule clips its content; the dashboard is taller than the
+	   window, so it has to scroll instead */
+	overflow-y: auto !important;
 }
 body[data-themes] #app-dashboard > h2 {
 	font-family: var(--tafs-font-display);

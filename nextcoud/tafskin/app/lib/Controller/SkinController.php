@@ -35,4 +35,15 @@ class SkinController extends Controller {
 		$this->config->setUserValue($user->getUID(), Application::APP_ID, 'skin', $skin);
 		return new JSONResponse(['skin' => $skin]);
 	}
+
+	/** Show Nextcloud's background image (Personal settings → Appearance) behind the skin. */
+	#[NoAdminRequired]
+	public function setBackground(bool $on = false): JSONResponse {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return new JSONResponse(['error' => 'not signed in'], Http::STATUS_UNAUTHORIZED);
+		}
+		$this->config->setUserValue($user->getUID(), Application::APP_ID, 'background', $on ? '1' : '0');
+		return new JSONResponse(['background' => $on]);
+	}
 }

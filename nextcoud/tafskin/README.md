@@ -19,6 +19,10 @@ adds the appearance menu.
 - Mode is Nextcloud's own light/dark/system theme. The menu calls the theming
   API, so it and Nextcloud's picker always agree.
 - Haptics are per browser (`localStorage["tafskin-haptics"]`), off by default.
+- "Background image" puts the account's Nextcloud background (Personal settings →
+  Appearance → Background) behind the skin, under a wash of the paper color, with a
+  frosted sidebar. Off by default, saved per account (`occ user:setting <uid> tafskin
+  background 1`). The server adds `css/background.css` only when it's on.
 - The admin default for new accounts and guests:
   `occ config:app:set tafskin default_skin --value=zine`
 

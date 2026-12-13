@@ -43,6 +43,19 @@ class InjectSkin implements IEventListener {
 		Util::addStyle(Application::APP_ID, 'skins/' . $skin);
 		Util::addScript(Application::APP_ID, 'main');
 		Util::addHeader('meta', ['name' => 'tafskin-skin', 'content' => $skin]);
+
+		$background = $this->wantsBackground();
+		if ($background && $skin !== 'nextcloud') {
+			Util::addStyle(Application::APP_ID, 'background');
+		}
+		Util::addHeader('meta', ['name' => 'tafskin-background', 'content' => $background ? '1' : '0']);
+	}
+
+	/** Off unless the account turned it on in the appearance menu. */
+	private function wantsBackground(): bool {
+		$user = $this->userSession->getUser();
+		return $user !== null
+			&& $this->config->getUserValue($user->getUID(), Application::APP_ID, 'background', '0') === '1';
 	}
 
 	/** Account setting, then the cookie (guests, first visit), then the admin default. */

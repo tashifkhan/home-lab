@@ -108,6 +108,8 @@ function setSkin(id) {
     head.append(meta);
   }
   meta.content = id;
+  if (bgOn() && id !== "nextcloud") ensureBackgroundCss();
+  document.documentElement.classList.toggle("tafskin-nobg", !bgOn() || id === "nextcloud");
   document.cookie = `${COOKIE}=${id}; path=${webroot() || "/"}; max-age=31536000; SameSite=Lax`;
   if (loggedIn()) {
     fetch(appUrl("/apps/tafskin/skin"), {
@@ -117,6 +119,41 @@ function setSkin(id) {
     }).catch(() => {});
   }
   buzz("selection");
+  rerender();
+}
+
+/* ── background image (per account) ── */
+const bgMeta = () => document.querySelector('meta[name="tafskin-background"]');
+const bgOn = () => bgMeta()?.content === "1";
+const bgAvailable = () => loggedIn() && currentSkin() !== "nextcloud";
+
+/* The server adds background.css only when it is on and the skin isn't
+   stock Nextcloud; load it on demand otherwise. */
+function ensureBackgroundCss() {
+  if (document.querySelector('link[href*="/tafskin/css/background.css"]')) return;
+  const skin = skinLink();
+  if (!skin) return;
+  const link = skin.cloneNode();
+  link.href = skin.href.replace(/\/skins\/[a-z0-9-]+\.css/, "/background.css");
+  skin.after(link);
+}
+
+function setBackground(on) {
+  let meta = bgMeta();
+  if (!meta) {
+    meta = document.createElement("meta");
+    meta.name = "tafskin-background";
+    head.append(meta);
+  }
+  meta.content = on ? "1" : "0";
+  document.documentElement.classList.toggle("tafskin-nobg", !on);
+  if (on) ensureBackgroundCss();
+  fetch(appUrl("/apps/tafskin/background"), {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", requesttoken: token() },
+    body: JSON.stringify({ on }),
+  }).catch(() => {});
+  buzz("light");
   rerender();
 }
 
@@ -183,11 +220,16 @@ function hapticsHtml() {
   return `<button type="button" class="tafskin-row tafskin-plain" role="switch" data-haptic="off" data-haptics aria-checked="${hapticsOn()}"><span>Haptic feedback</span><span class="tafskin-switch"></span></button>`;
 }
 
+function backgroundHtml() {
+  if (!bgAvailable()) return "";
+  return `<button type="button" class="tafskin-row tafskin-plain" role="switch" data-haptic="off" data-background aria-checked="${bgOn()}"><span>Background image</span><span class="tafskin-switch"></span></button>`;
+}
+
 function popHtml() {
   const curFamily = familyOf(currentSkin());
   const rows = families().map((s) => `<button type="button" class="tafskin-row" role="menuitemradio" data-haptic="off" data-skin="${familyTarget(s.family)}" aria-checked="${s.family === curFamily}">${swatch(s)}<span>${s.label}</span><span class="tafskin-check">${svg("check")}</span></button>${s.family === "material" && curFamily === "material" ? seedsHtml() : ""}`).join("");
   const settings = loggedIn() ? `<div class="tafskin-sep"></div><a class="tafskin-row tafskin-link" href="${appUrl("/settings/user/theming")}">All appearance settings</a>` : "";
-  return `<div class="tafskin-label">Mode</div>${modesHtml()}<div class="tafskin-sep"></div><div class="tafskin-label">Theme</div><div role="radiogroup" aria-label="Theme">${rows}</div><div class="tafskin-sep"></div>${hapticsHtml()}${settings}`;
+  return `<div class="tafskin-label">Mode</div>${modesHtml()}<div class="tafskin-sep"></div><div class="tafskin-label">Theme</div><div role="radiogroup" aria-label="Theme">${rows}</div><div class="tafskin-sep"></div>${backgroundHtml()}${hapticsHtml()}${settings}`;
 }
 
 function cardHtml(s) {
@@ -212,6 +254,8 @@ function settingsHtml() {
   <div class="tafskin-label">Theme</div>
   <div class="tafskin-cards" role="radiogroup" aria-label="Theme">${families().map(cardHtml).join("")}</div>
   ${seedsHtml()}
+  ${bgAvailable() ? `<div class="tafskin-label">Background</div>${backgroundHtml()}
+  <p class="tafskin-note">Shows the image picked under Background below, behind the theme. Saved to your account.</p>` : ""}
   <div class="tafskin-label">Feedback</div>
   ${hapticsHtml()}
   <p class="tafskin-note">Haptics are saved per browser and only buzz on phones that support it.</p>`;
@@ -223,20 +267,21 @@ let settingsMount;
 
 function bindControls(root) {
   root.addEventListener("click", (event) => {
-    const el = event.target instanceof Element ? event.target.closest("[data-mode], [data-skin], [data-haptics]") : null;
+    const el = event.target instanceof Element ? event.target.closest("[data-mode], [data-skin], [data-haptics], [data-background]") : null;
     if (!el) return;
     if (el.dataset.mode) setMode(el.dataset.mode);
     else if (el.dataset.skin) setSkin(el.dataset.skin);
     else if ("haptics" in el.dataset) setHaptics(!hapticsOn());
+    else if ("background" in el.dataset) setBackground(!bgOn());
   });
 }
 
 function rerender() {
   if (pop && !pop.hidden) {
     const focused = document.activeElement?.closest?.("[data-mode], [data-skin], [data-haptics]");
-    const key = focused ? [focused.dataset.mode, focused.dataset.skin, "haptics" in focused.dataset].join("|") : null;
+    const key = focused ? [focused.dataset.mode, focused.dataset.skin, "haptics" in focused.dataset, "background" in focused.dataset].join("|") : null;
     pop.innerHTML = popHtml();
-    if (key) [...pop.querySelectorAll("button")].find((b) => [b.dataset.mode, b.dataset.skin, "haptics" in b.dataset].join("|") === key)?.focus();
+    if (key) [...pop.querySelectorAll("button")].find((b) => [b.dataset.mode, b.dataset.skin, "haptics" in b.dataset, "background" in b.dataset].join("|") === key)?.focus();
   }
   if (settingsMount) settingsMount.innerHTML = settingsHtml();
 }
