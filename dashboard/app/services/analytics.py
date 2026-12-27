@@ -211,7 +211,13 @@ async def report(selected):
             stamp, data = latest.get(name, (0, None))
             if data is None or time.monotonic() - stamp > 14:
                 data = await read(name, machine)
-            item.update(online=True, battery=data.get("battery"), **history[name][-1])
+            item.update(
+                online=True,
+                battery=data.get("battery"),
+                system=data.get("system"),
+                cores=len(data.get("times") or []),
+                **history[name][-1],
+            )
             return item, data
         except SAMPLE_ERRORS as error:
             log.warning("Metrics unavailable for %s (%s)", name, type(error).__name__)

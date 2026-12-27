@@ -59,6 +59,17 @@
     storage:
       '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
     sensors: '<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/>',
+    server:
+      '<rect x="3" y="3" width="18" height="5" rx="1.5"/><rect x="3" y="9.5" width="18" height="5" rx="1.5"/><rect x="3" y="16" width="18" height="5" rx="1.5"/><circle cx="7" cy="5.5" r=".9" fill="currentColor" stroke="none"/><circle cx="7" cy="12" r=".9" fill="currentColor" stroke="none"/><circle cx="7" cy="18.5" r=".9" fill="currentColor" stroke="none"/>',
+    laptop:
+      '<rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19h20"/><path d="M9.5 19h5"/>',
+    globe:
+      '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14 0 18M12 3c-3 3.5-3 14 0 18"/>',
+    cloud: '<path d="M18 10h-1.3A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>',
+    health:
+      '<path d="M20.4 5.6a5.2 5.2 0 0 0-7.4 0L12 6.6l-1-1a5.2 5.2 0 0 0-7.4 7.4l1 1L12 21l7.4-7 1-1a5.2 5.2 0 0 0 0-7.4z"/><polyline points="4.5 12.5 8.2 12.5 10 9.5 12.3 15.5 14.2 12.5 19.5 12.5"/>',
+    phone:
+      '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><line x1="10.5" y1="18.5" x2="13.5" y2="18.5"/>',
   };
   const icon = (name) =>
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -327,7 +338,12 @@
     ledger,
     scope = { kind: "host", name: "" },
     target,
-    visible = [];
+    visible = [],
+    fleetOrder = [],
+    fleetRenderedMachine = "",
+    fleetAllOpen = false,
+    fleetCenterTimer,
+    fleetResizeTimer;
   const dialog = $("stop");
   const mobileQuery = window.matchMedia("(max-width: 700px)");
 
@@ -520,44 +536,211 @@
     }
   }
 
+  function machineStyle(h) {
+    const text = ((h.name || "") + " " + (h.system || h.os || "")).toLowerCase();
+    if (/macbook|darwin|mac os|apple|ios/.test(text))
+      return { icon: "laptop", tone: "tertiary", shape: "shape-1" };
+    if (/oracle/.test(text)) return { icon: "cloud", tone: "oracle", shape: "shape-3" };
+    if (/rah|clinic|health/.test(text)) return { icon: "health", tone: "clinic", shape: "shape-2" };
+    if (/proxy|vps|edge/.test(text)) return { icon: "globe", tone: "secondary", shape: "shape-2" };
+    if (/pixel|galaxy|iphone|android|phone/.test(text))
+      return { icon: "phone", tone: "neutral", shape: "shape-1" };
+    if (/home|server|linux|host/.test(text)) return { icon: "server", tone: "primary", shape: "shape-0" };
+    return { icon: "server", tone: "neutral", shape: "shape-0" };
+  }
+  function machineSymbol(h, extra = "") {
+    const style = machineStyle(h);
+    return (
+      '<span class="machine-symbol machine-symbol--' +
+      style.tone +
+      " " +
+      style.shape +
+      (extra ? " " + extra : "") +
+      '" aria-hidden="true">' +
+      icon(style.icon) +
+      "</span>"
+    );
+  }
+  function fleetAria(h, selected) {
+    const b = h.battery;
+    return (
+      h.name +
+      ", " +
+      (h.online ? "online" : "unavailable") +
+      ", CPU " +
+      pct(h.cpu) +
+      ", memory " +
+      pct(h.ram) +
+      (b && b.percent != null ? ", battery " + pct(b.percent) : "") +
+      (selected ? ", selected" : "")
+    );
+  }
+  function fleetCardInner(h) {
+    const b = h.battery;
+    const batteryOk = b && b.percent != null;
+    const cpuAmount = h.online ? Math.max(0, Math.min(100, Number(h.cpu) || 0)) : 0;
+    const ramAmount = h.online ? Math.max(0, Math.min(100, Number(h.ram) || 0)) : 0;
+    const cores = h.cores ? h.cores + " cores" : "";
+    const statusText = h.online ? "Online" : "Unavailable";
+    const system = (h.system || "").split(" ")[0];
+    const firstPill = batteryOk
+      ? '<span class="fleet-pill" title="' +
+        esc(batteryNote(b)) +
+        '">' +
+        icon(b.charging || b.power_plugged ? "bolt" : "battery") +
+        pct(b.percent) +
+        "</span>"
+      : system
+        ? '<span class="fleet-pill">' + esc(system) + "</span>"
+        : "";
+    const secondPill = cores ? '<span class="fleet-pill">' + esc(cores) + "</span>" : "";
+    const metric = (label, value, amount) =>
+      '<span class="fleet-metric"><span class="fleet-metric__label">' +
+      label +
+      "</span><b>" +
+      (h.online ? pct(value) : "—") +
+      '</b><span class="fleet-metric__bar"><i style="width:' +
+      amount +
+      '%"></i></span></span>';
+    return (
+      '<span class="fleet-card__head">' +
+      machineSymbol(h) +
+      '<span class="fleet-card__title"><b>' +
+      esc(h.name) +
+      '</b><span class="fleet-card__status"><span class="dot ' +
+      (h.online ? "up" : "down") +
+      '"></span>' +
+      statusText +
+      (cores ? " · " + esc(cores) : "") +
+      "</span></span></span>" +
+      '<span class="fleet-card__metrics">' +
+      metric("CPU", h.cpu, cpuAmount) +
+      metric("RAM", h.ram, ramAmount) +
+      "</span>" +
+      '<span class="fleet-card__foot">' +
+      firstPill +
+      secondPill +
+      "</span>"
+    );
+  }
+  function fleetCardHTML(h, selected) {
+    return (
+      '<button type="button" class="fleet-card m3-state' +
+      (selected ? " is-selected" : "") +
+      '" data-host="' +
+      esc(h.name) +
+      '" aria-pressed="' +
+      selected +
+      '" aria-label="' +
+      esc(fleetAria(h, selected)) +
+      '">' +
+      fleetCardInner(h) +
+      "</button>"
+    );
+  }
+  function fleetDotsHTML(monitored) {
+    return monitored
+      .map(
+        (h) =>
+          '<button type="button" class="fleet-dot m3-state" data-dot="' +
+          esc(h.name) +
+          '" aria-label="Select ' +
+          esc(h.name) +
+          '"' +
+          (h.name === machine ? ' aria-current="true"' : "") +
+          "></button>",
+      )
+      .join("");
+  }
+  function updateFleetAllState() {
+    const many = fleetOrder.length > 1;
+    $("fleetAll").setAttribute("aria-expanded", String(fleetAllOpen));
+    $("fleetAll").textContent = fleetAllOpen ? "Show carousel" : "Show all";
+    $("fleet").hidden = fleetAllOpen;
+    $("fleetAllGrid").hidden = !fleetAllOpen;
+    $("fleetDots").hidden = fleetAllOpen || !many;
+    $("fleetPrev").hidden = $("fleetNext").hidden = fleetAllOpen || !many;
+    $("fleetPrev").disabled = $("fleetNext").disabled = !many;
+    $("fleetAll").hidden = !many;
+  }
+  function centerFleetCard(name, smooth) {
+    clearTimeout(fleetCenterTimer);
+    const move = (animate) => {
+      const container = $("fleet");
+      if (!container || container.hidden) return;
+      const card = [...container.children].find((c) => c.dataset.host === name);
+      if (!card) return;
+      const max = Math.max(0, container.scrollWidth - container.clientWidth);
+      const target = Math.max(
+        0,
+        Math.min(max, card.offsetLeft - (container.clientWidth - card.offsetWidth) / 2),
+      );
+      if (Math.abs(container.scrollLeft - target) <= 1) return;
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      container.scrollTo({ left: target, behavior: animate && !reduce ? "smooth" : "auto" });
+    };
+    move(smooth);
+    if (smooth) fleetCenterTimer = setTimeout(() => move(false), 400);
+  }
+  function syncFleetCards(monitored) {
+    for (const wrap of [$("fleet"), $("fleetAllGrid")]) {
+      for (const card of wrap.children) {
+        const h = monitored.find((x) => x.name === card.dataset.host);
+        if (!h) continue;
+        const selected = h.name === machine;
+        card.classList.toggle("is-selected", selected);
+        card.setAttribute("aria-pressed", String(selected));
+        card.setAttribute("aria-label", fleetAria(h, selected));
+        card.innerHTML = fleetCardInner(h);
+      }
+    }
+  }
+  function renderFleet() {
+    const monitored = live.fleet.filter((h) => h.monitored);
+    const names = monitored.map((h) => h.name);
+    const rosterChanged = names.join("\u0001") !== fleetOrder.join("\u0001");
+    const selectionChanged = fleetRenderedMachine !== machine;
+    $("fleetCount").textContent = String(monitored.length);
+    if (rosterChanged) {
+      fleetOrder = names;
+      $("fleet").innerHTML = monitored.map((h) => fleetCardHTML(h, h.name === machine)).join("");
+      $("fleetAllGrid").innerHTML = monitored.map((h) => fleetCardHTML(h, h.name === machine)).join("");
+      $("fleetDots").innerHTML = fleetDotsHTML(monitored);
+    } else {
+      syncFleetCards(monitored);
+      for (const dot of $("fleetDots").children) {
+        if (dot.dataset.dot === machine) dot.setAttribute("aria-current", "true");
+        else dot.removeAttribute("aria-current");
+      }
+    }
+    if (monitored.length <= 1) fleetAllOpen = false;
+    fleetRenderedMachine = machine;
+    updateFleetAllState();
+    if (rosterChanged) requestAnimationFrame(() => centerFleetCard(machine, false));
+    else if (selectionChanged) centerFleetCard(machine, true);
+  }
+  function selectMachine(name) {
+    if (!live || !fleetOrder.includes(name) || name === machine) return;
+    machine = name;
+    scope = { kind: "host", name: "" };
+    renderFleet();
+    $("metrics").hidden = $("ledger").hidden = $("explore").hidden = true;
+    load();
+  }
+  function stepMachine(delta) {
+    if (fleetOrder.length < 2) return;
+    const current = Math.max(0, fleetOrder.indexOf(machine));
+    selectMachine(fleetOrder[(current + delta + fleetOrder.length) % fleetOrder.length]);
+  }
+  function setFleetAll(open) {
+    fleetAllOpen = open;
+    updateFleetAllState();
+    if (!open) requestAnimationFrame(() => centerFleetCard(machine, true));
+  }
+
   function renderLive() {
     const data = live.data;
-    $("fleet").innerHTML = live.fleet
-      .filter((h) => h.monitored)
-      .map((h) => {
-        const b = h.battery;
-        const battery =
-          b && b.percent != null
-            ? '<span class="fleet-card__battery" title="' +
-              esc(batteryNote(b)) +
-              '">' +
-              icon(b.charging || b.power_plugged ? "bolt" : "battery") +
-              pct(b.percent) +
-              "</span>"
-            : "";
-        const status = h.online
-          ? '<span class="up">Online</span>'
-          : '<span class="down">' + (h.monitored ? "Unavailable" : "Offline") + "</span>";
-        const meta = h.online ? status + " · CPU " + pct(h.cpu) + " · RAM " + pct(h.ram) : status;
-        return (
-          '<button type="button" class="fleet-card m3-state' +
-          (h.name === machine ? " is-selected" : "") +
-          '" data-host="' +
-          esc(h.name) +
-          '" aria-pressed="' +
-          (h.name === machine) +
-          '"><span class="fleet-card__head"><span class="dot ' +
-          (h.online ? "up" : "down") +
-          '"></span><b>' +
-          esc(h.name) +
-          '</b></span><span class="fleet-card__meta">' +
-          meta +
-          "</span>" +
-          battery +
-          "</button>"
-        );
-      })
-      .join("");
+    renderFleet();
     const other = live.fleet.filter((h) => !h.monitored);
     $("inventory").hidden = !other.length && !live.warning;
     $("inventory").querySelector("summary").textContent =
@@ -566,12 +749,12 @@
       other
         .map(
           (h) =>
-            '<div class="inventory-row"><span class="dot ' +
-            (h.online ? "up" : "down") +
-            '"></span><span><b>' +
+            '<div class="inventory-row">' +
+            machineSymbol({ name: h.name, os: h.os }, "machine-symbol--sm") +
+            "<span><b>" +
             esc(h.name) +
             "</b><small>" +
-            esc([h.os, h.address, h.last].filter(Boolean).join(" · ")) +
+            esc([h.online ? "Online" : "Offline", h.os, h.address, h.last].filter(Boolean).join(" · ")) +
             "</small></span></div>",
         )
         .join("") + (live.warning ? '<p class="hint">' + esc(live.warning) + "</p>" : "");
@@ -591,9 +774,21 @@
       "Load " + data.load.map(fmt).join(" / "),
     ];
     if (b) bits.push("Battery " + pct(b.percent) + " · " + batteryState(b));
-    $("identity").innerHTML = bits
-      .map((t, i) => "<span" + (i === 0 ? ' class="strong"' : "") + ">" + esc(t) + "</span>")
-      .join("");
+    const hostSymbol = machineStyle({ name: machine || data.host, system: data.system });
+    $("identity").innerHTML =
+      '<span class="identity__host"><span class="machine-symbol machine-symbol--sm machine-symbol--' +
+      hostSymbol.tone +
+      " " +
+      hostSymbol.shape +
+      '" aria-hidden="true">' +
+      icon(hostSymbol.icon) +
+      "</span><strong>" +
+      esc(data.host) +
+      "</strong></span>" +
+      bits
+        .slice(1)
+        .map((t) => "<span>" + esc(t) + "</span>")
+        .join("");
     const tiles = [
       ["CPU", "cpu", pct, data.processes.length + " processes", 100],
       ["Memory", "ram", pct, bytes(mem.total - mem.available) + " / " + bytes(mem.total), 100],
@@ -1107,14 +1302,38 @@
     } else load();
   };
   $("refresh").onclick = load;
-  $("fleet").onclick = (e) => {
-    const b = e.target.closest(".fleet-card");
-    if (!b) return;
-    machine = b.dataset.host;
-    scope = { kind: "host", name: "" };
-    $("metrics").hidden = $("ledger").hidden = $("explore").hidden = true;
-    load();
+  $("fleetSection").onclick = (e) => {
+    const card = e.target.closest(".fleet-card");
+    if (card) {
+      selectMachine(card.dataset.host);
+      return;
+    }
+    const dot = e.target.closest(".fleet-dot");
+    if (dot) selectMachine(dot.dataset.dot);
   };
+  $("fleetPrev").onclick = () => stepMachine(-1);
+  $("fleetNext").onclick = () => stepMachine(1);
+  $("fleetAll").onclick = () => setFleetAll(!fleetAllOpen);
+  $("fleet").addEventListener("keydown", (e) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+    const cards = [...$("fleet").children];
+    const current = cards.indexOf(document.activeElement.closest?.(".fleet-card"));
+    if (current < 0) return;
+    e.preventDefault();
+    let next = current;
+    if (e.key === "ArrowLeft") next = (current - 1 + cards.length) % cards.length;
+    else if (e.key === "ArrowRight") next = (current + 1) % cards.length;
+    else if (e.key === "Home") next = 0;
+    else next = cards.length - 1;
+    cards[next].focus({ preventScroll: true });
+    centerFleetCard(cards[next].dataset.host, true);
+  });
+  window.addEventListener("resize", () => {
+    clearTimeout(fleetResizeTimer);
+    fleetResizeTimer = setTimeout(() => {
+      if (live && !fleetAllOpen) centerFleetCard(machine, false);
+    }, 150);
+  });
   $("period").onchange = load;
   $("metric").onchange = () => {
     if ($("metric").selectedIndex >= 3 && scope.kind !== "host") {

@@ -4,7 +4,7 @@
 
 | Question | Where to look | Data source |
 | --- | --- | --- |
-| Which machines are up? | Machine selector and Tailscale inventory | Successful snapshots and the existing Tailscale API |
+| Which machines are up? | Machines carousel, Show all grid and Tailscale inventory | Successful snapshots, symbols and status with the existing Tailscale API |
 | Which process is using the CPU? | Processes, sorted by CPU or RSS | Two samples of CPU time per PID and start time |
 | Which process owns a port? | Ports, filtered by port or bind address | TCP listeners and bound UDP sockets visible to the monitor account |
 | How much traffic did the host transfer? | Usage, Network | Changes in received and sent bytes on the selected interfaces |

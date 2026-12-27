@@ -481,7 +481,12 @@ class SSH(unittest.IsolatedAsyncioTestCase):
         machine = Machine(host="example.invalid", user="monitor")
         svc.latest["mac"] = (
             time.monotonic(),
-            {"at": 10, "battery": {"percent": 62.5, "charging": True}},
+            {
+                "at": 10,
+                "battery": {"percent": 62.5, "charging": True},
+                "system": "TestOS arm64",
+                "times": [{}, {}, {}, {}],
+            },
         )
         svc.history["mac"].append({"at": 10, "cpu": 12, "ram": 40})
         with (
@@ -492,4 +497,6 @@ class SSH(unittest.IsolatedAsyncioTestCase):
             result = await svc.report("mac")
         self.assertTrue(result["control"] is False)
         self.assertEqual(result["fleet"][0]["battery"]["percent"], 62.5)
+        self.assertEqual(result["fleet"][0]["system"], "TestOS arm64")
+        self.assertEqual(result["fleet"][0]["cores"], 4)
         self.assertEqual(result["fleet"][0]["cpu"], 12)

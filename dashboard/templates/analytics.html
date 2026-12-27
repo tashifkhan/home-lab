@@ -3,8 +3,8 @@
 <html lang="en">
 <head>
     {{ ui.head("Analytics · arr.tashif.codes") }}
-    <link rel="stylesheet" href="/static/analytics.css?v=4">
-    <script defer src="/static/analytics.js?v=4"></script>
+    <link rel="stylesheet" href="/static/analytics.css?v=5">
+    <script defer src="/static/analytics.js?v=5"></script>
 </head>
 <body class="m3">
 {{ ui.appbar('analytics', 'Analytics') }}
@@ -24,7 +24,26 @@
         </div>
     </section>
     <p id="problem" class="an-banner" role="alert" hidden></p>
-    <section id="fleet" class="fleet" aria-label="Machines"></section>
+    <section id="fleetSection" class="fleet-section" aria-labelledby="fleetTitle">
+        <div class="fleet-head">
+            <div class="fleet-title">
+                <h2 id="fleetTitle">Machines</h2>
+                <span id="fleetCount" class="an-count" aria-live="polite"></span>
+            </div>
+            <div class="fleet-tools">
+                <button id="fleetPrev" type="button" class="an-iconbtn an-iconbtn--outline m3-state" aria-label="Previous machine">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"/></svg>
+                </button>
+                <button id="fleetNext" type="button" class="an-iconbtn an-iconbtn--outline m3-state" aria-label="Next machine">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>
+                </button>
+                <button id="fleetAll" type="button" class="an-btn an-btn--text fleet-all-btn m3-state" aria-expanded="false" aria-controls="fleetAllGrid">Show all</button>
+            </div>
+        </div>
+        <div id="fleet" class="fleet" role="region" aria-roledescription="carousel" aria-label="Machines"></div>
+        <div id="fleetDots" class="fleet-dots" role="group" aria-label="Select machine"></div>
+        <div id="fleetAllGrid" class="fleet-all" hidden></div>
+    </section>
     <details id="inventory" class="inventory" hidden>
         <summary>Other devices</summary>
         <div></div>
