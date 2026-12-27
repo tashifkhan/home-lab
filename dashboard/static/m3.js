@@ -68,11 +68,11 @@
     // Coming back through the back/forward cache should not show a stale bar.
     addEventListener("pageshow", () => navigating(false));
 
-    // 1, 2, 3 jump to Dashboard, Network, Links, unless you're typing.
+    // 1–4 jump to Dashboard, Network, Links, Analytics, unless you're typing.
     document.addEventListener("keydown", (e) => {
         if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
         if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")) return;
-        const i = "123".indexOf(e.key);
+        const i = "1234".indexOf(e.key);
         if (i < 0) return;
         const tab = document.querySelectorAll(".m3-side__nav .m3-sideitem")[i];
         if (!tab) return;

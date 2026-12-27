@@ -80,3 +80,9 @@ dashboard/agents/install-mac.sh
 
 It copies the script to `~/.local/bin/battery-agent` and loads the
 `sh.taf.battery-agent` launchd agent, bound to the Mac's Tailscale IP only.
+
+## Analytics
+
+Open `/analytics` or press 4. See [the collection plan and deployment guide](analytics.md)
+for machine enrollment, sudo controls, Docker and Nginx Proxy Manager counters,
+history retention and verification.

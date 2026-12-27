@@ -1,0 +1,273 @@
+import os
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from unittest.mock import AsyncMock, patch
+
+from fastapi.testclient import TestClient
+
+from agents.accounting import scan
+from agents.monitor import authorize, ps, send
+from app import create_app
+from app.config import Machine, settings
+from app.deps.auth import create_token
+from app.routers.analytics import attempts
+from app.services.analytics import derive, latest
+from app.services.history import query, record
+
+
+def sample(t, n):
+    return {
+        "at": t,
+        "boot": 1,
+        "processes": [],
+        "times": [{"user": n, "idle": n}],
+        "memory": {"percent": 42},
+        "io": {"read_bytes": n, "write_bytes": 3 * n},
+        "uplinks": ["eth0"],
+        "networks": [
+            {"name": k, "bytes_recv": n, "bytes_sent": 2 * n}
+            for k in ("eth0", "docker0")
+        ],
+        "accounting": {
+            "at": t,
+            "containers": [
+                {
+                    "id": "abc",
+                    "name": "web",
+                    "project": "media",
+                    "rx_bytes": n,
+                    "tx_bytes": n,
+                    "read": n,
+                    "write": n,
+                    "cpu_ns": n * 100000000,
+                }
+            ],
+            "logs": {
+                "proxy.log": {
+                    "project": "media",
+                    "requests": n,
+                    "success": n - 1,
+                    "failures": 1,
+                }
+            },
+        },
+    }
+
+
+class Counters(unittest.TestCase):
+    def test_accounting(self):
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(settings, "analytics_db", tmp + "/test.db"),
+        ):
+            a, b, c = sample(100, 5), sample(110, 15), sample(120, 18)
+            self.assertEqual(derive(b, a)["bytes_recv"], 1)
+            self.assertEqual(b["accounting"]["containers"][0]["cpu"], 10)
+            record("lab", b, a)
+            record("lab", c, b)
+            record("lab", sample(130, 1), c)
+
+            def total(kind, name, key):
+                return sum(p[key] for p in query("lab", "1h", kind, name)["series"])
+
+            self.assertEqual(total("host", "", "cpu"), 50)
+            self.assertEqual(total("host", "", "rx"), 13)
+            self.assertEqual(total("host", "", "tx"), 26)
+            self.assertEqual(total("project", "media", "requests"), 13)
+            self.assertEqual(total("container", "web", "rx"), 13)
+            self.assertEqual(total("proxy", "proxy.log", "requests"), 13)
+            self.assertEqual(total("interface", "docker0", "tx"), 26)
+            self.assertFalse(query("other", "7d", "host", "")["series"])
+            self.assertIsNone(derive(sample(180, 20), b)["cpu"])
+
+    def test_proxy_source(self):
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(settings, "analytics_db", tmp + "/test.db"),
+            patch.object(settings, "analytics_proxy_source", {"home": "proxy"}),
+        ):
+            before, after = sample(100, 1), sample(110, 3)
+            derive(after, before)
+            record("home", after, before)
+            record("proxy", sample(110, 8), before)
+            for kind in ("host", "project"):
+                data = query("home", "1h", kind, "media")["series"][0]
+                self.assertEqual(data["rx"], 2)
+                self.assertEqual(data["requests"], 7)
+
+    def test_log_tail(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "proxy.log"
+            p.write_text("ignore existing content\n")
+            start = scan(p, None)
+            with p.open("a") as f:
+                f.write(
+                    '[27/Dec/2026:20:00:00 +0000] - 200 200 - GET https site "/private" [Client 127.0.0.1]\n'
+                )
+                f.write('client - - [time] "POST / HTTP/1.1" 403 50\npartial')
+            state = scan(p, start)
+            self.assertEqual(state["requests"], 2)
+            self.assertEqual(state["errors"], 1)
+            self.assertNotIn("private", str(state))
+            self.assertEqual(scan(p, state), state)
+            p.rename(p.with_suffix(".old"))
+            p.write_text('client - - [time] "GET / HTTP/1.1" 502 12\n')
+            self.assertEqual(scan(p, state)["failures"], 1)
+
+    @unittest.skipIf(os.geteuid() == 0, "Root processes are protected")
+    def test_disposable_process(self):
+        with subprocess.Popen([sys.executable, "-c", "import time;time.sleep(8)"]) as p:
+            try:
+                created = ps.Process(p.pid).create_time()
+                self.assertFalse(send(p.pid, created - 1, "TERM"))
+                self.assertFalse(send(p.pid, created, "STOP"))
+                self.assertTrue(send(p.pid, created, "TERM"))
+                self.assertEqual(p.wait(timeout=3), -15)
+            finally:
+                if p.poll() is None:
+                    p.terminate()
+
+    def test_nopasswd_blocked(self):
+        with (
+            patch("agents.monitor.sys.stdin") as stdin,
+            patch("agents.monitor.subprocess.run") as run,
+        ):
+            stdin.buffer.readline.return_value = b"dummy\n"
+            run.return_value = subprocess.CompletedProcess([], 0, stderr=b"")
+            self.assertFalse(authorize({}))
+            run.assert_called_once()
+
+
+class Routes(unittest.TestCase):
+    def setUp(self):
+        previous = settings.model_copy(deep=True)
+        self.addCleanup(lambda: settings.__dict__.update(previous.__dict__))
+        self.addCleanup(latest.clear)
+        attempts.clear()
+        settings.jwt_secret = "test" * 10
+        settings.dashboard_password = "private-test"
+        settings.analytics_hosts = {
+            "lab": Machine(host="example.invalid", user="test", control=True)
+        }
+        settings.analytics_origin = "https://lab.test"
+        self.client = TestClient(create_app(), base_url=settings.analytics_origin)
+        self.client.headers.update({"Origin": settings.analytics_origin})
+        self.payload = {
+            "machine": "lab",
+            "pid": 99,
+            "started": 10,
+            "signal": "TERM",
+            "password": "fake-password",
+        }
+        latest["lab"] = (
+            time.monotonic(),
+            {"processes": [{"pid": 99, "create_time": 10, "allowed": True}]},
+        )
+
+    def test_login_throttle(self):
+        from app.routers.auth import _failed_logins
+
+        self.addCleanup(_failed_logins.clear)
+        for _ in range(8):
+            self.assertEqual(
+                self.client.post("/login", data={"password": "invalid"}).status_code,
+                401,
+            )
+        self.assertEqual(
+            self.client.post("/login", data={"password": "invalid"}).status_code, 429
+        )
+
+    def test_session(self):
+        self.assertEqual(
+            self.client.get("/analytics", follow_redirects=False).status_code, 303
+        )
+        self.assertEqual(self.client.get("/api/analytics").status_code, 401)
+        self.assertEqual(
+            self.client.post("/api/analytics/stop", json=self.payload).status_code, 401
+        )
+        self.client.cookies.set("access_token", create_token())
+        self.assertIn("analytics.js", self.client.get("/analytics").text)
+        settings.dashboard_password = "changeme"
+        self.assertEqual(self.client.get("/api/analytics").status_code, 403)
+
+    @patch("app.routers.analytics.remote", new_callable=AsyncMock)
+    def test_action(self, remote):
+        self.client.cookies.set("access_token", create_token())
+
+        def post(**kw):
+            return self.client.post("/api/analytics/stop", json=self.payload | kw)
+
+        for invalid in [
+            {"pid": 1},
+            {"signal": "CONT"},
+            {"password": "a\nb"},
+            {"pid": 100},
+            {"started": 11},
+            {"machine": "other"},
+        ]:
+            response = post(**invalid)
+            self.assertIn(response.status_code, (400, 403, 409))
+            self.assertNotIn("fake-password", response.text)
+        self.client.headers["Origin"] = "https://other.test"
+        self.assertEqual(post().status_code, 403)
+        self.client.headers["Origin"] = settings.analytics_origin
+        remote.assert_not_called()
+        remote.return_value = {"sent": True}
+        self.assertEqual(post().status_code, 200)
+        self.assertEqual(post().status_code, 409)
+        self.assertEqual(remote.await_count, 1)
+
+
+class SSH(unittest.IsolatedAsyncioTestCase):
+    async def test_pinned_connection(self):
+        import asyncssh
+
+        from app.services.analytics import remote
+
+        server_key = asyncssh.generate_private_key("ssh-ed25519")
+        client_key = asyncssh.generate_private_key("ssh-ed25519")
+
+        class Server(asyncssh.SSHServer):
+            def public_key_auth_supported(self):
+                return True
+
+            def validate_public_key(self, username, key):
+                return username == "monitor" and key == client_key.convert_to_public()
+
+        async def respond(proc):
+            line = await proc.stdin.readline()
+            if proc.command == "analytics" and line.strip() == '{"op": "snapshot"}':
+                proc.stdout.write('{"at": 123}')
+                proc.exit(0)
+            else:
+                proc.exit(1)
+
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(settings, "analytics_ssh_dir", tmp),
+        ):
+            client_key.write_private_key(Path(tmp) / "id_ed25519")
+            async with asyncssh.listen(
+                "127.0.0.1",
+                0,
+                server_factory=Server,
+                server_host_keys=[server_key],
+                process_factory=respond,
+            ) as server:
+                host = Machine(host="127.0.0.1", port=server.get_port(), user="monitor")
+                known = Path(tmp) / "known_hosts"
+                known.write_bytes(
+                    f"[127.0.0.1]:{host.port} ".encode()
+                    + server_key.export_public_key()
+                )
+                self.assertEqual(await remote(host, {"op": "snapshot"}), {"at": 123})
+                known.write_bytes(
+                    f"[127.0.0.1]:{host.port} ".encode()
+                    + client_key.export_public_key()
+                )
+                with self.assertRaises(asyncssh.HostKeyNotVerifiable):
+                    await remote(host, {"op": "snapshot"})

@@ -1,12 +1,17 @@
+import time
+from collections import deque
+
 from fastapi import APIRouter, Cookie, Form, Request
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 
+from app.config import settings
 from app.deps.auth import check_password, create_token, verify_token
 
 router = APIRouter(tags=["auth"])
 templates = Jinja2Templates(directory="templates")
 
+_failed_logins = deque()
 _COOKIE = "access_token"
 _COOKIE_MAX_AGE = 30 * 24 * 3600  # 30 days in seconds
 
@@ -38,7 +43,20 @@ async def login(
 ):
     target = _safe_next(next)
 
+    # One shared login behind a reverse proxy. Never trust forwarded IPs here.
+    now = time.monotonic()
+    while _failed_logins and now - _failed_logins[0] >= 60:
+        _failed_logins.popleft()
+    if len(_failed_logins) >= 8:
+        return templates.TemplateResponse(
+            request,
+            "login.html",
+            {"error": "Too many attempts. Try again in a minute.", "next": target},
+            status_code=429,
+            headers={"Retry-After": "60"},
+        )
     if not check_password(password):
+        _failed_logins.append(now)
         return templates.TemplateResponse(
             request,
             "login.html",
@@ -54,6 +72,8 @@ async def login(
         key=_COOKIE,
         value=create_token(),
         httponly=True,
+        secure=request.url.scheme == "https"
+        or settings.analytics_origin == f"https://{request.url.netloc}",
         max_age=_COOKIE_MAX_AGE,
         samesite="lax",
     )

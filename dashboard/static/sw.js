@@ -1,11 +1,11 @@
-const CACHE_NAME = 'arr-dashboard-v14';
+const CACHE_NAME = 'arr-dashboard-v15';
 const PRECACHE_ASSETS = [
   '/',
   '/manifest.webmanifest',
   '/manifest.webmanifest?v=4',
   '/static/offline.html',
-  '/static/m3.css?v=10',
-  '/static/m3.js?v=5',
+  '/static/m3.css?v=11',
+  '/static/m3.js?v=6',
   '/static/tw.css?v=2',
   '/static/transitions.css?v=3',
   '/static/favicon.png',
@@ -66,7 +66,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
 
   // Exclude API requests and auth actions from caching
-  if (url.pathname.startsWith('/api/') || url.pathname === '/logout') {
+  if (url.pathname.startsWith('/api/') || url.pathname === '/analytics' || url.pathname === '/logout') {
     return;
   }
 

@@ -1191,3 +1191,6 @@ html.is-navigating .m3-appbar { background: var(--md-surface-container); }
     .m3-loader__shape { animation: m3-loader-spin 2.4s linear infinite !important; clip-path: none; border-radius: 30%; }
     .m3-progress::before { animation: none !important; left: 0; right: 0; opacity: 0.6; }
 }
+@media (max-width: 380px) {
+    .m3-navitem, .m3-navitem[aria-current="page"] { padding: 0 10px; }
+}

@@ -490,6 +490,7 @@ RESERVED_SLUGS: frozenset[str] = frozenset(
         "static",
         "sw.js",
         "tailscale",
+        "analytics",
     }
 )
 

@@ -1,0 +1,65 @@
+{%- import "_ui.html" as ui -%}
+<!doctype html>
+<html lang="en">
+<head>
+    {{ ui.head("Analytics · arr.tashif.codes") }}
+    <link rel="stylesheet" href="/static/analytics.css?v=1">
+    <script defer src="/static/analytics.js?v=1"></script>
+</head>
+<body class="m3">
+{{ ui.appbar('analytics', 'Analytics') }}
+<main class="m3-page m3-page--wide monitor">
+    <section class="m3-hero">
+        <div class="m3-hero__title"><h1 class="m3-display">Analytics</h1>
+            <span id="stamp" role="status">Reading machines…</span></div>
+        <div class="line"><button id="pause">Pause live view</button><button id="refresh">Refresh</button></div>
+    </section>
+    <p id="problem" role="alert"></p>
+    <div id="fleet" class="line"></div>
+    <details id="inventory"><summary>Other devices</summary><div></div></details>
+    <section id="metrics" hidden>
+        <div id="identity"></div>
+        <div id="tiles"></div>
+        <details><summary id="summary"></summary><div id="cores"></div><div id="details"></div></details>
+    </section>
+    <section id="ledger" hidden>
+        <div class="line spread">
+            <div class="line"><h2>Usage</h2><button id="scope" hidden></button></div>
+            <div class="line">
+                <select aria-label="Chart metric" id="metric">
+                    <option value="rx,tx">Network</option><option value="read,write">Disk I/O</option>
+                    <option value="success,redirects,errors,failures">HTTP status</option>
+                    <option value="cpu">Host CPU</option><option value="ram">Host memory</option>
+                </select>
+                <select aria-label="Time range" id="period">
+                    <option value="1h">Last hour</option><option value="24h">Last 24 hours</option>
+                    <option value="7d">Last 7 days</option>
+                </select>
+            </div>
+        </div>
+        <div id="chart"></div>
+        <p id="coverage"></p>
+    </section>
+    <section id="explore" hidden>
+        <div id="tabs" class="line"></div>
+        <div class="line spread"><input type="search" id="filter" aria-label="Filter rows" placeholder="Filter rows">
+            <span id="count"></span></div>
+        <p id="hint"></p>
+        <div class="scroll"><table><thead></thead><tbody></tbody></table></div>
+    </section>
+    <dialog id="stop" aria-labelledby="stopTitle">
+        <form id="confirm">
+            <h2 id="stopTitle">Stop process</h2>
+            <p id="target"></p>
+            <p>This closes all sockets the process owns. A supervisor may restart it.</p>
+            <select id="signal" aria-label="Signal"><option value="TERM">SIGTERM · Request shutdown</option>
+                <option value="KILL">SIGKILL · Force stop, unsaved data may be lost</option></select>
+            <label>Machine sudo password<input id="password" type="password" autocomplete="off" required></label>
+            <p id="denied" role="alert"></p>
+            <div class="line"><button id="cancel" type="button">Cancel</button>
+                <button class="danger" id="submitStop">Stop process</button></div>
+        </form>
+    </dialog>
+</main>
+{{ ui.navbar('analytics') }}
+</body></html>

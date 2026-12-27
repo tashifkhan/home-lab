@@ -4,3 +4,5 @@ __pycache__
 .git
 README.md
 .env
+analytics.sqlite3*
+.analytics/
