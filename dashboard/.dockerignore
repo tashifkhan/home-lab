@@ -3,6 +3,6 @@ __pycache__
 *.pyc
 .git
 README.md
-.env
+.env*
 analytics.sqlite3*
 .analytics/
