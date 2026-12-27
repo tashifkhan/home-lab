@@ -211,12 +211,14 @@ async def report(selected):
             stamp, data = latest.get(name, (0, None))
             if data is None or time.monotonic() - stamp > 14:
                 data = await read(name, machine)
+            # The live point stores battery percent for sparklines; the fleet
+            # item needs the full battery object from the snapshot.
+            item.update(history[name][-1])
             item.update(
                 online=True,
                 battery=data.get("battery"),
                 system=data.get("system"),
                 cores=len(data.get("times") or []),
-                **history[name][-1],
             )
             return item, data
         except SAMPLE_ERRORS as error:

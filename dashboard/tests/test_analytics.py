@@ -488,7 +488,7 @@ class SSH(unittest.IsolatedAsyncioTestCase):
                 "times": [{}, {}, {}, {}],
             },
         )
-        svc.history["mac"].append({"at": 10, "cpu": 12, "ram": 40})
+        svc.history["mac"].append({"at": 10, "cpu": 12, "ram": 40, "battery": 62.5})
         with (
             patch.object(settings, "analytics_local", False),
             patch.object(settings, "analytics_hosts", {"mac": machine}),
