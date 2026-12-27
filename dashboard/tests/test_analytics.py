@@ -34,6 +34,7 @@ def sample(t, n):
             {"name": k, "bytes_recv": n, "bytes_sent": 2 * n}
             for k in ("eth0", "docker0")
         ],
+        "battery": {"percent": 80.0, "secsleft": 3600, "power_plugged": False},
         "accounting": {
             "at": t,
             "containers": [
@@ -68,6 +69,7 @@ class Counters(unittest.TestCase):
         ):
             a, b, c = sample(100, 5), sample(110, 15), sample(120, 18)
             self.assertEqual(derive(b, a)["bytes_recv"], 1)
+            self.assertEqual(derive(b, a)["battery"], 80.0)
             self.assertEqual(b["accounting"]["containers"][0]["cpu"], 10)
             record("lab", b, a)
             record("lab", c, b)
@@ -77,6 +79,7 @@ class Counters(unittest.TestCase):
                 return sum(p[key] for p in query("lab", "1h", kind, name)["series"])
 
             self.assertEqual(total("host", "", "cpu"), 50)
+            self.assertEqual(query("lab", "1h", "host", "")["series"][0]["battery"], 80.0)
             self.assertEqual(total("host", "", "rx"), 13)
             self.assertEqual(total("host", "", "tx"), 26)
             self.assertEqual(total("project", "media", "requests"), 13)

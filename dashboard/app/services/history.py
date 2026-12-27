@@ -33,6 +33,9 @@ def database():
     db.execute("""CREATE TABLE IF NOT EXISTS resources (
         host TEXT, minute INTEGER, cpu REAL, ram REAL, count INTEGER,
         PRIMARY KEY(host, minute)) WITHOUT ROWID""")
+    db.execute("""CREATE TABLE IF NOT EXISTS battery (
+        host TEXT, minute INTEGER, percent_sum REAL, samples INTEGER,
+        PRIMARY KEY(host, minute)) WITHOUT ROWID""")
     return db
 
 
@@ -118,9 +121,22 @@ def record(host, data, prev):
                 ON CONFLICT DO UPDATE SET cpu=cpu+excluded.cpu, ram=ram+excluded.ram, count=count+1""",
                 (host, minute, sum(cores) / len(cores), data["memory"]["percent"]),
             )
+        battery = data.get("battery")
+        percent = battery.get("percent") if isinstance(battery, dict) else None
+        if isinstance(percent, (int, float)) and not isinstance(percent, bool):
+            db.execute(
+                """INSERT INTO battery VALUES (?,?,?,1)
+                ON CONFLICT(host,minute) DO UPDATE SET
+                percent_sum=percent_sum+excluded.percent_sum, samples=samples+1""",
+                (host, minute, float(percent)),
+            )
         if now % 3600 < 15:
             db.execute(
                 "DELETE FROM resources WHERE host=? AND minute<?",
+                (host, now - 8 * 86400),
+            )
+            db.execute(
+                "DELETE FROM battery WHERE host=? AND minute<?",
                 (host, now - 8 * 86400),
             )
             db.execute(
@@ -189,8 +205,19 @@ def query(host, period, kind, name):
                     (host, start),
                 )
             }
+            battery = {
+                r["at"]: r["battery"]
+                for r in db.execute(
+                    f"""SELECT minute/{step}*{step} AS at,
+                    sum(percent_sum)/sum(samples) AS battery
+                    FROM battery WHERE host=? AND minute>=? GROUP BY 1""",
+                    (host, start),
+                )
+            }
             for row in series:
                 row.update(resources.get(row["at"], {}))
+                if row["at"] in battery:
+                    row["battery"] = round(battery[row["at"]], 1)
     return {
         "start": start,
         "end": end,

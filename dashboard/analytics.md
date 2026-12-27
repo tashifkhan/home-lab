@@ -137,7 +137,9 @@ time left, cycles and voltage on machines that expose a battery.
 
 The one-hour, 24-hour and seven-day views use one-minute, 30-minute and four-hour
 buckets. The current bucket is partial. Each bar uses the interval ending at its
-sample time. Select a bar to read its values. CPU and RAM show averages.
+sample time. Select a bar to read its values. CPU, RAM and battery charge show
+averages. Battery charge also reports the drain or gain rate per hour and the
+battery tile keeps a short recent trend line.
 The interface table also shows the OS's cumulative counters. Live rates use
 bytes per second. Peak and average bandwidth combine both directions in Mbit/s.
 

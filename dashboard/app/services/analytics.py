@@ -110,6 +110,10 @@ def derive(data, prev):
         "cpu": round(sum(valid) / len(valid), 1) if valid else None,
         "ram": mem["percent"],
     }
+    battery = data.get("battery")
+    percent = battery.get("percent") if isinstance(battery, dict) else None
+    if isinstance(percent, (int, float)) and not isinstance(percent, bool):
+        point["battery"] = max(0.0, min(100.0, percent))
     for key in ("read_bytes", "write_bytes"):
         if key in prev.get("io", {}) and key in data["io"]:
             point[key] = max(0, data["io"][key] - prev["io"][key]) / dt

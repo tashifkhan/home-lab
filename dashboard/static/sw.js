@@ -1,4 +1,4 @@
-const CACHE_NAME = 'arr-dashboard-v16';
+const CACHE_NAME = 'arr-dashboard-v17';
 const PRECACHE_ASSETS = [
   '/',
   '/manifest.webmanifest',

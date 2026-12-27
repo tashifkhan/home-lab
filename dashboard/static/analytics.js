@@ -275,6 +275,7 @@
   const titles = {
     cpu: "CPU",
     ram: "Memory",
+    battery: "Battery charge",
     rx: "Downloaded",
     tx: "Uploaded",
     read: "Disk read",
@@ -629,6 +630,25 @@
       .join("");
     if (b) {
       const value = Math.max(0, Math.min(100, Number(b.percent) || 0));
+      const batteryHistory = live.history.map((p) =>
+        typeof p.battery === "number" ? p.battery : null,
+      );
+      const batteryPoints = batteryHistory
+        .map((v, j) =>
+          v == null
+            ? ""
+            : (100 * j) / Math.max(1, batteryHistory.length - 1) + "," + (32 - (31 * v) / 100),
+        )
+        .filter(Boolean)
+        .join(" ");
+      const batterySpark =
+        batteryPoints && batteryHistory.filter((v) => v != null).length > 1
+          ? '<svg viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="' +
+            (b.charging ? "var(--accent)" : "var(--mint)") +
+            '" stroke-width="2" vector-effect="non-scaling-stroke" points="' +
+            batteryPoints +
+            '"/></svg>'
+          : "";
       tilesHtml +=
         '<article class="tile tile--battery' +
         (b.charging ? " is-charging" : "") +
@@ -644,7 +664,9 @@
         batteryColor(value) +
         '"></span></div><span class="tile__note">' +
         esc(batteryNote(b)) +
-        "</span></article>";
+        "</span>" +
+        batterySpark +
+        "</article>";
     }
     $("tiles").innerHTML = tilesHtml;
     $("summary").textContent =
@@ -723,6 +745,13 @@
         ? keys.reduce((s, k) => s + (total(k) || 0), 0)
         : null;
     const readings = series.map((r) => r[keys[0]]).filter((v) => v != null);
+    const batteryPoints = keys[0] === "battery" ? series.filter((p) => p.battery != null) : [];
+    let batteryRate = null;
+    if (batteryPoints.length > 1) {
+      const delta = batteryPoints.at(-1).battery - batteryPoints[0].battery;
+      const hours = (batteryPoints.at(-1).at - batteryPoints[0].at) / 3600;
+      if (hours > 0) batteryRate = { drain: delta <= 0, value: Math.abs(delta / hours) };
+    }
     const legend = resource
       ? '<span style="--series:var(--accent)">' +
         titles[keys[0]] +
@@ -769,20 +798,37 @@
           .join("")
       : "";
     const started = hasData ? timeline[0].at : start;
+    const emptyText =
+      keys[0] === "battery"
+        ? "No battery readings for this host yet."
+        : "No samples for this metric in this range.";
     $("chart").innerHTML =
       '<div class="legend"><div>' +
-      (resource ? "Average of buckets" : http ? "Requests" : "Total transferred") +
+      (resource
+        ? keys[0] === "battery"
+          ? "Average charge"
+          : "Average of buckets"
+        : http
+          ? "Requests"
+          : "Total transferred") +
       "<b>" +
       format(resource && readings.length ? sum / readings.length : sum) +
       "</b></div>" +
       legend +
+      (batteryRate
+        ? "<div>" +
+          (batteryRate.drain ? "Drain" : "Gain") +
+          "<b>" +
+          fmt(batteryRate.value) +
+          "%/h</b></div>"
+        : "") +
       (keys[0] === "rx" && total("requests") != null
         ? "<div>Requests<b>" + fmt(total("requests")) + "</b></div>"
         : "") +
       "</div>" +
       (hasData
         ? '<div class="bars" role="group" aria-label="Time buckets">' + bars + "</div>"
-        : '<div class="chart-empty">No samples for this metric in this range.</div>') +
+        : '<div class="chart-empty">' + emptyText + "</div>") +
       '<div class="line spread axis"><span>' +
       date(started) +
       "</span><span>" +
@@ -791,7 +837,7 @@
       date(end) +
       "</span></div><output></output>";
     const output = $("chart").querySelector("output");
-    output.textContent = sum == null || !hasData ? "No samples for this metric in this range." : describe(timeline.at(-1));
+    output.textContent = sum == null || !hasData ? emptyText : describe(timeline.at(-1));
     function inspect(e) {
       const button = e.target.closest(".bars button");
       if (!button) return;
