@@ -21,6 +21,7 @@ class Settings(BaseSettings):
 
     analytics_hosts: dict[str, Machine] = {}
     analytics_proxy_source: dict[str, str] = {}
+    analytics_proxy_projects: dict[str, list[str]] = {}
     analytics_origin: str = ""
     analytics_ssh_dir: str = "/run/analytics"
     analytics_local: bool = True

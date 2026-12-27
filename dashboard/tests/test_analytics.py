@@ -99,6 +99,43 @@ class Counters(unittest.TestCase):
                 self.assertEqual(data["rx"], 2)
                 self.assertEqual(data["requests"], 7)
 
+    def test_split_proxy(self):
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(settings, "analytics_db", tmp + "/test.db"),
+            patch.object(
+                settings,
+                "analytics_proxy_source",
+                {"home": "proxy", "clinic": "proxy", "empty": "proxy"},
+            ),
+            patch.object(
+                settings,
+                "analytics_proxy_projects",
+                {"home": ["media"], "clinic": ["api", "expo"], "empty": []},
+            ),
+        ):
+            before, after = sample(100, 1), sample(110, 8)
+            for data, count in ((before, 1), (after, 4)):
+                data["accounting"]["logs"]["clinic.log"] = {
+                    "project": "api",
+                    "requests": count,
+                }
+            record("proxy", after, before)
+            for host, count in (("home", 7), ("clinic", 3), ("proxy", 10)):
+                report = query(host, "1h", "host", "")
+                self.assertEqual(report["series"][0]["requests"], count)
+                self.assertEqual(
+                    sum(
+                        row["requests"] or 0
+                        for row in report["breakdown"]
+                        if row["kind"] == "proxy"
+                    ),
+                    count,
+                )
+            self.assertFalse(query("home", "1h", "proxy", "clinic.log")["series"])
+            self.assertFalse(query("clinic", "1h", "project", "media")["series"])
+            self.assertFalse(query("empty", "1h", "host", "")["series"])
+
     def test_log_tail(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp) / "proxy.log"

@@ -137,8 +137,19 @@ def query(host, period, kind, name):
     where = "FROM samples WHERE host=? AND minute>=?"
     if source != host:
         params = (host, start, source, start)
-        where = """FROM samples WHERE ((host=? AND minute>=? AND kind!='proxy')
-                    OR (host=? AND minute>=? AND kind='proxy'))"""
+        # One reverse proxy can serve unrelated hosts. Filter before grouping
+        # so the totals, project rows and drill-down bars share the same scope.
+        projects = settings.analytics_proxy_projects.get(host)
+        restriction = ""
+        if projects is not None:
+            restriction = (
+                " AND project IN (" + ",".join("?" for _ in projects) + ")"
+                if projects
+                else " AND 0"
+            )
+            params += tuple(projects)
+        where = f"""FROM samples WHERE ((host=? AND minute>=? AND kind!='proxy')
+                    OR (host=? AND minute>=? AND kind='proxy'{restriction}))"""
     with closing(database()) as db:
         breakdown = [
             dict(r)

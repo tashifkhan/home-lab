@@ -182,3 +182,11 @@ The same request appears in both machine views. Count it once.
 For a standalone Python install without a venv, install the matching psutil wheel
 in a `lib` directory beside the monitor script. Use the `read` argument in place
 of `ssh` in the forced command to disable all process actions on that key.
+
+When multiple machines use the same proxy, set `ANALYTICS_PROXY_PROJECTS`
+to a JSON object keyed by dashboard machine name. List the project names
+from the proxy worker's `PROXY_PROJECTS` mapping for each machine. An empty
+list excludes all forwarded logs. An omitted machine receives every mapped
+log from its selected proxy. The proxy's own view keeps the combined counts.
+This only changes attribution. Everyone signed in to the dashboard can still
+view all enrolled hosts.
