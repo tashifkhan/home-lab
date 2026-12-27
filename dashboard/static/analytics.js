@@ -642,7 +642,7 @@
     return monitored
       .map(
         (h) =>
-          '<button type="button" class="fleet-dot m3-state" data-dot="' +
+          '<button type="button" class="fleet-dot" data-dot="' +
           esc(h.name) +
           '" aria-label="Select ' +
           esc(h.name) +

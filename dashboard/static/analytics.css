@@ -553,6 +553,13 @@
 .fleet-dot[aria-current="true"] {
   width: 32px;
 }
+.fleet-dot:hover::before {
+  background: var(--md-outline);
+}
+.fleet-dot:focus-visible {
+  outline: 2px solid var(--md-primary);
+  outline-offset: 1px;
+}
 .fleet-dot[aria-current="true"]::before {
   width: 22px;
   background: var(--md-primary);
