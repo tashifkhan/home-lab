@@ -14,7 +14,9 @@
           var mode = pref.mode === "system"
             ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark")
             : pref.mode;
-          var slug = pref.family === "material"
+          // The dock stores the slugs. The fallback reads choices saved before
+          // it did, when only Material had colors.
+          var slug = pref.slugs ? pref.slugs[mode] : pref.family === "material"
             ? "material-" + pref.seed + "-" + mode
             : pref.family + "-" + mode;
           var link = document.querySelector('link[rel="stylesheet"][href*="/assets/css/theme-"]');
@@ -70,5 +72,5 @@
   })();
 </script>
 <link rel="stylesheet" href="{{AssetUrlPrefix}}/themes/profile.css?v=6">
-<link rel="stylesheet" href="{{AssetUrlPrefix}}/themes/settings-dock.css?v=4">
+<link rel="stylesheet" href="{{AssetUrlPrefix}}/themes/settings-dock.css?v=5">
 <link rel="stylesheet" href="{{AssetUrlPrefix}}/themes/quirk.css?v=15">

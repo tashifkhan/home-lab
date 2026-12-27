@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T16:19:08.666Z",
+  "generatedAt": "2026-12-27T15:52:42.192Z",
   "themes": [
     {
       "slug": "taf-light",
@@ -9,6 +9,36 @@
     {
       "slug": "taf-dark",
       "name": "taf.sh",
+      "mode": "dark"
+    },
+    {
+      "slug": "taf-amber-light",
+      "name": "taf.sh · Amber",
+      "mode": "light"
+    },
+    {
+      "slug": "taf-amber-dark",
+      "name": "taf.sh · Amber",
+      "mode": "dark"
+    },
+    {
+      "slug": "taf-indigo-light",
+      "name": "taf.sh · Indigo",
+      "mode": "light"
+    },
+    {
+      "slug": "taf-indigo-dark",
+      "name": "taf.sh · Indigo",
+      "mode": "dark"
+    },
+    {
+      "slug": "taf-rose-light",
+      "name": "taf.sh · Rose",
+      "mode": "light"
+    },
+    {
+      "slug": "taf-rose-dark",
+      "name": "taf.sh · Rose",
       "mode": "dark"
     },
     {
@@ -22,6 +52,46 @@
       "mode": "dark"
     },
     {
+      "slug": "dump-pink-light",
+      "name": "Dump / zine · Pink",
+      "mode": "light"
+    },
+    {
+      "slug": "dump-pink-dark",
+      "name": "Dump / zine · Pink",
+      "mode": "dark"
+    },
+    {
+      "slug": "dump-blue-light",
+      "name": "Dump / zine · Blue pen",
+      "mode": "light"
+    },
+    {
+      "slug": "dump-blue-dark",
+      "name": "Dump / zine · Blue pen",
+      "mode": "dark"
+    },
+    {
+      "slug": "dump-moss-light",
+      "name": "Dump / zine · Moss",
+      "mode": "light"
+    },
+    {
+      "slug": "dump-moss-dark",
+      "name": "Dump / zine · Moss",
+      "mode": "dark"
+    },
+    {
+      "slug": "dump-rust-light",
+      "name": "Dump / zine · Rust",
+      "mode": "light"
+    },
+    {
+      "slug": "dump-rust-dark",
+      "name": "Dump / zine · Rust",
+      "mode": "dark"
+    },
+    {
       "slug": "sleeck-light",
       "name": "sleeck",
       "mode": "light"
@@ -29,6 +99,36 @@
     {
       "slug": "sleeck-dark",
       "name": "sleeck",
+      "mode": "dark"
+    },
+    {
+      "slug": "sleeck-sand-light",
+      "name": "sleeck · Sand and tangerine",
+      "mode": "light"
+    },
+    {
+      "slug": "sleeck-sand-dark",
+      "name": "sleeck · Sand and tangerine",
+      "mode": "dark"
+    },
+    {
+      "slug": "sleeck-fog-light",
+      "name": "sleeck · Fog and coral",
+      "mode": "light"
+    },
+    {
+      "slug": "sleeck-fog-dark",
+      "name": "sleeck · Fog and coral",
+      "mode": "dark"
+    },
+    {
+      "slug": "sleeck-sage-light",
+      "name": "sleeck · Sage and lemon",
+      "mode": "light"
+    },
+    {
+      "slug": "sleeck-sage-dark",
+      "name": "sleeck · Sage and lemon",
       "mode": "dark"
     },
     {
@@ -42,6 +142,36 @@
       "mode": "dark"
     },
     {
+      "slug": "simple-blue-light",
+      "name": "Simple · Blue",
+      "mode": "light"
+    },
+    {
+      "slug": "simple-blue-dark",
+      "name": "Simple · Blue",
+      "mode": "dark"
+    },
+    {
+      "slug": "simple-violet-light",
+      "name": "Simple · Violet",
+      "mode": "light"
+    },
+    {
+      "slug": "simple-violet-dark",
+      "name": "Simple · Violet",
+      "mode": "dark"
+    },
+    {
+      "slug": "simple-rose-light",
+      "name": "Simple · Rose",
+      "mode": "light"
+    },
+    {
+      "slug": "simple-rose-dark",
+      "name": "Simple · Rose",
+      "mode": "dark"
+    },
+    {
       "slug": "bubblegum-light",
       "name": "Bubblegum",
       "mode": "light"
@@ -49,6 +179,36 @@
     {
       "slug": "bubblegum-dark",
       "name": "Bubblegum",
+      "mode": "dark"
+    },
+    {
+      "slug": "bubblegum-grape-light",
+      "name": "Bubblegum · Grape",
+      "mode": "light"
+    },
+    {
+      "slug": "bubblegum-grape-dark",
+      "name": "Bubblegum · Grape",
+      "mode": "dark"
+    },
+    {
+      "slug": "bubblegum-mint-light",
+      "name": "Bubblegum · Mint",
+      "mode": "light"
+    },
+    {
+      "slug": "bubblegum-mint-dark",
+      "name": "Bubblegum · Mint",
+      "mode": "dark"
+    },
+    {
+      "slug": "bubblegum-sherbet-light",
+      "name": "Bubblegum · Sherbet",
+      "mode": "light"
+    },
+    {
+      "slug": "bubblegum-sherbet-dark",
+      "name": "Bubblegum · Sherbet",
       "mode": "dark"
     },
     {
@@ -62,6 +222,36 @@
       "mode": "dark"
     },
     {
+      "slug": "sketch-red-light",
+      "name": "Sketch · Red pen",
+      "mode": "light"
+    },
+    {
+      "slug": "sketch-red-dark",
+      "name": "Sketch · Red pen",
+      "mode": "dark"
+    },
+    {
+      "slug": "sketch-green-light",
+      "name": "Sketch · Green pen",
+      "mode": "light"
+    },
+    {
+      "slug": "sketch-green-dark",
+      "name": "Sketch · Green pen",
+      "mode": "dark"
+    },
+    {
+      "slug": "sketch-pencil-light",
+      "name": "Sketch · Pencil",
+      "mode": "light"
+    },
+    {
+      "slug": "sketch-pencil-dark",
+      "name": "Sketch · Pencil",
+      "mode": "dark"
+    },
+    {
       "slug": "blueprint-light",
       "name": "Blueprint",
       "mode": "light"
@@ -72,13 +262,318 @@
       "mode": "dark"
     },
     {
+      "slug": "blueprint-sepia-light",
+      "name": "Blueprint · Sepia print",
+      "mode": "light"
+    },
+    {
+      "slug": "blueprint-sepia-dark",
+      "name": "Blueprint · Sepia print",
+      "mode": "dark"
+    },
+    {
+      "slug": "blueprint-mat-light",
+      "name": "Blueprint · Cutting mat",
+      "mode": "light"
+    },
+    {
+      "slug": "blueprint-mat-dark",
+      "name": "Blueprint · Cutting mat",
+      "mode": "dark"
+    },
+    {
+      "slug": "blueprint-graphite-light",
+      "name": "Blueprint · Graphite",
+      "mode": "light"
+    },
+    {
+      "slug": "blueprint-graphite-dark",
+      "name": "Blueprint · Graphite",
+      "mode": "dark"
+    },
+    {
       "slug": "terminal-light",
-      "name": "Terminal",
+      "name": "CodeTrace",
       "mode": "light"
     },
     {
       "slug": "terminal-dark",
-      "name": "Terminal",
+      "name": "CodeTrace",
+      "mode": "dark"
+    },
+    {
+      "slug": "terminal-leetcode-light",
+      "name": "CodeTrace · LeetCode",
+      "mode": "light"
+    },
+    {
+      "slug": "terminal-leetcode-dark",
+      "name": "CodeTrace · LeetCode",
+      "mode": "dark"
+    },
+    {
+      "slug": "terminal-codeforces-light",
+      "name": "CodeTrace · Codeforces",
+      "mode": "light"
+    },
+    {
+      "slug": "terminal-codeforces-dark",
+      "name": "CodeTrace · Codeforces",
+      "mode": "dark"
+    },
+    {
+      "slug": "terminal-gfg-light",
+      "name": "CodeTrace · GeeksforGeeks",
+      "mode": "light"
+    },
+    {
+      "slug": "terminal-gfg-dark",
+      "name": "CodeTrace · GeeksforGeeks",
+      "mode": "dark"
+    },
+    {
+      "slug": "terminal-tuf-light",
+      "name": "CodeTrace · takeUforward",
+      "mode": "light"
+    },
+    {
+      "slug": "terminal-tuf-dark",
+      "name": "CodeTrace · takeUforward",
+      "mode": "dark"
+    },
+    {
+      "slug": "terminal-codechef-light",
+      "name": "CodeTrace · CodeChef",
+      "mode": "light"
+    },
+    {
+      "slug": "terminal-codechef-dark",
+      "name": "CodeTrace · CodeChef",
+      "mode": "dark"
+    },
+    {
+      "slug": "fleet-light",
+      "name": "Fleet",
+      "mode": "light"
+    },
+    {
+      "slug": "fleet-dark",
+      "name": "Fleet",
+      "mode": "dark"
+    },
+    {
+      "slug": "fleet-purple-light",
+      "name": "Fleet · Fleet Purple",
+      "mode": "light"
+    },
+    {
+      "slug": "fleet-purple-dark",
+      "name": "Fleet · Fleet Purple",
+      "mode": "dark"
+    },
+    {
+      "slug": "fleet-teal-light",
+      "name": "Fleet · Teal",
+      "mode": "light"
+    },
+    {
+      "slug": "fleet-teal-dark",
+      "name": "Fleet · Teal",
+      "mode": "dark"
+    },
+    {
+      "slug": "fleet-orchid-light",
+      "name": "Fleet · Orchid",
+      "mode": "light"
+    },
+    {
+      "slug": "fleet-orchid-dark",
+      "name": "Fleet · Orchid",
+      "mode": "dark"
+    },
+    {
+      "slug": "fleet-sand-light",
+      "name": "Fleet · Sand",
+      "mode": "light"
+    },
+    {
+      "slug": "fleet-sand-dark",
+      "name": "Fleet · Sand",
+      "mode": "dark"
+    },
+    {
+      "slug": "zed-light",
+      "name": "Zed",
+      "mode": "light"
+    },
+    {
+      "slug": "zed-dark",
+      "name": "Zed",
+      "mode": "dark"
+    },
+    {
+      "slug": "zed-ayu-light",
+      "name": "Zed · Ayu",
+      "mode": "light"
+    },
+    {
+      "slug": "zed-ayu-dark",
+      "name": "Zed · Ayu",
+      "mode": "dark"
+    },
+    {
+      "slug": "zed-mirage-dark",
+      "name": "Zed · Ayu Mirage",
+      "mode": "dark"
+    },
+    {
+      "slug": "zed-gruvbox-light",
+      "name": "Zed · Gruvbox",
+      "mode": "light"
+    },
+    {
+      "slug": "zed-gruvbox-dark",
+      "name": "Zed · Gruvbox",
+      "mode": "dark"
+    },
+    {
+      "slug": "zed-gruvbox-hard-light",
+      "name": "Zed · Gruvbox Hard",
+      "mode": "light"
+    },
+    {
+      "slug": "zed-gruvbox-hard-dark",
+      "name": "Zed · Gruvbox Hard",
+      "mode": "dark"
+    },
+    {
+      "slug": "zed-gruvbox-soft-light",
+      "name": "Zed · Gruvbox Soft",
+      "mode": "light"
+    },
+    {
+      "slug": "zed-gruvbox-soft-dark",
+      "name": "Zed · Gruvbox Soft",
+      "mode": "dark"
+    },
+    {
+      "slug": "catppuccin-dark",
+      "name": "Catppuccin",
+      "mode": "dark"
+    },
+    {
+      "slug": "catppuccin-mocha-pink-dark",
+      "name": "Catppuccin · Mocha pink",
+      "mode": "dark"
+    },
+    {
+      "slug": "catppuccin-mocha-red-dark",
+      "name": "Catppuccin · Mocha red",
+      "mode": "dark"
+    },
+    {
+      "slug": "catppuccin-mocha-peach-dark",
+      "name": "Catppuccin · Mocha peach",
+      "mode": "dark"
+    },
+    {
+      "slug": "catppuccin-mocha-green-dark",
+      "name": "Catppuccin · Mocha green",
+      "mode": "dark"
+    },
+    {
+      "slug": "catppuccin-mocha-teal-dark",
+      "name": "Catppuccin · Mocha teal",
+      "mode": "dark"
+    },
+    {
+      "slug": "catppuccin-mocha-blue-dark",
+      "name": "Catppuccin · Mocha blue",
+      "mode": "dark"
+    },
+    {
+      "slug": "catppuccin-mocha-lavender-dark",
+      "name": "Catppuccin · Mocha lavender",
+      "mode": "dark"
+    },
+    {
+      "slug": "catppuccin-macchiato-mauve-dark",
+      "name": "Catppuccin · Macchiato mauve",
+      "mode": "dark"
+    },
+    {
+      "slug": "catppuccin-macchiato-pink-dark",
+      "name": "Catppuccin · Macchiato pink",
+      "mode": "dark"
+    },
+    {
+      "slug": "catppuccin-macchiato-red-dark",
+      "name": "Catppuccin · Macchiato red",
+      "mode": "dark"
+    },
+    {
+      "slug": "catppuccin-macchiato-peach-dark",
+      "name": "Catppuccin · Macchiato peach",
+      "mode": "dark"
+    },
+    {
+      "slug": "catppuccin-macchiato-green-dark",
+      "name": "Catppuccin · Macchiato green",
+      "mode": "dark"
+    },
+    {
+      "slug": "catppuccin-macchiato-teal-dark",
+      "name": "Catppuccin · Macchiato teal",
+      "mode": "dark"
+    },
+    {
+      "slug": "catppuccin-macchiato-blue-dark",
+      "name": "Catppuccin · Macchiato blue",
+      "mode": "dark"
+    },
+    {
+      "slug": "catppuccin-macchiato-lavender-dark",
+      "name": "Catppuccin · Macchiato lavender",
+      "mode": "dark"
+    },
+    {
+      "slug": "catppuccin-frappe-mauve-dark",
+      "name": "Catppuccin · Frappé mauve",
+      "mode": "dark"
+    },
+    {
+      "slug": "catppuccin-frappe-pink-dark",
+      "name": "Catppuccin · Frappé pink",
+      "mode": "dark"
+    },
+    {
+      "slug": "catppuccin-frappe-red-dark",
+      "name": "Catppuccin · Frappé red",
+      "mode": "dark"
+    },
+    {
+      "slug": "catppuccin-frappe-peach-dark",
+      "name": "Catppuccin · Frappé peach",
+      "mode": "dark"
+    },
+    {
+      "slug": "catppuccin-frappe-green-dark",
+      "name": "Catppuccin · Frappé green",
+      "mode": "dark"
+    },
+    {
+      "slug": "catppuccin-frappe-teal-dark",
+      "name": "Catppuccin · Frappé teal",
+      "mode": "dark"
+    },
+    {
+      "slug": "catppuccin-frappe-blue-dark",
+      "name": "Catppuccin · Frappé blue",
+      "mode": "dark"
+    },
+    {
+      "slug": "catppuccin-frappe-lavender-dark",
+      "name": "Catppuccin · Frappé lavender",
       "mode": "dark"
     },
     {
@@ -87,9 +582,39 @@
       "mode": "light"
     },
     {
-      "slug": "catppuccin-dark",
-      "name": "Catppuccin",
-      "mode": "dark"
+      "slug": "catppuccin-latte-pink-light",
+      "name": "Catppuccin · Latte pink",
+      "mode": "light"
+    },
+    {
+      "slug": "catppuccin-latte-red-light",
+      "name": "Catppuccin · Latte red",
+      "mode": "light"
+    },
+    {
+      "slug": "catppuccin-latte-peach-light",
+      "name": "Catppuccin · Latte peach",
+      "mode": "light"
+    },
+    {
+      "slug": "catppuccin-latte-green-light",
+      "name": "Catppuccin · Latte green",
+      "mode": "light"
+    },
+    {
+      "slug": "catppuccin-latte-teal-light",
+      "name": "Catppuccin · Latte teal",
+      "mode": "light"
+    },
+    {
+      "slug": "catppuccin-latte-blue-light",
+      "name": "Catppuccin · Latte blue",
+      "mode": "light"
+    },
+    {
+      "slug": "catppuccin-latte-lavender-light",
+      "name": "Catppuccin · Latte lavender",
+      "mode": "light"
     },
     {
       "slug": "meow-light",
@@ -99,6 +624,36 @@
     {
       "slug": "meow-dark",
       "name": "Meow",
+      "mode": "dark"
+    },
+    {
+      "slug": "meow-smoke-light",
+      "name": "Meow · Russian blue",
+      "mode": "light"
+    },
+    {
+      "slug": "meow-smoke-dark",
+      "name": "Meow · Russian blue",
+      "mode": "dark"
+    },
+    {
+      "slug": "meow-siamese-light",
+      "name": "Meow · Siamese",
+      "mode": "light"
+    },
+    {
+      "slug": "meow-siamese-dark",
+      "name": "Meow · Siamese",
+      "mode": "dark"
+    },
+    {
+      "slug": "meow-tuxedo-light",
+      "name": "Meow · Tuxedo",
+      "mode": "light"
+    },
+    {
+      "slug": "meow-tuxedo-dark",
+      "name": "Meow · Tuxedo",
       "mode": "dark"
     },
     {
