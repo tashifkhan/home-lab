@@ -3,6 +3,7 @@
 import json
 import os
 import platform
+import plistlib
 import signal
 import socket
 import subprocess
@@ -100,6 +101,58 @@ def listeners():
     return ports, partial
 
 
+def mac_battery():
+    try:
+        raw = subprocess.check_output(
+            ["/usr/sbin/ioreg", "-arc", "AppleSmartBattery"], timeout=3
+        )
+        props = plistlib.loads(raw)[0]
+        battery = {}
+        for name, key, divisor in (
+            ("temperature", "Temperature", 100),
+            ("virtual_temperature", "VirtualTemperature", 100),
+            ("voltage", "Voltage", 1000),
+            ("cycles", "CycleCount", 1),
+        ):
+            if isinstance(props.get(key), (float, int)):
+                battery[name] = round(props[key] / divisor, 2)
+        if props.get("MaxCapacity"):
+            battery["percent"] = 100 * props["CurrentCapacity"] / props["MaxCapacity"]
+        battery["power_plugged"] = props.get("ExternalConnected")
+        battery["charging"] = props.get("IsCharging")
+        return battery
+    except (
+        OSError,
+        subprocess.SubprocessError,
+        ValueError,
+        KeyError,
+        IndexError,
+        plistlib.InvalidFileException,
+    ):
+        return {}
+
+
+def battery_temperatures(battery):
+    """Battery temperature sensors exposed by macOS without elevated access."""
+    rows = []
+    for name, key, label in (
+        ("battery", "temperature", "AppleSmartBattery"),
+        ("battery-gauge", "virtual_temperature", "AppleSmartBattery gauge"),
+    ):
+        value = (battery or {}).get(key)
+        if isinstance(value, (int, float)):
+            rows.append(
+                dict(
+                    sensor=name,
+                    label=label,
+                    current=value,
+                    high=None,
+                    critical=None,
+                )
+            )
+    return rows
+
+
 def snapshot():
     disks = []
     for part in ps.disk_partitions():
@@ -131,8 +184,19 @@ def snapshot():
         for name, stats in net.items()
     ]
     io = ps.disk_io_counters()
-    battery = ps.sensors_battery()
+    power = ps.sensors_battery()
+    battery = power._asdict() if power else {}
+    if sys.platform == "darwin":
+        battery.update(mac_battery())
     temps = getattr(ps, "sensors_temperatures", dict)()
+    temperatures = [
+        dict(sensor=k, **t._asdict())
+        for k, values in temps.items()
+        for t in values
+        if t.current is not None
+    ]
+    if sys.platform == "darwin":
+        temperatures.extend(battery_temperatures(battery))
     ports, partial = listeners()
     rows = processes()
     accounting = {}
@@ -156,13 +220,8 @@ def snapshot():
         "disks": disks,
         "networks": networks,
         "io": io._asdict() if io else {},
-        "battery": battery._asdict() if battery else None,
-        "temperatures": [
-            dict(sensor=k, **t._asdict())
-            for k, values in temps.items()
-            for t in values
-            if t.current is not None
-        ],
+        "battery": battery or None,
+        "temperatures": temperatures,
         "ports": ports,
         "partial": partial,
         "processes": rows,
@@ -216,8 +275,23 @@ def authorize(action):
     return result.returncode == 0
 
 
+def signal_request(request):
+    if request.get("op") != "stop" or type(request.get("pid")) is not int:
+        return False
+    try:
+        return send(request["pid"], request.get("started"), request.get("signal"))
+    except ps.Error:
+        return False
+
+
 if __name__ == "__main__":
-    if sys.argv[1:] in (["ssh"], ["read"]):
+    if sys.argv[1:] == ["signal-request"] and os.geteuid() == 0:
+        print(
+            json.dumps(
+                {"sent": signal_request(json.loads(sys.stdin.buffer.readline(4096)))}
+            )
+        )
+    elif sys.argv[1:] in (["ssh"], ["read"]):
         request = json.loads(sys.stdin.buffer.readline(4096))
         if request == {"op": "snapshot"}:
             print(json.dumps(snapshot(), allow_nan=False))

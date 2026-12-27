@@ -1,3 +1,5 @@
+import io
+import json
 import os
 import subprocess
 import sys
@@ -9,8 +11,8 @@ from unittest.mock import AsyncMock, patch
 
 from fastapi.testclient import TestClient
 
-from agents.accounting import scan
-from agents.monitor import authorize, ps, send
+from agents.accounting import gateway_counts, scan
+from agents.monitor import authorize, battery_temperatures, ps, send
 from app import create_app
 from app.config import Machine, settings
 from app.deps.auth import create_token
@@ -154,6 +156,79 @@ class Counters(unittest.TestCase):
             p.rename(p.with_suffix(".old"))
             p.write_text('client - - [time] "GET / HTTP/1.1" 502 12\n')
             self.assertEqual(scan(p, state)["failures"], 1)
+
+    def test_gateway_logs(self):
+        end = 1_798_392_000
+
+        def frame(payload, stream=1):
+            data = payload if isinstance(payload, bytes) else json.dumps(payload).encode()
+            return bytes([stream, 0, 0, 0]) + len(data).to_bytes(4, "big") + data
+
+        def stamped(offset, payload):
+            prefix = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(end + offset))
+            return prefix.encode() + b".000000000Z " + json.dumps(payload).encode()
+
+        frames = b"".join(
+            [
+                frame(stamped(-5, {"method": "GET", "path": "/a", "status": 200})),
+                frame(stamped(-4, {"method": "POST", "path": "/b", "status": 404})),
+                frame(stamped(-3, {"method": "GET", "path": "/c", "status": 503})),
+                frame(stamped(-2, {"method": "GET", "path": "/d", "status": 302})),
+                frame(stamped(0, {"method": "GET", "path": "/late", "status": 500})),
+                frame(stamped(-1, {"hello": "world"})),
+                frame(stamped(-1, {"method": "GET", "path": "/bad", "status": "200"})),
+            ]
+        )
+
+        class Response:
+            status = 200
+
+            def __init__(self, data):
+                self.stream = io.BytesIO(data)
+
+            def read(self, size):
+                return self.stream.read(size)
+
+        class Engine:
+            path = ""
+
+            def __init__(self, host):
+                pass
+
+            def request(self, method, path):
+                type(self).path = path
+
+            def getresponse(self):
+                return Response(frames)
+
+            def close(self):
+                pass
+
+        with patch("agents.accounting.Engine", Engine):
+            state = gateway_counts("gateway", "relayroom", None, end)
+            self.assertEqual(state["requests"], 4)
+            self.assertEqual(state["success"], 1)
+            self.assertEqual(state["redirects"], 1)
+            self.assertEqual(state["errors"], 1)
+            self.assertEqual(state["failures"], 1)
+            self.assertEqual(state["unknown"], 1)
+            self.assertEqual(state["project"], "relayroom")
+            self.assertEqual(state["until"], end)
+            self.assertIn(f"since={end - 301}", Engine.path)
+            self.assertIn(f"until={end + 1}", Engine.path)
+            Engine.path = ""
+            again = gateway_counts("gateway", "relayroom", state, end)
+            self.assertEqual(again, state)
+            self.assertEqual(Engine.path, "")
+
+    def test_battery_sensors(self):
+        rows = battery_temperatures(
+            {"temperature": 31.25, "virtual_temperature": 39.29}
+        )
+        self.assertEqual([r["sensor"] for r in rows], ["battery", "battery-gauge"])
+        self.assertEqual(rows[0]["current"], 31.25)
+        self.assertIsNone(rows[0]["high"])
+        self.assertEqual(battery_temperatures({"percent": 50}), [])
 
     @unittest.skipIf(os.geteuid() == 0, "Root processes are protected")
     def test_disposable_process(self):
@@ -308,3 +383,110 @@ class SSH(unittest.IsolatedAsyncioTestCase):
                 )
                 with self.assertRaises(asyncssh.HostKeyNotVerifiable):
                     await remote(host, {"op": "snapshot"})
+
+    async def test_encrypted_signal_key(self):
+        import asyncssh
+
+        from app.services.analytics import remote, unlock_signal_key
+
+        server_key = asyncssh.generate_private_key("ssh-ed25519")
+        monitor_key = asyncssh.generate_private_key("ssh-ed25519")
+        signal_key = asyncssh.generate_private_key("ssh-ed25519")
+
+        class Server(asyncssh.SSHServer):
+            def public_key_auth_supported(self):
+                return True
+
+            def validate_public_key(self, username, key):
+                if username == "monitor":
+                    return key == monitor_key.convert_to_public()
+                if username == "arrsignal":
+                    return key == signal_key.convert_to_public()
+                return False
+
+        async def respond(proc):
+            line = await proc.stdin.readline()
+            if proc.command == "analytics" and '"op": "snapshot"' in line:
+                proc.stdout.write('{"at": 123}')
+                proc.exit(0)
+            elif '"op": "stop"' in line:
+                proc.stdout.write('{"sent": true}')
+                proc.exit(0)
+            else:
+                proc.exit(1)
+
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(settings, "analytics_ssh_dir", tmp),
+        ):
+            monitor_key.write_private_key(Path(tmp) / "id_ed25519")
+            encrypted = signal_key.export_private_key(
+                "pkcs8-pem", passphrase="secret-pass", rounds=1000
+            )
+            self.assertTrue(
+                encrypted.startswith(b"-----BEGIN ENCRYPTED PRIVATE KEY-----")
+            )
+            (Path(tmp) / "signal").write_bytes(encrypted)
+            with self.assertRaises(ValueError):
+                unlock_signal_key(Path(tmp) / "signal", "wrong-pass")
+            plain = Path(tmp) / "plain"
+            plain.write_bytes(signal_key.export_private_key("pkcs8-pem"))
+            with self.assertRaises(ValueError):
+                unlock_signal_key(plain, "secret-pass")
+            async with asyncssh.listen(
+                "127.0.0.1",
+                0,
+                server_factory=Server,
+                server_host_keys=[server_key],
+                process_factory=respond,
+            ) as server:
+                host = Machine(
+                    host="127.0.0.1",
+                    port=server.get_port(),
+                    user="monitor",
+                    control=True,
+                    signal_key="signal",
+                )
+                (Path(tmp) / "known_hosts").write_bytes(
+                    f"[127.0.0.1]:{host.port} ".encode()
+                    + server_key.export_public_key()
+                )
+                self.assertEqual(await remote(host, {"op": "snapshot"}), {"at": 123})
+                stop = {"op": "stop", "pid": 9, "started": 1.5, "signal": "TERM"}
+                self.assertEqual(await remote(host, stop, "wrong-pass"), {"sent": False})
+                self.assertEqual(
+                    await remote(host, stop, "secret-pass"), {"sent": True}
+                )
+                read_only = Machine(
+                    host="127.0.0.1",
+                    port=server.get_port(),
+                    user="monitor",
+                    control=False,
+                    signal_key="signal",
+                )
+                self.assertEqual(
+                    await remote(read_only, stop, "secret-pass"), {"sent": False}
+                )
+
+    async def test_battery_in_fleet(self):
+        from app.services import analytics as svc
+
+        self.addCleanup(svc.latest.clear)
+        self.addCleanup(svc.history.clear)
+        svc.latest.clear()
+        svc.history.clear()
+        machine = Machine(host="example.invalid", user="monitor")
+        svc.latest["mac"] = (
+            time.monotonic(),
+            {"at": 10, "battery": {"percent": 62.5, "charging": True}},
+        )
+        svc.history["mac"].append({"at": 10, "cpu": 12, "ram": 40})
+        with (
+            patch.object(settings, "analytics_local", False),
+            patch.object(settings, "analytics_hosts", {"mac": machine}),
+            patch.object(svc, "inventory", AsyncMock(return_value=([], None))),
+        ):
+            result = await svc.report("mac")
+        self.assertTrue(result["control"] is False)
+        self.assertEqual(result["fleet"][0]["battery"]["percent"], 62.5)
+        self.assertEqual(result["fleet"][0]["cpu"], 12)

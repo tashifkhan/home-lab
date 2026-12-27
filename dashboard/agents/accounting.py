@@ -14,6 +14,7 @@ OUTPUT = Path(os.getenv("ANALYTICS_COUNTERS", "/var/lib/arr-monitor/counters.jso
 SOCKET = os.getenv("DOCKER_SOCKET", "/var/run/docker.sock")
 LOGS = os.getenv("PROXY_LOGS", "")
 MAPPED_ONLY = os.getenv("PROXY_MAPPED_ONLY") == "1"
+GATEWAYS = json.loads(os.getenv("DOCKER_HTTP_LOGS", "{}"))
 PROJECTS = json.loads(os.getenv("PROXY_PROJECTS", "{}"))
 
 
@@ -78,6 +79,72 @@ COMBINED = re.compile(rb'"[A-Z]+ [^"]*" (\d{3}) (\d+|-)')
 NPM = re.compile(rb"^\[[^]]+\]\s+(?:\S+\s+)?(\d{3})\s+\S+\s+-\s+[A-Z]+\s+\S+\s+(\S+)")
 
 
+def gateway_counts(name, project, previous, end):
+    """Read complete seconds of Docker's multiplexed JSON access logs."""
+    state = (
+        previous.copy()
+        if previous
+        else {
+            k: 0
+            for k in (
+                "requests",
+                "success",
+                "redirects",
+                "errors",
+                "failures",
+                "unknown",
+            )
+        }
+    )
+    start = max(state.get("until", end - 300), end - 300)
+    state.update(project=project, until=end)
+    if start >= end:
+        return state
+    client = Engine("localhost")
+    try:
+        path = f"/containers/{name}/logs?stdout=1&stderr=1&timestamps=1&since={start - 1}&until={end + 1}"
+        client.request("GET", path)
+        response = client.getresponse()
+        if response.status != 200:
+            raise OSError(response.status)
+        low, high = [
+            time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(t)).encode()
+            for t in (start, end)
+        ]
+        while header := response.read(8):
+            if len(header) != 8 or header[0] not in (1, 2):
+                raise ValueError("Unexpected Docker log format")
+            size = int.from_bytes(header[4:], "big")
+            if size > 1024 * 1024:
+                raise ValueError("Oversized Docker log frame")
+            frame = response.read(size)
+            if len(frame) != size:
+                raise OSError("Incomplete log frame")
+            if not low <= frame[:19] < high:
+                continue
+            try:
+                row = json.loads(frame.partition(b" ")[2])
+            except ValueError:
+                continue
+            if not isinstance(row, dict) or not row.get("method") or "path" not in row:
+                continue
+            status = row.get("status")
+            if not isinstance(status, int) or not 100 <= status < 600:
+                state["unknown"] += 1
+                continue
+            count_status(state, status)
+    finally:
+        client.close()
+    return state
+
+
+def count_status(state, code):
+    state["requests"] += 1
+    key = {2: "success", 3: "redirects", 4: "errors", 5: "failures"}.get(code // 100)
+    if key:
+        state[key] += 1
+
+
 def scan(path, previous):
     with open(path, "rb") as stream:
         stat = os.fstat(stream.fileno())
@@ -112,12 +179,7 @@ def scan(path, previous):
                 state["unknown"] += 1
                 continue
             code = int(match[1])
-            state["requests"] += 1
-            key = {2: "success", 3: "redirects", 4: "errors", 5: "failures"}.get(
-                code // 100
-            )
-            if key:
-                state[key] += 1
+            count_status(state, code)
         return state
 
 
@@ -145,13 +207,22 @@ def collect(previous):
             logs[name] = scan(path, logs.get(name))
         except OSError:
             issues.append("Cannot read " + name)
+    for name, project in GATEWAYS.items():
+        if not re.fullmatch(r"[A-Za-z0-9_.-]+", name):
+            continue
+        try:
+            logs[name] = gateway_counts(
+                name, project, logs.get(name), int(time.time()) - 2
+            )
+        except (OSError, ValueError, http.client.HTTPException):
+            issues.append("Cannot read gateway " + name)
     return {
         "at": time.time(),
         "containers": containers,
         "logs": logs,
         "issues": issues,
         "docker": bool(SOCKET),
-        "proxy": bool(paths),
+        "proxy": bool(paths or GATEWAYS),
     }
 
 

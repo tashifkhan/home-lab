@@ -120,6 +120,19 @@ Set `ANALYTICS_COUNTERS` to the same absolute writable JSON path in both
 the worker and monitor environments. Run `python3 agents/accounting.py` under
 launchd or in the foreground. A Linux host with systemd uses the unit above.
 
+To count HTTP requests from an application that writes JSON access logs to
+stdout without a reverse proxy, map its Docker container name to a project
+with `DOCKER_HTTP_LOGS='{"relayroom_admin":"relayroom"}'` on the accounting
+agent. The worker reads Docker's multiplexed log stream for complete seconds
+and counts status codes once. Restart the agent after changing the mapping.
+The worker keeps the previous cursor in `counters.json`, so restarting
+catches up to five minutes without double-counting.
+
+macOS has no psutil temperature sensors; the monitor reports the built-in
+battery temperature and virtual gauge temperature from `AppleSmartBattery`
+without elevated access. The dashboard shows battery percentage, power state,
+time left, cycles and voltage on machines that expose a battery.
+
 ## 4. Verify totals
 
 The one-hour, 24-hour and seven-day views use one-minute, 30-minute and four-hour
@@ -161,6 +174,16 @@ or SIGKILL. PID 1, root processes and selected system daemons are protected.
 A port action stops its owning process and can interrupt other connections.
 A supervisor may restart it. Verify with a disposable user process before
 using controls on services.
+
+For machines whose login account uses locked passwords and passwordless sudo
+(Oracle Free and rah.clinic), keep the monitoring key read-only and add a
+second, encrypted private key in `.analytics` referenced by `signal_key`. The
+host runs a dedicated forced-command `arrsignal` account whose key is restricted
+to the dashboard's Tailscale IP. Unlocking the key happens in the dashboard with
+the fresh password, and the remote forced command only accepts one validated
+signal request. Plain keys are rejected. On these hosts the monitoring account
+does not receive the password. Test both wrong-password rejection and a
+successful signal against a disposable process before enabling `control`.
 
 ## Checks and rollback
 

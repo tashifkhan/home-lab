@@ -15,14 +15,262 @@
   }
   const pct = (n) => (n == null ? "—" : fmt(n) + "%");
   const rate = (n) => (n == null ? "—" : bytes(n) + "/s");
-  const age = (seconds) =>
-    seconds == null
-      ? "—"
-      : seconds >= 86400
-        ? Math.floor(seconds / 86400) + "d " + Math.floor((seconds % 86400) / 3600) + "h"
-        : seconds >= 3600
-          ? Math.floor(seconds / 3600) + "h " + Math.floor((seconds % 3600) / 60) + "m"
-          : Math.floor(seconds / 60) + "m " + Math.floor(seconds % 60) + "s";
+  const age = (seconds) => {
+    if (seconds == null) return "—";
+    seconds = Math.max(0, Math.round(seconds));
+    if (seconds >= 86400)
+      return Math.floor(seconds / 86400) + "d " + Math.floor((seconds % 86400) / 3600) + "h";
+    if (seconds >= 3600)
+      return Math.floor(seconds / 3600) + "h " + Math.floor((seconds % 3600) / 60) + "m";
+    if (seconds >= 60) return Math.floor(seconds / 60) + "m " + Math.floor(seconds % 60) + "s";
+    return seconds + "s";
+  };
+  const clock = (seconds) => {
+    if (seconds == null) return "—";
+    seconds = Math.max(0, Math.round(seconds));
+    const h = Math.floor(seconds / 3600),
+      m = Math.round((seconds % 3600) / 60);
+    return h ? h + "h " + m + "m" : m + "m";
+  };
+  const bucket = (seconds) =>
+    seconds >= 3600
+      ? Math.round(seconds / 3600) + "h"
+      : seconds >= 60
+        ? Math.round(seconds / 60) + "m"
+        : seconds + "s";
+
+  const PATHS = {
+    pause: '<line x1="8" y1="5" x2="8" y2="19"/><line x1="16" y1="5" x2="16" y2="19"/>',
+    play: '<polygon points="7 5 19 12 7 19" fill="currentColor" stroke="none"/>',
+    check: '<polyline points="20 6 9 17 4 12"/>',
+    chevron: '<polyline points="6 9 12 15 18 9"/>',
+    battery: '<rect x="2" y="7" width="17" height="10" rx="2.5"/><line x1="22" y1="11" x2="22" y2="13"/>',
+    bolt: '<polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2" fill="currentColor" stroke="none"/>',
+    processes:
+      '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3.6" cy="6" r="1"/><circle cx="3.6" cy="12" r="1"/><circle cx="3.6" cy="18" r="1"/>',
+    ports:
+      '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3v6.5M12 14.5V21"/>',
+    projects: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    containers:
+      '<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/>',
+    requests:
+      '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14 0 18M12 3c-3 3.5-3 14 0 18"/>',
+    network: '<path d="M7 4v14M3 14l4 4 4-4M17 20V6M13 10l4-4 4 4"/>',
+    storage:
+      '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+    sensors: '<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/>',
+  };
+  const icon = (name) =>
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    (PATHS[name] || "") +
+    "</svg>";
+
+  /* ── custom MD3 select, built on the native select ───────── */
+  const selectSync = new Map();
+  function syncSelect(select) {
+    selectSync.get(select)?.();
+  }
+  function enhanceSelect(select) {
+    const wrap = select.closest(".an-select");
+    if (!wrap || wrap.dataset.enhanced) return;
+    wrap.dataset.enhanced = "1";
+    wrap.classList.add("is-enhanced");
+    wrap.querySelector(".an-select__chevron")?.remove();
+    const label = wrap.querySelector(".an-select__label")?.textContent || select.getAttribute("aria-label") || "Select";
+    select.classList.add("an-select__native");
+    select.tabIndex = -1;
+    select.setAttribute("aria-hidden", "true");
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "an-select__trigger m3-state";
+    trigger.setAttribute("aria-haspopup", "listbox");
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.innerHTML = '<span class="an-select__value"></span>' + icon("chevron");
+    wrap.appendChild(trigger);
+    const menu = document.createElement("div");
+    menu.className = "an-menu";
+    menu.id = "select-menu-" + select.id;
+    menu.setAttribute("role", "listbox");
+    menu.hidden = true;
+    (select.closest("dialog") || document.body).appendChild(menu);
+    let open = false,
+      active = -1,
+      signature = "",
+      typed = "",
+      typedAt = 0;
+    const valueEl = trigger.querySelector(".an-select__value");
+
+    function optionEls() {
+      return [...menu.querySelectorAll('[role="option"]')];
+    }
+    function buildOptions() {
+      const next = [...select.options].map((o) => o.value + "|" + o.textContent).join("\u0001");
+      if (next === signature) return;
+      signature = next;
+      menu.innerHTML = select.options.length
+        ? [...select.options]
+            .map(
+              (o, i) =>
+                '<div class="an-menu__option" role="option" id="' +
+                menu.id +
+                "-" +
+                i +
+                '" data-index="' +
+                i +
+                '"><span>' +
+                esc(o.textContent) +
+                "</span>" +
+                icon("check") +
+                "</div>",
+            )
+            .join("")
+        : '<div class="an-menu__empty">No options</div>';
+    }
+    function refresh() {
+      const idx = select.selectedIndex;
+      valueEl.textContent = select.options[idx]?.textContent || "—";
+      trigger.setAttribute("aria-label", label + ": " + valueEl.textContent);
+      for (const el of optionEls())
+        el.setAttribute("aria-selected", String(Number(el.dataset.index) === idx));
+    }
+    function markActive(scroll) {
+      const els = optionEls();
+      if (!els.length) return;
+      active = Math.max(0, Math.min(els.length - 1, active));
+      els.forEach((el, i) => el.classList.toggle("is-active", i === active));
+      trigger.setAttribute("aria-activedescendant", els[active].id);
+      if (scroll) els[active].scrollIntoView({ block: "nearest" });
+    }
+    function position() {
+      const r = wrap.getBoundingClientRect();
+      menu.style.minWidth = Math.max(140, Math.round(r.width)) + "px";
+      menu.style.maxWidth = "min(320px, calc(100vw - 16px))";
+      const mw = menu.offsetWidth,
+        mh = menu.offsetHeight;
+      const left = Math.max(8, Math.min(r.left, innerWidth - mw - 8));
+      let top = r.bottom + 6;
+      if (top + mh > innerHeight - 8) top = Math.max(8, r.top - mh - 6);
+      menu.style.left = Math.round(left) + "px";
+      menu.style.top = Math.round(top) + "px";
+    }
+    function openMenu(index) {
+      if (!select.options.length) return;
+      buildOptions();
+      refresh();
+      menu.hidden = false;
+      open = true;
+      wrap.classList.add("is-open");
+      trigger.setAttribute("aria-expanded", "true");
+      active = index == null ? Math.max(0, select.selectedIndex) : index;
+      position();
+      markActive(true);
+      requestAnimationFrame(() => {
+        if (open) position();
+      });
+    }
+    function closeMenu(focusTrigger) {
+      if (!open) return;
+      open = false;
+      menu.hidden = true;
+      wrap.classList.remove("is-open");
+      trigger.setAttribute("aria-expanded", "false");
+      trigger.removeAttribute("aria-activedescendant");
+      if (focusTrigger) trigger.focus();
+    }
+    function choose(index) {
+      if (index < 0 || index >= select.options.length) return;
+      const changed = select.selectedIndex !== index;
+      select.selectedIndex = index;
+      refresh();
+      closeMenu(true);
+      if (changed) select.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    function typeahead(key) {
+      const now = performance.now();
+      typed = now - typedAt > 700 ? key.toLowerCase() : typed + key.toLowerCase();
+      typedAt = now;
+      const opts = [...select.options];
+      for (let step = 0; step < opts.length; step++) {
+        const i = (Math.max(0, active) + step) % opts.length;
+        if (opts[i].textContent.toLowerCase().startsWith(typed)) {
+          active = i;
+          markActive(true);
+          return;
+        }
+      }
+    }
+    function onPointerDown(e) {
+      if (open && !wrap.contains(e.target) && !menu.contains(e.target)) closeMenu(false);
+    }
+    function onResize() {
+      closeMenu(false);
+    }
+    function onScroll(e) {
+      if (!open || menu.contains(e.target)) return;
+      closeMenu(false);
+    }
+    trigger.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (open) closeMenu(true);
+      else openMenu(select.selectedIndex);
+    });
+    trigger.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        if (!open) openMenu(select.selectedIndex);
+        active = Math.max(
+          0,
+          Math.min(select.options.length - 1, active + (e.key === "ArrowDown" ? 1 : -1)),
+        );
+        markActive(true);
+      } else if ((e.key === "Home" || e.key === "End") && open) {
+        e.preventDefault();
+        active = e.key === "Home" ? 0 : select.options.length - 1;
+        markActive(true);
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (open) choose(active);
+        else openMenu(select.selectedIndex);
+      } else if (e.key === "Escape") {
+        if (open) {
+          e.preventDefault();
+          closeMenu(true);
+        }
+      } else if (e.key === "Tab") {
+        closeMenu(false);
+      } else if (e.key.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        if (!open) openMenu(select.selectedIndex);
+        typeahead(e.key);
+      }
+    });
+    menu.addEventListener("mousedown", (e) => e.preventDefault());
+    menu.addEventListener("pointermove", (e) => {
+      const el = e.target.closest('[role="option"]');
+      if (!el) return;
+      const i = Number(el.dataset.index);
+      if (i !== active) {
+        active = i;
+        markActive(false);
+      }
+    });
+    menu.addEventListener("click", (e) => {
+      const el = e.target.closest('[role="option"]');
+      if (el) choose(Number(el.dataset.index));
+    });
+    document.addEventListener("pointerdown", onPointerDown, true);
+    window.addEventListener("resize", onResize);
+    window.addEventListener("scroll", onScroll, true);
+    select.addEventListener("change", refresh);
+    selectSync.set(select, () => {
+      refresh();
+      if (open) {
+        buildOptions();
+        position();
+      }
+    });
+    refresh();
+  }
+
   const colors = ["var(--accent)", "var(--mint)", "var(--blue)", "var(--md-error)"];
   const titles = {
     cpu: "CPU",
@@ -36,19 +284,6 @@
     errors: "4xx",
     failures: "5xx",
   };
-  let machine = "",
-    tab = "Processes",
-    sort = "cpu",
-    desc = true,
-    paused = false,
-    timer,
-    generation = 0;
-  let live,
-    ledger,
-    scope = { kind: "host", name: "" },
-    target,
-    visible = [];
-  const dialog = $("stop");
   const tabs = [
     "Processes",
     "Ports",
@@ -59,225 +294,41 @@
     "Storage",
     "Sensors",
   ];
-  $("tabs").innerHTML = tabs.map((t) => "<button>" + t + "</button>").join("");
-  const status = (h) =>
-    h.online
-      ? '<span class="up">● Online</span>'
-      : '<span class="down">● ' + (h.monitored ? "Unavailable" : "Offline") + "</span>";
-
-  function renderLive() {
-    const data = live.data;
-    $("fleet").innerHTML = live.fleet
-      .filter((h) => h.monitored)
-      .map(
-        (h) =>
-          '<button data-host="' +
-          esc(h.name) +
-          '" aria-pressed="' +
-          (h.name === machine) +
-          '"><b>' +
-          esc(h.name) +
-          "</b><small>" +
-          status(h) +
-          (h.online ? " · CPU " + pct(h.cpu) + " · RAM " + pct(h.ram) : "") +
-          "</small></button>",
-      )
-      .join("");
-    const other = live.fleet.filter((h) => !h.monitored);
-    $("inventory").hidden = !other.length && !live.warning;
-    $("inventory").querySelector("summary").textContent =
-      "Tailscale · " + other.length + " devices without metrics";
-    $("inventory").querySelector("div").innerHTML =
-      other
-        .map(
-          (h) => "<p>" + status(h) + " · " + esc([h.name, h.os, h.address, h.last].join(" · ")) + "</p>",
-        )
-        .join("") + esc(live.warning || "");
-    $("metrics").hidden = !data;
-    $("stamp").textContent = data
-      ? (paused ? "Paused" : "Sampled") + " · " + new Date(data.at * 1000).toLocaleTimeString()
-      : "No live metrics. Check the host connection.";
-    if (!data) return;
-    const point = live.history.at(-1),
-      mem = data.memory;
-    $("identity").textContent = [
-      data.host,
-      data.system,
-      data.times.length + " cores",
-      "Up " + age(data.at - data.boot),
-      "Load 1/5/15 min " + data.load.map(fmt).join(" / "),
-    ].join(" · ");
-    const tiles = [
-      ["CPU", "cpu", pct, data.processes.length + " processes"],
-      ["Memory", "ram", pct, bytes(mem.total - mem.available) + " / " + bytes(mem.total)],
-      ["Download", "bytes_recv", rate, "Selected interfaces"],
-      ["Upload", "bytes_sent", rate, "Selected interfaces"],
-      ["Disk read", "read_bytes", rate, bytes(data.io.read_bytes) + " total"],
-      ["Disk write", "write_bytes", rate, bytes(data.io.write_bytes) + " total"],
-    ];
-    $("tiles").innerHTML = tiles
-      .map(([label, key, format, note], i) => {
-        const values = live.history.map((p) => p[key]);
-        const max = i < 2 ? 100 : Math.max(1, ...values.filter((v) => v != null));
-        const points = values
-          .map((v, j) =>
-            v == null ? "" : (100 * j) / Math.max(1, values.length - 1) + "," + (32 - (31 * v) / max),
-          )
-          .join(" ");
-        return (
-          "<article>" +
-          label +
-          "<b>" +
-          format(point[key]) +
-          "</b><small>" +
-          note +
-          '</small><svg aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 100 34"><polyline fill="none" stroke="' +
-          colors[i % 3] +
-          '" stroke-width="2" vector-effect="non-scaling-stroke" points="' +
-          points +
-          '"/></svg></article>'
-        );
-      })
-      .join("");
-    $("summary").textContent =
-      "Per-core CPU and memory · " +
-      bytes(mem.available) +
-      " available · Swap " +
-      bytes(data.swap.used) +
-      " / " +
-      bytes(data.swap.total);
-    $("cores").innerHTML = data.cores
-      .map(
-        (v, i) =>
-          "<div>CPU " +
-          i +
-          '<meter min="0" max="100" value="' +
-          (v ?? 0) +
-          '"></meter>' +
-          pct(v) +
-          "</div>",
-      )
-      .join("");
-    $("details").textContent =
-      ["free", "cached", "buffers", "active", "inactive", "wired", "shared"]
-        .filter((k) => k in mem)
-        .map((k) => k + " " + bytes(mem[k]))
-        .join(" · ") +
-      (data.battery
-        ? " · Battery " +
-          pct(data.battery.percent) +
-          (data.battery.power_plugged ? " charging" : " on battery")
-        : "");
-    if (data.storage_error)
-      $("problem").textContent = "Cannot write history. Check database permissions.";
-  }
-
-  function chart() {
-    const keys = $("metric").value.split(","),
-      http = keys[0] === "success",
-      resource = keys.length === 1,
-      format = resource ? pct : http ? fmt : bytes;
-    $("scope").hidden = scope.kind === "host";
-    $("scope").textContent = scope.name + " ×";
-    const { start, end, step, series, breakdown } = ledger;
-    const timeline = [];
-    const date = (t) =>
-      new Date(t * 1000).toLocaleString(undefined, {
-        ...(step >= 1800 ? { month: "short", day: "numeric" } : {}),
-        hour: "2-digit",
-        minute: "2-digit",
-      });
-    for (let t = start; t <= end; t += step) timeline.push(series.find((p) => p.at === t) || { at: t });
-    const total = (k) =>
-      series.some((p) => p[k] != null) ? series.reduce((s, p) => s + (p[k] || 0), 0) : null;
-    const max = resource
-      ? 100
-      : Math.max(1, ...series.map((p) => keys.reduce((s, k) => s + (p[k] || 0), 0)));
-    const describe = (p) =>
-      date(p.at) + " · " + keys.map((k) => titles[k] + " " + format(p[k])).join(" · ");
-    const sum = http
-      ? total("requests")
-      : keys.some((k) => total(k) != null)
-        ? keys.reduce((s, k) => s + (total(k) || 0), 0)
-        : null;
-    const readings = series.map((r) => r[keys[0]]).filter((v) => v != null);
-    const legend = resource
-      ? '<span style="--series:var(--accent)">' +
-        titles[keys[0]] +
-        " · Highest bucket average<b>" +
-        pct(readings.length ? Math.max(...readings) : null) +
-        "</b></span>"
-      : keys
-          .map(
-            (k, i) =>
-              '<span style="--series:' +
-              colors[i] +
-              '">' +
-              titles[k] +
-              "<b>" +
-              format(total(k)) +
-              "</b></span>",
-          )
-          .join("");
-    const bars = timeline
-      .map(
-        (p, j) =>
-          '<button data-index="' +
-          j +
-          '" aria-label="' +
-          esc(describe(p)) +
-          '">' +
-          keys
-            .map(
-              (k, i) =>
-                '<i style="--series:' + colors[i] + ";height:" + ((p[k] || 0) * 100) / max + '%"></i>',
-            )
-            .join("") +
-          "</button>",
-      )
-      .join("");
-    $("chart").innerHTML =
-      '<div class="legend"><div>' +
-      (resource ? "Average of buckets" : http ? "Requests" : "Total transferred") +
-      "<b>" +
-      format(resource && readings.length ? sum / readings.length : sum) +
-      "</b></div>" +
-      legend +
-      (keys[0] === "rx" && total("requests") != null
-        ? "<div>Requests<b>" + fmt(total("requests")) + "</b></div>"
-        : "") +
-      '</div><div class="bars">' +
-      bars +
-      '</div><div class="line spread axis"><span>' +
-      date(start) +
-      "</span><span>" +
-      age(step) +
-      " buckets</span><span>" +
-      date(end) +
-      "</span></div><output></output>";
-    const output = $("chart").querySelector("output");
-    output.textContent =
-      sum == null ? "No samples for this metric in this range." : describe(timeline.at(-1));
-    function inspect(e) {
-      const b = e.target.closest("button");
-      if (b) output.textContent = describe(timeline[+b.dataset.index]);
-    }
-    $("chart").onpointerover = inspect;
-    $("chart").onfocusin = inspect;
-    $("chart").onclick = inspect;
-    const host = breakdown.find((r) => r.kind === "host"),
-      d = live.data;
-    $("coverage").textContent = [
-      "Host sampled " + age(host?.duration),
-      "Interfaces " + (d?.uplinks.join(", ") || "unavailable"),
-      "Host peak " + (host?.peak != null ? fmt((host.peak * 8) / 1e6) + " Mbit/s" : "—"),
-      "Host average " +
-        (host?.duration && host.rx != null
-          ? fmt(((host.rx + host.tx) * 8) / host.duration / 1e6) + " Mbit/s"
-          : "—"),
-      ...(d?.accounting.issues || []),
-    ].join(" · ");
-  }
+  const tabIcons = {
+    Processes: "processes",
+    Ports: "ports",
+    Projects: "projects",
+    Containers: "containers",
+    Requests: "requests",
+    Network: "network",
+    Storage: "storage",
+    Sensors: "sensors",
+  };
+  const tabDefaults = ["cpu", "port", "rx", "rx", "requests", "rx", "percent", "current"];
+  const primaryColumn = {
+    Processes: "name",
+    Ports: "port",
+    Projects: "name",
+    Containers: "name",
+    Requests: "name",
+    Network: "name",
+    Storage: "mount",
+    Sensors: "sensor",
+  };
+  let machine = "",
+    tab = "Processes",
+    sort = "cpu",
+    desc = true,
+    paused = false,
+    timer,
+    generation = 0,
+    live,
+    ledger,
+    scope = { kind: "host", name: "" },
+    target,
+    visible = [];
+  const dialog = $("stop");
+  const mobileQuery = window.matchMedia("(max-width: 700px)");
 
   const traffic = [
     ["rx", "Download", bytes],
@@ -294,79 +345,110 @@
     ["errors", "4xx", fmt],
     ["failures", "5xx", fmt],
   ];
+  const keep = (cols, names) =>
+    cols.map(([key, label, format]) => [key, label, format, !names.includes(key)]);
   const columns = {
-    Processes: [
-      ["pid", "PID"],
-      ["name", "Process"],
-      ["cpu", "CPU", pct],
-      ["rss", "RSS", bytes],
-      ["stop", "Action"],
-      ["username", "User"],
-      ["status", "State"],
-      ["ppid", "Parent"],
-      ["nice", "Nice"],
-      ["num_threads", "Threads"],
-      ["age", "Age", age],
-      ["vms", "Virtual", bytes],
-      ["seconds", "CPU time", age],
-    ],
-    Ports: [
-      ["port", "Port"],
-      ["protocol", "Protocol"],
-      ["address", "Local bind"],
-      ["name", "Process"],
-      ["pid", "PID"],
-      ["stop", "Action"],
-      ["username", "User"],
-    ],
-    Projects: [["name", "Compose project"], ["running", "Running"], ...traffic, ...io, ...requests],
-    Containers: [
-      ["name", "Container"],
-      ["project", "Project"],
-      ["cpu", "CPU", pct],
-      ["rss", "RAM", bytes],
-      ...traffic,
-      ...io,
-      ["limit", "Limit", bytes],
-      ["pids", "PIDs"],
-      ["ports", "Published ports"],
-      ["status", "Status"],
-      ["service", "Service"],
-      ["image", "Image"],
-    ],
-    Requests: [["name", "Proxy log"], ["project", "Project"], ...requests, ["unknown", "Unparsed", fmt]],
-    Network: [
-      ["name", "Interface"],
-      ["up", "Up"],
-      ["bytes_recv_rate", "Down/s", rate],
-      ["bytes_sent_rate", "Up/s", rate],
-      ...traffic,
-      ["bytes_recv", "RX total", bytes],
-      ["bytes_sent", "TX total", bytes],
-      ["packets_recv", "RX packets", fmt],
-      ["packets_sent", "TX packets", fmt],
-      ["errin", "RX errors"],
-      ["errout", "TX errors"],
-      ["dropin", "RX drops"],
-      ["dropout", "TX drops"],
-      ["addresses", "Addresses"],
-    ],
-    Storage: [
-      ["mount", "Mount"],
-      ["percent", "Used", pct],
-      ["used", "Used space", bytes],
-      ["free", "Free", bytes],
-      ["total", "Capacity", bytes],
-      ["device", "Device"],
-      ["fs", "Format"],
-    ],
-    Sensors: [
-      ["sensor", "Sensor"],
-      ["label", "Location"],
-      ["current", "Current °C"],
-      ["high", "High °C"],
-      ["critical", "Critical °C"],
-    ],
+    Processes: keep(
+      [
+        ["pid", "PID"],
+        ["name", "Process"],
+        ["cpu", "CPU", pct],
+        ["rss", "RSS", bytes],
+        ["stop", "Action"],
+        ["username", "User"],
+        ["status", "State"],
+        ["ppid", "Parent"],
+        ["nice", "Nice"],
+        ["num_threads", "Threads"],
+        ["age", "Age", age],
+        ["vms", "Virtual", bytes],
+        ["seconds", "CPU time", age],
+      ],
+      ["pid", "name", "cpu", "rss", "stop", "username"],
+    ),
+    Ports: keep(
+      [
+        ["port", "Port"],
+        ["protocol", "Protocol"],
+        ["address", "Local bind"],
+        ["name", "Process"],
+        ["pid", "PID"],
+        ["stop", "Action"],
+        ["username", "User"],
+      ],
+      ["port", "address", "name", "stop"],
+    ),
+    Projects: keep(
+      [["name", "Compose project"], ["running", "Running"], ...traffic, ...io, ...requests],
+      ["name", "running", "rx", "tx", "requests", "errors"],
+    ),
+    Containers: keep(
+      [
+        ["name", "Container"],
+        ["project", "Project"],
+        ["cpu", "CPU", pct],
+        ["rss", "RAM", bytes],
+        ...traffic,
+        ...io,
+        ["limit", "Limit", bytes],
+        ["pids", "PIDs"],
+        ["ports", "Published ports"],
+        ["status", "Status"],
+        ["service", "Service"],
+        ["image", "Image"],
+      ],
+      ["name", "project", "cpu", "rss", "rx", "tx"],
+    ),
+    Requests: keep(
+      [
+        ["name", "Proxy log"],
+        ["project", "Project"],
+        ...requests,
+        ["unknown", "Unparsed", fmt],
+      ],
+      ["name", "project", "requests", "success", "errors", "failures"],
+    ),
+    Network: keep(
+      [
+        ["name", "Interface"],
+        ["up", "Up", (v) => (v == null ? "—" : v ? "Up" : "Down")],
+        ["bytes_recv_rate", "Down/s", rate],
+        ["bytes_sent_rate", "Up/s", rate],
+        ...traffic,
+        ["bytes_recv", "RX total", bytes],
+        ["bytes_sent", "TX total", bytes],
+        ["packets_recv", "RX packets", fmt],
+        ["packets_sent", "TX packets", fmt],
+        ["errin", "RX errors"],
+        ["errout", "TX errors"],
+        ["dropin", "RX drops"],
+        ["dropout", "TX drops"],
+        ["addresses", "Addresses"],
+      ],
+      ["name", "up", "bytes_recv_rate", "bytes_sent_rate", "bytes_recv", "bytes_sent"],
+    ),
+    Storage: keep(
+      [
+        ["mount", "Mount"],
+        ["percent", "Used", pct],
+        ["used", "Used space", bytes],
+        ["free", "Free", bytes],
+        ["total", "Capacity", bytes],
+        ["device", "Device"],
+        ["fs", "Format"],
+      ],
+      ["mount", "percent", "used", "free", "total"],
+    ),
+    Sensors: keep(
+      [
+        ["sensor", "Sensor"],
+        ["label", "Location"],
+        ["current", "Current °C"],
+        ["high", "High °C"],
+        ["critical", "Critical °C"],
+      ],
+      ["sensor", "label", "current", "high", "critical"],
+    ),
   };
   const kinds = {
     Projects: "project",
@@ -374,34 +456,414 @@
     Requests: "proxy",
     Network: "interface",
   };
+
+  function batteryState(b) {
+    if (b.charging) return "Charging";
+    if (b.power_plugged) return "Plugged in";
+    return "On battery";
+  }
+  function batteryNote(b) {
+    const parts = [batteryState(b)];
+    if (!b.power_plugged && b.secsleft != null && b.secsleft > 0) parts.push(clock(b.secsleft) + " left");
+    if (b.temperature != null) parts.push(fmt(b.temperature) + " °C");
+    if (b.voltage != null) parts.push(fmt(b.voltage) + " V");
+    if (b.cycles != null) parts.push(fmt(b.cycles) + " cycles");
+    return parts.join(" · ");
+  }
+  function batteryColor(value) {
+    if (value <= 20) return "var(--md-error)";
+    if (value <= 40) return "var(--md-primary)";
+    return "var(--md-ok)";
+  }
+
+  function renderPause() {
+    const button = $("pause");
+    button.setAttribute("aria-pressed", String(paused));
+    button.setAttribute("aria-label", paused ? "Resume live view" : "Pause live view");
+    button.innerHTML = icon(paused ? "play" : "pause") + "<span>" + (paused ? "Resume" : "Pause") + "</span>";
+  }
+
+  function renderTabs() {
+    $("tabs").innerHTML = tabs
+      .map(
+        (t) =>
+          '<button type="button" role="tab" class="an-tab m3-state" id="tab-' +
+          t.toLowerCase() +
+          '" data-tab="' +
+          t +
+          '" aria-selected="' +
+          (t === tab) +
+          '" tabindex="' +
+          (t === tab ? "0" : "-1") +
+          '">' +
+          icon(tabIcons[t]) +
+          "<span>" +
+          t +
+          "</span></button>",
+      )
+      .join("");
+  }
+  function updateTabs(scroll) {
+    for (const b of $("tabs").children) {
+      const on = b.dataset.tab === tab;
+      b.setAttribute("aria-selected", String(on));
+      b.tabIndex = on ? 0 : -1;
+      if (on && scroll) {
+        const parent = $("tabs");
+        const left = b.offsetLeft - (parent.clientWidth - b.offsetWidth) / 2;
+        parent.scrollTo({
+          left: Math.max(0, left),
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        });
+      }
+    }
+  }
+
+  function renderLive() {
+    const data = live.data;
+    $("fleet").innerHTML = live.fleet
+      .filter((h) => h.monitored)
+      .map((h) => {
+        const b = h.battery;
+        const battery =
+          b && b.percent != null
+            ? '<span class="fleet-card__battery" title="' +
+              esc(batteryNote(b)) +
+              '">' +
+              icon(b.charging || b.power_plugged ? "bolt" : "battery") +
+              pct(b.percent) +
+              "</span>"
+            : "";
+        const status = h.online
+          ? '<span class="up">Online</span>'
+          : '<span class="down">' + (h.monitored ? "Unavailable" : "Offline") + "</span>";
+        const meta = h.online ? status + " · CPU " + pct(h.cpu) + " · RAM " + pct(h.ram) : status;
+        return (
+          '<button type="button" class="fleet-card m3-state' +
+          (h.name === machine ? " is-selected" : "") +
+          '" data-host="' +
+          esc(h.name) +
+          '" aria-pressed="' +
+          (h.name === machine) +
+          '"><span class="fleet-card__head"><span class="dot ' +
+          (h.online ? "up" : "down") +
+          '"></span><b>' +
+          esc(h.name) +
+          '</b></span><span class="fleet-card__meta">' +
+          meta +
+          "</span>" +
+          battery +
+          "</button>"
+        );
+      })
+      .join("");
+    const other = live.fleet.filter((h) => !h.monitored);
+    $("inventory").hidden = !other.length && !live.warning;
+    $("inventory").querySelector("summary").textContent =
+      "Other Tailscale devices · " + other.length;
+    $("inventory").querySelector("div").innerHTML =
+      other
+        .map(
+          (h) =>
+            '<div class="inventory-row"><span class="dot ' +
+            (h.online ? "up" : "down") +
+            '"></span><span><b>' +
+            esc(h.name) +
+            "</b><small>" +
+            esc([h.os, h.address, h.last].filter(Boolean).join(" · ")) +
+            "</small></span></div>",
+        )
+        .join("") + (live.warning ? '<p class="hint">' + esc(live.warning) + "</p>" : "");
+    $("metrics").hidden = !data;
+    $("stamp").textContent = data
+      ? (paused ? "Paused" : "Live") + " · sampled " + new Date(data.at * 1000).toLocaleTimeString()
+      : "No live metrics. Check the host connection.";
+    if (!data) return;
+    const point = live.history.at(-1) || {},
+      mem = data.memory || {},
+      b = data.battery && data.battery.percent != null ? data.battery : null;
+    const bits = [
+      data.host,
+      data.system,
+      data.times.length + " cores",
+      "Up " + age(data.at - data.boot),
+      "Load " + data.load.map(fmt).join(" / "),
+    ];
+    if (b) bits.push("Battery " + pct(b.percent) + " · " + batteryState(b));
+    $("identity").innerHTML = bits
+      .map((t, i) => "<span" + (i === 0 ? ' class="strong"' : "") + ">" + esc(t) + "</span>")
+      .join("");
+    const tiles = [
+      ["CPU", "cpu", pct, data.processes.length + " processes", 100],
+      ["Memory", "ram", pct, bytes(mem.total - mem.available) + " / " + bytes(mem.total), 100],
+      ["Download", "bytes_recv", rate, "Selected interfaces", null],
+      ["Upload", "bytes_sent", rate, "Selected interfaces", null],
+      ["Disk read", "read_bytes", rate, bytes(data.io?.read_bytes) + " total", null],
+      ["Disk write", "write_bytes", rate, bytes(data.io?.write_bytes) + " total", null],
+    ];
+    let tilesHtml = tiles
+      .map(([label, key, format, note, fixedMax], i) => {
+        const values = live.history.map((p) => p[key]);
+        const max = fixedMax || Math.max(1, ...values.filter((v) => v != null));
+        const points = values
+          .map((v, j) =>
+            v == null
+              ? ""
+              : (100 * j) / Math.max(1, values.length - 1) + "," + (32 - (31 * v) / max),
+          )
+          .join(" ");
+        return (
+          '<article class="tile"><span class="tile__label">' +
+          label +
+          '</span><b class="tile__value">' +
+          format(point[key]) +
+          '</b><span class="tile__note">' +
+          esc(note) +
+          '</span><svg viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="' +
+          colors[i % 3] +
+          '" stroke-width="2" vector-effect="non-scaling-stroke" points="' +
+          points +
+          '"/></svg></article>'
+        );
+      })
+      .join("");
+    if (b) {
+      const value = Math.max(0, Math.min(100, Number(b.percent) || 0));
+      tilesHtml +=
+        '<article class="tile tile--battery' +
+        (b.charging ? " is-charging" : "") +
+        '"><span class="tile__label">' +
+        icon(b.charging || b.power_plugged ? "bolt" : "battery") +
+        "Battery</span><b class=\"tile__value\">" +
+        pct(b.percent) +
+        '</b><div class="battery-meter" role="img" aria-label="Battery ' +
+        pct(b.percent) +
+        '"><span style="width:' +
+        value +
+        '%;background:' +
+        batteryColor(value) +
+        '"></span></div><span class="tile__note">' +
+        esc(batteryNote(b)) +
+        "</span></article>";
+    }
+    $("tiles").innerHTML = tilesHtml;
+    $("summary").textContent =
+      "Per-core CPU, memory & power · " +
+      bytes(mem.available) +
+      " available · Swap " +
+      bytes((data.swap || {}).used) +
+      " / " +
+      bytes((data.swap || {}).total);
+    $("cores").innerHTML = (data.cores || [])
+      .map(
+        (v, i) =>
+          '<div class="core"><span class="core__label">CPU ' +
+          i +
+          '</span><meter min="0" max="100" value="' +
+          (v ?? 0) +
+          '"></meter><span class="core__value">' +
+          pct(v) +
+          "</span></div>",
+      )
+      .join("");
+    const memKeys = ["used", "free", "cached", "buffers", "active", "inactive", "wired", "shared"];
+    const memRows = memKeys
+      .filter((k) => k in mem)
+      .map((k) => "<div><dt>" + esc(k) + "</dt><dd>" + bytes(mem[k]) + "</dd></div>")
+      .join("");
+    const powerRows = b
+      ? [
+          ["Charge", pct(b.percent)],
+          ["State", batteryState(b)],
+          ["Time left", !b.power_plugged && b.secsleft > 0 ? clock(b.secsleft) : "—"],
+          ["Temperature", b.temperature != null ? fmt(b.temperature) + " °C" : "—"],
+          ["Voltage", b.voltage != null ? fmt(b.voltage) + " V" : "—"],
+          ["Cycles", b.cycles != null ? fmt(b.cycles) : "—"],
+        ]
+          .map(([k, v]) => "<div><dt>" + k + "</dt><dd>" + esc(v) + "</dd></div>")
+          .join("")
+      : "";
+    $("details").innerHTML =
+      (memRows ? '<section class="detail-card"><h3>Memory</h3><dl>' + memRows + "</dl></section>" : "") +
+      (powerRows ? '<section class="detail-card"><h3>Power</h3><dl>' + powerRows + "</dl></section>" : "");
+    if (data.storage_error)
+      $("problem").textContent = "Cannot write history. Check database permissions.";
+  }
+
+  function chart() {
+    const keys = $("metric").value.split(","),
+      http = keys[0] === "success",
+      resource = keys.length === 1,
+      format = resource ? pct : http ? fmt : bytes;
+    $("scope").hidden = scope.kind === "host";
+    $("scope").textContent = scope.name + " ×";
+    const { start, end, step, series, breakdown } = ledger;
+    const date = (t) =>
+      new Date(t * 1000).toLocaleString(undefined, {
+        ...(step >= 1800 ? { month: "short", day: "numeric" } : {}),
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    const full = [];
+    for (let t = start; t <= end; t += step)
+      full.push(series.find((p) => p.at === t) || { at: t });
+    const first = full.findIndex((p) => keys.some((k) => p[k] != null));
+    const hasData = first >= 0;
+    const timeline = hasData && first > 0 ? full.slice(first) : full;
+    const total = (k) =>
+      series.some((p) => p[k] != null) ? series.reduce((s, p) => s + (p[k] || 0), 0) : null;
+    const max = resource
+      ? 100
+      : Math.max(1, ...series.map((p) => keys.reduce((s, k) => s + (p[k] || 0), 0)));
+    const describe = (p) =>
+      date(p.at) + " · " + keys.map((k) => titles[k] + " " + format(p[k])).join(" · ");
+    const sum = http
+      ? total("requests")
+      : keys.some((k) => total(k) != null)
+        ? keys.reduce((s, k) => s + (total(k) || 0), 0)
+        : null;
+    const readings = series.map((r) => r[keys[0]]).filter((v) => v != null);
+    const legend = resource
+      ? '<span style="--series:var(--accent)">' +
+        titles[keys[0]] +
+        " · highest bucket<b>" +
+        pct(readings.length ? Math.max(...readings) : null) +
+        "</b></span>"
+      : keys
+          .map(
+            (k, i) =>
+              '<span style="--series:' +
+              colors[i] +
+              '">' +
+              titles[k] +
+              "<b>" +
+              format(total(k)) +
+              "</b></span>",
+          )
+          .join("");
+    const bars = hasData
+      ? timeline
+          .map(
+            (p, j) =>
+              '<button type="button" data-index="' +
+              j +
+              '" aria-label="' +
+              esc(describe(p)) +
+              '">' +
+              keys
+                .map((k, i) => {
+                  const height = ((p[k] || 0) * 100) / max;
+                  return (
+                    '<i style="--series:' +
+                    colors[i] +
+                    ";height:" +
+                    height +
+                    '%"' +
+                    (height > 0 ? ' class="has-value"' : "") +
+                    "></i>"
+                  );
+                })
+                .join("") +
+              "</button>",
+          )
+          .join("")
+      : "";
+    const started = hasData ? timeline[0].at : start;
+    $("chart").innerHTML =
+      '<div class="legend"><div>' +
+      (resource ? "Average of buckets" : http ? "Requests" : "Total transferred") +
+      "<b>" +
+      format(resource && readings.length ? sum / readings.length : sum) +
+      "</b></div>" +
+      legend +
+      (keys[0] === "rx" && total("requests") != null
+        ? "<div>Requests<b>" + fmt(total("requests")) + "</b></div>"
+        : "") +
+      "</div>" +
+      (hasData
+        ? '<div class="bars" role="group" aria-label="Time buckets">' + bars + "</div>"
+        : '<div class="chart-empty">No samples for this metric in this range.</div>') +
+      '<div class="line spread axis"><span>' +
+      date(started) +
+      "</span><span>" +
+      bucket(step) +
+      " buckets</span><span>" +
+      date(end) +
+      "</span></div><output></output>";
+    const output = $("chart").querySelector("output");
+    output.textContent = sum == null || !hasData ? "No samples for this metric in this range." : describe(timeline.at(-1));
+    function inspect(e) {
+      const button = e.target.closest(".bars button");
+      if (!button) return;
+      for (const el of $("chart").querySelectorAll(".bars button"))
+        el.classList.toggle("is-active", el === button);
+      output.textContent = describe(timeline[+button.dataset.index]);
+    }
+    $("chart").onpointerover = inspect;
+    $("chart").onfocusin = inspect;
+    $("chart").onclick = inspect;
+    const host = breakdown.find((r) => r.kind === "host"),
+      d = live.data;
+    const parts = [
+      "Host sampled " + age(host?.duration),
+      "Interfaces " + (d?.uplinks?.join(", ") || "unavailable"),
+      "Host peak " + (host?.peak != null ? fmt((host.peak * 8) / 1e6) + " Mbit/s" : "—"),
+      "Host average " +
+        (host?.duration && host.rx != null
+          ? fmt(((host.rx + host.tx) * 8) / host.duration / 1e6) + " Mbit/s"
+          : "—"),
+      ...(d?.accounting?.issues || []),
+    ];
+    if (hasData && first > 0) parts.push("History starts " + date(full[first].at));
+    $("coverage").textContent = parts.join(" · ");
+  }
+
+  function emptyMessage() {
+    const messages = {
+      Processes: ["No processes", "This machine did not return a process list."],
+      Ports: ["No listening ports", "No TCP listeners or bound UDP sockets were reported."],
+      Projects: ["No projects yet", "Compose containers and mapped proxy logs appear here."],
+      Containers: ["No containers", "No Docker containers were reported by the accounting agent."],
+      Requests: [
+        "No request counters yet",
+        "Configure proxy logs or a Docker gateway log mapping for this host. Counters appear after the next sample.",
+      ],
+      Network: ["No interfaces", "This machine did not return network interface counters."],
+      Storage: ["No filesystems", "No mounted filesystems were reported."],
+      Sensors: ["No temperature sensors", "This host does not report temperature sensors to the monitor account."],
+    };
+    return messages[tab] || ["No readings yet", "Wait for the next sample or choose another machine or time range."];
+  }
+
   function table() {
     const d = live.data,
       stats = d?.accounting,
       containers = stats?.containers || [];
-    const kind = (k) => ledger.breakdown.filter((row) => row.kind === k);
+    const kind = (k) => (ledger?.breakdown || []).filter((row) => row.kind === k);
     function merge(k, current) {
       const rows = new Map(kind(k).map((r) => [r.name, r]));
       for (const r of current) rows.set(r.name, { ...rows.get(r.name), ...r });
       return [...rows.values()];
     }
-    const processes = new Map(d?.processes.map((p) => [p.pid, p]));
+    const processes = new Map((d?.processes || []).map((p) => [p.pid, p]));
     const projects = [...new Set(containers.map((c) => c.project))].map((name) => ({
       name,
       running: containers.filter((c) => c.project === name).length,
     }));
-    const rows = {
-      Processes: d?.processes || [],
-      Ports: d?.ports.map((port) => ({ ...processes.get(port.pid), ...port })) || [],
-      Projects: merge("project", projects),
-      Containers: merge("container", containers),
-      Requests: kind("proxy"),
-      Network: merge("interface", d?.networks || []),
-      Storage: d?.disks || [],
-      Sensors: d?.temperatures || [],
-    }[tab];
+    const rows =
+      {
+        Processes: d?.processes || [],
+        Ports: (d?.ports || []).map((port) => ({ ...processes.get(port.pid), ...port })),
+        Projects: merge("project", projects),
+        Containers: merge("container", containers),
+        Requests: kind("proxy"),
+        Network: merge("interface", d?.networks || []),
+        Storage: d?.disks || [],
+        Sensors: d?.temperatures || [],
+      }[tab] || [];
     const permission = live.control
       ? "Stop affects every socket owned by the process."
-      : "Read only. Control requires an enrolled SSH machine and HTTPS.";
+      : "Read only. Control needs an enrolled SSH machine, HTTPS and a configured credential.";
     const hints = {
       Processes: "CPU per core can exceed 100%. RSS is resident memory. " + permission,
       Ports:
@@ -409,19 +871,37 @@
         (d?.partial ? "Permissions may hide sockets and owners. " : "") +
         permission,
       Projects:
-        "Select a project to chart it. Docker traffic includes internal transfers. Request counts use proxy log mappings.",
+        "Select a project to chart it. Docker traffic includes internal transfers. Request counts use proxy and gateway log mappings.",
       Containers:
         "Select a container for range totals. CPU and RAM are live. Shared network namespaces may lack separate counters.",
-      Requests: "Select a log for HTTP status counts. Only configured proxy traffic is counted.",
-      Network:
-        "Select an interface to chart it. RX and TX totals are OS counters since interface startup.",
-      Sensors: "Temperature readings depend on host sensor support.",
+      Requests: "Select a log for HTTP status counts. Proxy and gateway logs count each request once.",
+      Network: "Select an interface to chart it. RX and TX totals are OS counters since interface startup.",
+      Sensors: "Temperature readings depend on host sensor support. Macs report battery temperature.",
       Storage: "Mounted filesystems can share the same physical space.",
     };
-    $("hint").textContent = hints[tab];
+    $("hint").textContent = hints[tab] || "";
     const cols = columns[tab].filter(
       ([k]) => k !== "stop" || (live.control && location.protocol === "https:"),
     );
+    const idx = tabs.indexOf(tab);
+    const sortCols = cols.filter(
+      ([k, , , wide]) => k !== "stop" && !(mobileQuery.matches && wide),
+    );
+    if (!sortCols.some(([k]) => k === sort)) {
+      sort = sortCols.some(([k]) => k === tabDefaults[idx]) ? tabDefaults[idx] : sortCols[0]?.[0] || sort;
+    }
+    const sortEl = $("sort");
+    const signature = sortCols.map(([k]) => k).join(",");
+    if (sortEl.dataset.signature !== signature) {
+      sortEl.dataset.signature = signature;
+      sortEl.innerHTML = sortCols
+        .map(([k, label]) => '<option value="' + k + '">' + esc(label) + "</option>")
+        .join("");
+    }
+    sortEl.value = sort;
+    syncSelect(sortEl);
+    $("sortDir").textContent = desc ? "↓" : "↑";
+    $("sortDir").setAttribute("aria-label", desc ? "Sort descending" : "Sort ascending");
     const filter = $("filter").value.trim().toLowerCase();
     visible = rows.filter((r) =>
       cols.some(([key]) =>
@@ -442,58 +922,88 @@
       );
     });
     $("count").textContent = visible.length + " of " + rows.length + " rows";
-    for (const b of $("tabs").children) b.setAttribute("aria-pressed", b.textContent === tab);
     const max = Math.max(1, ...visible.map((r) => Number(r[sort]) || 0));
     const head = cols
       .map(
-        ([k, label]) =>
-          '<th><button data-sort="' +
+        ([k, label, , wide]) =>
+          "<th" +
+          (wide ? ' class="col-wide"' : "") +
+          '><button type="button" data-sort="' +
           k +
           '" ' +
           (k === "stop" ? "disabled" : "") +
           ">" +
-          label +
+          esc(label) +
           (sort === k ? (desc ? " ↓" : " ↑") : "") +
           "</button></th>",
       )
       .join("");
     const thead = document.querySelector("#explore thead");
     if (thead.innerHTML !== "<tr>" + head + "</tr>") thead.innerHTML = "<tr>" + head + "</tr>";
-    document.querySelector("#explore tbody").innerHTML =
-      visible
-        .map(
-          (r, i) =>
-            "<tr>" +
-            cols
-              .map(([k, , format]) => {
-                const value = r[k];
-                if (k === "stop")
-                  return (
-                    "<td>" +
-                    (r.allowed ? '<button class="danger" data-stop="' + i + '">Stop</button>' : "—") +
-                    "</td>"
-                  );
-                if (k === "name" && kinds[tab])
-                  return '<td><button data-drill="' + i + '">' + esc(value) + "</button></td>";
-                const rank =
-                  k === sort && typeof value === "number" && value > 0 && k !== "pid" && k !== "port";
-                return (
-                  "<td" +
-                  (rank ? ' class="rank" style="--width:' + (value * 100) / max + '%"' : "") +
-                  ">" +
-                  esc(format ? format(value) : value) +
-                  "</td>"
-                );
-              })
-              .join("") +
-            "</tr>",
-        )
-        .join("") ||
-      '<tr><td colspan="' +
-        cols.length +
-        '">' +
-        (filter ? "No matches." : "No readings available.") +
-        "</td></tr>";
+    const body = document.querySelector("#explore tbody");
+    if (!visible.length) {
+      const [title, detail] = filter
+        ? ["No matches", "Try a shorter filter or clear the search."]
+        : emptyMessage();
+      body.innerHTML = "";
+      $("emptyTitle").textContent = title;
+      $("emptyText").textContent = detail;
+      $("empty").hidden = false;
+      $("tableWrap").hidden = true;
+      return;
+    }
+    $("empty").hidden = true;
+    $("tableWrap").hidden = false;
+    const primary = primaryColumn[tab];
+    body.innerHTML = visible
+      .map(
+        (r, i) =>
+          "<tr>" +
+          cols
+            .map(([k, label, format, wide]) => {
+              const value = r[k];
+              const rank =
+                k === sort &&
+                typeof value === "number" &&
+                value > 0 &&
+                k !== "pid" &&
+                k !== "port";
+              const classes = [
+                "col-" + k,
+                k === primary ? "col-primary" : "",
+                wide ? "col-wide" : "",
+                rank ? "rank" : "",
+              ]
+                .filter(Boolean)
+                .join(" ");
+              let cell;
+              if (k === "stop") {
+                cell = r.allowed
+                  ? '<button type="button" class="an-btn an-btn--danger an-btn--sm m3-state" data-stop="' +
+                    i +
+                    '">Stop</button>'
+                  : '<span class="muted">—</span>';
+              } else if (k === "name" && kinds[tab]) {
+                cell = '<button type="button" class="cell-link" data-drill="' + i + '">' + esc(value) + "</button>";
+              } else {
+                cell = esc(format ? format(value) : value);
+              }
+              return (
+                '<td class="' +
+                classes +
+                '" data-label="' +
+                esc(label) +
+                '"' +
+                (rank ? ' style="--width:' + (value * 100) / max + '%"' : "") +
+                ">" +
+                cell +
+                "</td>"
+              );
+            })
+            .join("") +
+          "</tr>",
+      )
+      .join("");
   }
 
   async function api(path, options = {}) {
@@ -506,6 +1016,7 @@
     if (!res.ok) throw Error(typeof body.detail === "string" ? body.detail : "Unable to read metrics.");
     return body;
   }
+
   async function load() {
     const id = ++generation;
     clearTimeout(timer);
@@ -536,9 +1047,14 @@
         timer = setTimeout(load, 5000);
     }
   }
+
+  document.querySelectorAll("select").forEach(enhanceSelect);
+  renderPause();
+  renderTabs();
+
   $("pause").onclick = () => {
     paused = !paused;
-    $("pause").textContent = paused ? "Resume live view" : "Pause live view";
+    renderPause();
     if (paused) {
       clearTimeout(timer);
       $("stamp").textContent = "Paused";
@@ -546,7 +1062,7 @@
   };
   $("refresh").onclick = load;
   $("fleet").onclick = (e) => {
-    const b = e.target.closest("button");
+    const b = e.target.closest(".fleet-card");
     if (!b) return;
     machine = b.dataset.host;
     scope = { kind: "host", name: "" };
@@ -558,22 +1074,48 @@
     if ($("metric").selectedIndex >= 3 && scope.kind !== "host") {
       scope = { kind: "host", name: "" };
       load();
-    } else chart();
+    } else if (ledger) chart();
   };
   $("scope").onclick = () => {
     scope = { kind: "host", name: "" };
     load();
   };
   $("tabs").onclick = (e) => {
-    if (!e.target.closest("button")) return;
-    tab = e.target.textContent;
-    sort = ["cpu", "port", "rx", "rx", "requests", "rx", "percent", "current"][tabs.indexOf(tab)];
+    const b = e.target.closest(".an-tab");
+    if (!b) return;
+    tab = b.dataset.tab;
+    sort = tabDefaults[tabs.indexOf(tab)];
     desc = tab !== "Ports";
     $("filter").value = "";
-    document.querySelector("#explore .scroll").scrollTo(0, 0);
-    table();
+    $("tableWrap").scrollTo(0, 0);
+    updateTabs(true);
+    if (ledger) table();
   };
-  $("filter").oninput = table;
+  $("tabs").addEventListener("keydown", (e) => {
+    const cur = e.target.closest(".an-tab");
+    if (!cur || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+    e.preventDefault();
+    const list = [...$("tabs").children];
+    let i = list.indexOf(cur);
+    if (e.key === "ArrowLeft") i = (i - 1 + list.length) % list.length;
+    else if (e.key === "ArrowRight") i = (i + 1) % list.length;
+    else if (e.key === "Home") i = 0;
+    else i = list.length - 1;
+    list[i].focus();
+    list[i].click();
+  });
+  $("filter").oninput = () => {
+    if (ledger) table();
+  };
+  $("sort").onchange = () => {
+    sort = $("sort").value;
+    desc = true;
+    if (ledger) table();
+  };
+  $("sortDir").onclick = () => {
+    desc = !desc;
+    if (ledger) table();
+  };
   document.querySelector("#explore table").onclick = (e) => {
     const b = e.target.closest("button");
     if (!b) return;
@@ -584,56 +1126,74 @@
       table();
     }
     if (drill != null) {
-      scope = { kind: kinds[tab], name: visible[drill].name };
+      scope = { kind: kinds[tab], name: visible[+drill].name };
       $("metric").selectedIndex = tab === "Requests" ? 2 : 0;
+      syncSelect($("metric"));
       $("ledger").scrollIntoView({ block: "center" });
       load();
     }
     if (stop != null) {
-      const row = visible[stop];
+      const row = visible[+stop];
       target = { machine, pid: row.pid, started: row.create_time };
       $("target").textContent =
         machine +
         " · " +
-        row.name +
+        (row.name || "process") +
         " · PID " +
         row.pid +
-        " · " +
-        row.username +
+        (row.username ? " · " + row.username : "") +
         (row.port ? " · " + row.protocol + " " + row.address + ":" + row.port : "");
       clearTimeout(timer);
       $("denied").textContent = "";
+      $("signal").value = "TERM";
+      syncSelect($("signal"));
       dialog.showModal();
       $("password").focus();
     }
   };
+  $("closeStop").onclick = () => dialog.close();
   $("cancel").onclick = () => dialog.close();
+  dialog.addEventListener("click", (e) => {
+    if (e.target === dialog) dialog.close();
+  });
   dialog.onclose = () => {
     $("confirm").reset();
+    syncSelect($("signal"));
     target = null;
     load();
   };
   $("confirm").onsubmit = async (e) => {
     e.preventDefault();
     if (!target || $("submitStop").disabled) return;
-    const body = JSON.stringify({ ...target, signal: $("signal").value, password: $("password").value });
+    const body = JSON.stringify({
+      ...target,
+      signal: $("signal").value,
+      password: $("password").value,
+    });
     $("password").value = "";
-    $("submitStop").disabled = $("cancel").disabled = true;
+    $("submitStop").disabled = $("cancel").disabled = $("closeStop").disabled = true;
     dialog.oncancel = (event) => event.preventDefault();
     try {
-      await api("/stop", { method: "POST", headers: { "Content-Type": "application/json" }, body });
+      await api("/stop", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body,
+      });
       dialog.close();
       window.m3Snackbar?.("Signal sent");
     } catch (err) {
       $("denied").textContent = err.message;
     } finally {
-      $("submitStop").disabled = $("cancel").disabled = false;
+      $("submitStop").disabled = $("cancel").disabled = $("closeStop").disabled = false;
       dialog.oncancel = null;
     }
   };
   document.addEventListener("visibilitychange", () => {
     clearTimeout(timer);
     if (!document.hidden && !paused && !dialog.open) load();
+  });
+  mobileQuery.addEventListener?.("change", () => {
+    if (ledger) table();
   });
   load();
 })();

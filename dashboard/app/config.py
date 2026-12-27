@@ -7,6 +7,7 @@ class Machine(BaseModel):
     user: str
     port: int = Field(22, ge=1, le=65535)
     control: bool = False
+    signal_key: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_-]+$")
 
 
 class Settings(BaseSettings):

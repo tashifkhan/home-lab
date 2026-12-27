@@ -37,19 +37,39 @@ def machines():
     }
 
 
+def unlock_signal_key(path, password):
+    raw = path.read_bytes()
+    # AsyncSSH also accepts a passphrase for a plain key. Refuse plain keys.
+    if not raw.startswith(b"-----BEGIN ENCRYPTED PRIVATE KEY-----"):
+        raise ValueError("Expected encrypted PKCS8 key")
+    return asyncssh.import_private_key(raw, password)
+
+
 async def remote(machine, payload, password=None):
     directory = Path(settings.analytics_ssh_dir)
     data = json.dumps(payload) + "\n"
-    if password is not None:
+    user = machine.user
+    key = str(directory / "id_ed25519")
+    if password is not None and machine.signal_key:
+        if not machine.control or payload.get("op") != "stop" or not password:
+            return {"sent": False}
+        user = "arrsignal"
+        try:
+            key = await asyncio.to_thread(
+                unlock_signal_key, directory / machine.signal_key, password
+            )
+        except ValueError:
+            return {"sent": False}
+    elif password is not None:
         data += password + "\n"
     async with asyncio.timeout(25 if password else 8):
         async with asyncssh.connect(
             machine.host,
-            username=machine.user,
+            username=user,
             port=machine.port,
             config=None,
             agent_path=None,
-            client_keys=[str(directory / "id_ed25519")],
+            client_keys=[key],
             known_hosts=str(directory / "known_hosts"),
             preferred_auth="publickey",
         ) as ssh:
@@ -187,7 +207,7 @@ async def report(selected):
             stamp, data = latest.get(name, (0, None))
             if data is None or time.monotonic() - stamp > 14:
                 data = await read(name, machine)
-            item.update(online=True, **history[name][-1])
+            item.update(online=True, battery=data.get("battery"), **history[name][-1])
             return item, data
         except SAMPLE_ERRORS as error:
             log.warning("Metrics unavailable for %s (%s)", name, type(error).__name__)
