@@ -1,5 +1,6 @@
-/* Semantic palettes for the five accepted families. Material is expanded
-   from its seed at build time; the rest are explicit light/dark pairs. */
+/* Each family's shape and first color, as explicit light/dark pairs. The other
+   colors come from skin-pack.json through colors.mjs. Material is expanded from
+   its seed at build time. */
 
 export const MATERIAL_SEEDS = [
   { slug: "purple", name: "Purple", hex: "#6750a4" },
@@ -29,8 +30,11 @@ const tafSyntaxDark = {
   type: "#d0b6ff",
 };
 
+/** A shape that is the same in light and dark. */
+const bothModes = (shape) => ({ light: shape, dark: shape });
+
 /* Build, check and dock order. */
-export const FAMILY_ORDER = ["taf", "dump", "sleeck", "simple", "bubblegum", "sketch", "blueprint", "terminal", "catppuccin", "meow"];
+export const FAMILY_ORDER = ["taf", "dump", "sleeck", "simple", "bubblegum", "sketch", "blueprint", "terminal", "fleet", "zed", "catppuccin", "meow"];
 
 export const families = {
   taf: {
@@ -632,7 +636,8 @@ export const families = {
   /* CodeTrace (codetrace.xyz): near-black, periwinkle glow, green prompts,
      Space Grotesk with JetBrains Mono labels. */
   terminal: {
-    name: "Terminal",
+    // Still "terminal" in the slug, which accounts have saved.
+    name: "CodeTrace",
     slug: "terminal",
     light: {
       paper: "#f7f7f9",
@@ -716,6 +721,45 @@ export const families = {
         type: "#c4b5fd",
       },
     },
+  },
+
+  /* JetBrains Fleet: flat islands on a darker frame. Every color, the first
+     included, comes from skin-pack.json. */
+  fleet: {
+    name: "Fleet",
+    slug: "fleet",
+    ...bothModes({
+      radiusCard: "10px",
+      radiusControl: "7px",
+      buttonRadius: "7px",
+      shadowCard: "none",
+      fontUi: '"Inter Variable", ui-sans-serif, system-ui, sans-serif',
+      fontDisplay: '"Inter Variable", ui-sans-serif, system-ui, sans-serif',
+      fontMono: '"JetBrains Mono", ui-monospace, monospace',
+      displayWeight: "600",
+      displayTracking: "-0.02em",
+      uiLetter: "0",
+      buttonTransform: "none",
+    }),
+  },
+
+  /* The Zed editor: One, Ayu, Ayu Mirage and Gruvbox, also from the pack. */
+  zed: {
+    name: "Zed",
+    slug: "zed",
+    ...bothModes({
+      radiusCard: "6px",
+      radiusControl: "4px",
+      buttonRadius: "4px",
+      shadowCard: "none",
+      fontUi: '"IBM Plex Sans", ui-sans-serif, sans-serif',
+      fontDisplay: '"IBM Plex Sans", ui-sans-serif, sans-serif',
+      fontMono: '"IBM Plex Mono", ui-monospace, monospace',
+      displayWeight: "600",
+      displayTracking: "-0.02em",
+      uiLetter: "0",
+      buttonTransform: "none",
+    }),
   },
 
   /* Catppuccin Latte and Mocha, colors straight from the published palette. */

@@ -1,7 +1,7 @@
 import { readFile, readdir, stat } from "node:fs/promises";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { families, MATERIAL_SEEDS, FAMILY_ORDER } from "./tokens.mjs";
+import { allSlugs, dockData } from "./colors.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dist = join(here, "dist");
@@ -35,18 +35,23 @@ function varsFrom(css) {
   return out;
 }
 
-const expected = [];
-for (const key of FAMILY_ORDER) {
-  for (const mode of ["light", "dark"]) expected.push(`${families[key].slug}-${mode}`);
-}
-for (const seed of MATERIAL_SEEDS) {
-  for (const mode of ["light", "dark"]) expected.push(`material-${seed.slug}-${mode}`);
-}
+const expected = allSlugs();
 
 const failures = [];
 const warnings = [];
 const files = (await readdir(join(dist, "css"))).filter((f) => f.startsWith("theme-") && f.endsWith(".css"));
 if (files.length !== expected.length) failures.push(`expected ${expected.length} themes, found ${files.length}`);
+
+// Accounts have these saved. A rename would drop them back to the default theme.
+for (const slug of ["taf", "dump", "sleeck", "simple", "bubblegum", "sketch", "blueprint", "terminal", "catppuccin", "meow", "material-purple"]) {
+  for (const mode of ["light", "dark"]) if (!expected.includes(`${slug}-${mode}`)) failures.push(`${slug}-${mode}: saved on accounts, but no longer built`);
+}
+// Every color the dock offers has a stylesheet in both modes.
+for (const family of dockData()) {
+  for (const color of family.colors) {
+    for (const mode of ["light", "dark"]) if (!expected.includes(color.slugs[mode])) failures.push(`${family.id}/${color.id}: no ${mode} theme ${color.slugs[mode]}`);
+  }
+}
 
 for (const slug of expected) {
   const path = join(dist, "css", `theme-${slug}.css`);

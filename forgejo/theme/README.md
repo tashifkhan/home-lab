@@ -1,7 +1,7 @@
 # Forgejo theme + profile landing
 
-Source for the git.taf.sh look: 34 themes across eleven families, a settings
-dock, a guest landing page, a 404 page, ember (the pixel flame mascot), and the
+Source for the git.taf.sh look: 145 themes across thirteen families, each in
+several colors, a settings dock, a guest landing page, a 404 page, ember (the pixel flame mascot), and the
 profile view with contribution heatmap and stats.
 
 ## Build
@@ -12,7 +12,8 @@ bun run build
 bun run check
 ```
 
-`dist/` is generated. Do not edit it by hand; edit `tokens.mjs` and `src/`.
+`dist/` is generated. Do not edit it by hand; edit `tokens.mjs`, `colors.mjs`
+and `src/`.
 
 ## Deploy
 
@@ -32,8 +33,16 @@ The script:
 
 ## Layout
 
-- `tokens.mjs` — the only file to edit for palette changes. Material expands
+- `tokens.mjs` — each family's shape, fonts and first color. Material expands
   through `@material/material-color-utilities` at build time.
+- `colors.mjs` — every family's other colors, worn over that shape. They come
+  from `skin-pack.json`, a copy of the palette pack dump-core builds for this
+  forge, taf.sh, tashif.codes and dump (`scripts/skin-pack/skin-pack.mjs` there).
+  It also names the themes. Slugs from before colors existed (`taf-light`,
+  `terminal-dark`) never change, because Forgejo stores them on accounts;
+  `check.mjs` fails if one goes missing. The rest are `<family>-<color>-<mode>`,
+  such as `zed-gruvbox-dark`. Catppuccin's flavours exist in one mode only:
+  Mocha, Macchiato and Frappé are dark and share Latte as their light half.
 - `build.mjs` fits text tokens to their backgrounds. `--accent` stays the
   brand color for fills. `--link`, `--muted`, `--text-ok/danger/warn`,
   `--title-muted` and the six `--syn-*` colors get pushed toward black or
@@ -44,9 +53,11 @@ The script:
 - `src/chroma.css` — syntax, diff and console colors.
 - `src/profile.css`, `src/profile.js` — heatmap, stats and the profile mount.
 - `src/settings-dock.css`, `src/settings-dock.js` — the appearance dock in the
-  bottom-right corner: color mode, the ten families (Material with its seeds),
-  haptics and reduce motion. It mirrors the dock on taf.sh.
-- Guests keep the theme in `localStorage["crt-theme"]`. Signed-in users get the
+  bottom-right corner: color mode, the thirteen families and their colors,
+  haptics and reduce motion. `build.mjs` writes the list of families into it, so
+  it only offers themes that exist. On phones it opens as a bottom sheet.
+- Guests keep the theme in `localStorage["crt-theme"]`, with one color saved per
+  family and the two slugs `header.tmpl` needs to restore it before paint. Signed-in users get the
   new stylesheet at once and the dock posts it to Forgejo in the background.
 - Haptics (`crt-haptics`) and reduce motion (`crt-reduce-motion`, which sets
   `data-reduce-motion` on `<html>`) are per browser. `header.tmpl` restores the
@@ -74,11 +85,13 @@ The script:
   repo list, a tab-title pout while the tab is hidden, and a Konami-code rain.
   Everything respects reduce motion.
 - Families: taf, dump, sleeck, simple, bubblegum, sketch, blueprint (taf.sh's
-  drafting grid), terminal (after CodeTrace: near-black, periwinkle glow, `$` prompts, Space Grotesk),
-  catppuccin (Latte/Mocha), meow (ginger and cream, paw prints), plus
-  Material seeds. Add a family in
-  `tokens.mjs` (`FAMILY_ORDER` too), the dock's `FAMILIES` list and regex in
-  `settings-dock.js`, and any flourishes at the end of `chrome.css`.
+  drafting grid), CodeTrace (slug `terminal`: near-black, periwinkle glow, `$`
+  prompts, Space Grotesk, a color per judge), Fleet (JetBrains Fleet, with Fleet
+  Purple), Zed (One, Ayu, Ayu Mirage, three Gruvboxes), Catppuccin (four
+  flavours, eight accents), meow (ginger and cream, paw prints), plus Material
+  seeds. To add a family, give it a shape in `tokens.mjs` (`FAMILY_ORDER` too),
+  colors in the pack, borders in `EDGES` in `colors.mjs`, and any flourishes in
+  `chrome.css`.
 - `assets/fonts/` — latin woff2 files, self-hosted.
 - `assets/img/` — the git.taf.sh logo (ember, the pixel flame) as SVG and PNG, the favicon, the opaque apple-touch icon, and the animated `ember.svg`.
 

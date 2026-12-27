@@ -1,5 +1,6 @@
 /* Settings dock for git.taf.sh, the forge twin of the one on taf.sh: theme
-   mode, the theme families, haptics and reduced motion in one panel. It sits
+   mode, the theme families and their colors, haptics and reduced motion in one
+   panel, a bottom sheet on phones. It sits
    bottom-right rather than bottom-left as on taf.sh, because on the left the
    folded button covered the file icons in every repo listing.
 
@@ -12,28 +13,12 @@
   const HAPTICS_KEY = "crt-haptics";
   const MOTION_KEY = "crt-reduce-motion";
 
-  const FAMILIES = [
-    { id: "taf", label: "taf.sh", paper: "#f6f1e9", ink: "#171615", accent: "#0f7a6c", font: '"Inter Tight Variable", sans-serif' },
-    { id: "dump", label: "Dump", paper: "#f6f3ea", ink: "#191713", accent: "#f2e14c", font: '"Anton", sans-serif' },
-    { id: "sleeck", label: "sleeck", paper: "#e0d6ff", ink: "#000000", accent: "#c4f042", font: '"Space Mono", monospace' },
-    { id: "simple", label: "Simple", paper: "#e8ebed", ink: "#3f3f3f", accent: "#c94f1f", font: '"Lexend Variable", sans-serif' },
-    { id: "bubblegum", label: "Bubblegum", paper: "#f6e6ee", ink: "#5b5555", accent: "#b23e73", font: '"Antic", sans-serif' },
-    { id: "sketch", label: "Sketch", paper: "#ffffff", ink: "#111111", accent: "#2447c7", font: '"Kalam", cursive' },
-    { id: "blueprint", label: "Blueprint", paper: "#eaf0f7", ink: "#0d2340", accent: "#ff6a1f", font: '"Space Mono", monospace' },
-    { id: "terminal", label: "Terminal", paper: "#050506", ink: "#f3f4f6", accent: "#7c83ff", font: '"Space Grotesk Variable", sans-serif' },
-    { id: "catppuccin", label: "Catppuccin", paper: "#1e1e2e", ink: "#cdd6f4", accent: "#cba6f7", font: '"Lexend Variable", sans-serif' },
-    { id: "meow", label: "Meow", paper: "#fff4e8", ink: "#3a2416", accent: "#ff8fb1", font: '"Lexend Variable", sans-serif' },
-    { id: "material", label: "Material", paper: "#fdf7ff", ink: "#1d1b20", accent: "#6750a4", font: '"Google Sans Flex Variable", sans-serif' },
-  ];
-  const SEEDS = [
-    ["purple", "#6750a4"],
-    ["blue", "#0b57d0"],
-    ["teal", "#006a6a"],
-    ["green", "#386a20"],
-    ["amber", "#8b5000"],
-    ["red", "#b3261e"],
-    ["rose", "#984061"],
-  ];
+  // Filled in by build.mjs from colors.mjs:
+  // { id, label, font, colors: [{ id, name, group?, groupName?, mode?, pair?,
+  //   slugs: { light, dark }, light: [paper, ink, accent], dark: [...] }] }.
+  // A color with a mode exists only there and shows its pair in the other:
+  // Catppuccin's Mocha is Latte by day.
+  const FAMILIES = __FAMILIES__;
 
   // Every icon is a 16px stroked SVG so they share one line weight.
   const svg = (body, size = 16) =>
@@ -76,27 +61,42 @@
 
   /* ---- state ---- */
 
+  const familyOf = (id) => FAMILIES.find((f) => f.id === id) || FAMILIES[0];
+  const colorOf = (family) => family.colors.find((c) => c.id === state.colors[family.id]) || family.colors[0];
+
   function parseSlug(slug) {
-    const material = /^material-([a-z]+)-(light|dark)$/.exec(slug || "");
-    if (material) return { family: "material", seed: material[1], mode: material[2] };
-    const family = /^(taf|dump|sleeck|simple|bubblegum|sketch|blueprint|terminal|catppuccin|meow)-(light|dark)$/.exec(slug || "");
-    if (family) return { family: family[1], seed: "purple", mode: family[2] };
+    const mode = /-(light|dark)$/.exec(slug || "")?.[1];
+    if (!mode) return null;
+    for (const family of FAMILIES) {
+      const matches = family.colors.filter((c) => c.slugs[mode] === slug);
+      // Latte's stylesheet is also every other flavour's light half.
+      const color = matches.find((c) => c.mode === mode) || matches[0];
+      if (color) return { family: family.id, colors: { [family.id]: color.id }, mode };
+    }
     return null;
   }
 
   function readGuest() {
     try {
       const stored = JSON.parse(store.get(KEY) || "null");
-      if (stored && typeof stored.family === "string") return stored;
+      if (stored && typeof stored.family === "string") {
+        // Before every family had colors, only Material did, as `seed`.
+        return { family: stored.family, mode: stored.mode, colors: stored.colors || (stored.seed ? { material: stored.seed } : {}) };
+      }
     } catch {}
     return null;
   }
 
-  const initial = (!signedIn && readGuest()) || parseSlug(root.dataset.theme) || { family: "taf", seed: "purple", mode: "light" };
-  const state = { family: initial.family, seed: initial.seed || "purple", mode: initial.mode || "light" };
+  const initial = (!signedIn && readGuest()) || parseSlug(root.dataset.theme) || { family: "taf", colors: {}, mode: "light" };
+  const state = { family: familyOf(initial.family).id, colors: initial.colors || {}, mode: initial.mode || "light" };
 
   const resolvedMode = () => (state.mode === "system" ? (prefersLight.matches ? "light" : "dark") : state.mode);
-  const slugFor = () => (state.family === "material" ? `material-${state.seed}-${resolvedMode()}` : `${state.family}-${resolvedMode()}`);
+  const slugFor = () => colorOf(familyOf(state.family)).slugs[resolvedMode()];
+  /** The color on screen, which for a one-mode color can be its pair. */
+  const shownIn = (family) => {
+    const color = colorOf(family);
+    return color.mode && color.mode !== resolvedMode() ? family.colors.find((c) => c.id === color.pair) || color : color;
+  };
 
   const systemReduce = () => systemMotion.matches;
   const motionReduced = () => root.hasAttribute("data-reduce-motion") || systemReduce();
@@ -224,11 +224,12 @@
 
   function apply(origin) {
     const slug = slugFor();
-    if (!signedIn) store.set(KEY, JSON.stringify(state));
+    // `slugs` is for header.tmpl, which restores the theme before this file loads.
+    if (!signedIn) store.set(KEY, JSON.stringify({ ...state, slugs: colorOf(familyOf(state.family)).slugs }));
     render();
     reveal(origin, () => swapStylesheet(slug));
     if (signedIn) void saveToAccount(slug);
-    else status(`${FAMILIES.find((f) => f.id === state.family).label}, ${state.mode === "system" ? `system (${resolvedMode()})` : resolvedMode()}. Saved in this browser.`);
+    else status(`${familyOf(state.family).label}, ${shownIn(familyOf(state.family)).name}, ${state.mode === "system" ? `system (${resolvedMode()})` : resolvedMode()}. Saved in this browser.`);
   }
 
   /* ---- markup ---- */
@@ -308,35 +309,12 @@
         el("span", { class: "crt-dock__family-name", text: family.label }),
         el("span", { class: "crt-dock__tick", html: ICONS.check }),
       ]);
-      card.style.setProperty("--sample-paper", family.paper);
-      card.style.setProperty("--sample-ink", family.ink);
-      card.style.setProperty("--sample-accent", family.accent);
       card.style.setProperty("--sample-font", family.font);
       grid.append(card);
     }
 
-    const seeds = el("div", { class: "crt-dock__seeds", role: "radiogroup", "aria-label": "Material seed colour" });
-    for (const [seed, hex] of SEEDS) {
-      const button = el("button", {
-        type: "button",
-        role: "radio",
-        class: "crt-dock__seed",
-        "aria-checked": "false",
-        "aria-label": `${seed[0].toUpperCase()}${seed.slice(1)} seed`,
-        title: `${seed[0].toUpperCase()}${seed.slice(1)}`,
-        "data-seed": seed,
-        "data-haptic": "manual",
-        onclick: (event) => {
-          pulse("selection");
-          if (state.family === "material" && state.seed === seed) return;
-          state.family = "material";
-          state.seed = seed;
-          apply(event.currentTarget);
-        },
-      });
-      button.style.setProperty("--seed", hex);
-      seeds.append(button);
-    }
+    const flavours = el("div", { class: "crt-dock__flavours", role: "radiogroup", "aria-label": "Flavour", hidden: "" });
+    const colors = el("div", { class: "crt-dock__colors", role: "radiogroup", "aria-label": "Color" });
 
     const hapticsSwitch = switchButton("Haptic feedback", "Vibrate on taps, on phones that support it", () => {
       const next = !hapticsEnabled();
@@ -385,7 +363,9 @@
       modes,
       el("p", { class: "crt-dock__label", html: `${ICONS.palette}<span>Theme</span>` }),
       grid,
-      seeds,
+      el("p", { class: "crt-dock__label crt-dock__label--split", html: "<span>Color</span>" }, [el("b", { class: "crt-dock__color-name", "aria-live": "polite" })]),
+      flavours,
+      colors,
       el("div", { class: "crt-dock__toggles" }, [
         toggleRow(ICONS.haptics, "Haptics", hapticsSwitch),
         toggleRow(ICONS.motion, "Reduce motion", motionSwitch),
@@ -414,16 +394,58 @@
     wire();
   }
 
+  /** Picks a color of the current family. Mocha has no light half, so picking it in light mode turns the lights off. */
+  function pickColor(color, origin) {
+    pulse("selection");
+    const flips = color.mode && color.mode !== resolvedMode();
+    if (state.colors[state.family] === color.id && !flips) return;
+    state.colors = { ...state.colors, [state.family]: color.id };
+    if (flips) state.mode = color.mode;
+    apply(origin);
+  }
+
+  function drawColors() {
+    const mode = resolvedMode();
+    for (const card of dock.querySelectorAll(".crt-dock__family")) {
+      const [paper, ink, accent] = shownIn(familyOf(card.dataset.family))[mode];
+      card.style.setProperty("--sample-paper", paper);
+      card.style.setProperty("--sample-ink", ink);
+      card.style.setProperty("--sample-accent", accent);
+    }
+
+    const family = familyOf(state.family);
+    const shown = shownIn(family);
+    const accent = shown.group ? shown.id.slice(shown.group.length + 1) : "";
+    const flavours = dock.querySelector(".crt-dock__flavours");
+    const row = dock.querySelector(".crt-dock__colors");
+    // Redrawing replaces the pressed control, so put focus back on its twin.
+    const box = [flavours, row].find((node) => node.contains(document.activeElement));
+    const option = (className, color, on, props) =>
+      el("button", { type: "button", role: "radio", class: className, "aria-checked": String(on), "data-haptic": "manual", title: color.name, onclick: (event) => pickColor(color, event.currentTarget), ...props });
+
+    const groups = [...new Set(family.colors.flatMap((c) => c.group || []))].map((g) => family.colors.find((c) => c.id === `${g}-${accent}`) || family.colors.find((c) => c.group === g));
+    flavours.hidden = groups.length === 0;
+    flavours.replaceChildren(...groups.map((c) => option("crt-dock__flavour", c, c.group === shown.group, { text: c.groupName, title: c.groupName })));
+    row.replaceChildren(
+      ...family.colors
+        .filter((c) => c.group === shown.group)
+        .map((c) => {
+          const [paper, , fill] = c[c.mode || mode];
+          const button = option("crt-dock__color", c, c.id === shown.id, { "aria-label": c.name });
+          button.style.setProperty("--swatch", `linear-gradient(135deg, ${paper} 0 50%, ${fill} 50% 100%)`);
+          return button;
+        }),
+    );
+    dock.querySelector(".crt-dock__color-name").textContent = shown.name;
+    box?.querySelector('[aria-checked="true"]')?.focus({ preventScroll: true });
+  }
+
   function render() {
     if (!dock) return;
     const check = (selector, match) => dock.querySelectorAll(selector).forEach((node) => node.setAttribute("aria-checked", String(match(node))));
     check(".crt-dock__mode", (node) => node.dataset.mode === state.mode);
     check(".crt-dock__family", (node) => node.dataset.family === state.family);
-    check(".crt-dock__seed", (node) => state.family === "material" && node.dataset.seed === state.seed);
-    dock.querySelector(".crt-dock__seeds").hidden = state.family !== "material";
-
-    const seed = SEEDS.find(([id]) => id === state.seed);
-    if (seed) dock.querySelector('.crt-dock__family[data-family="material"]').style.setProperty("--sample-accent", seed[1]);
+    drawColors();
 
     dock.querySelector('[data-switch="haptics"]').setAttribute("aria-checked", String(hapticsEnabled()));
     const motion = dock.querySelector('[data-switch="motion"]');
@@ -492,7 +514,7 @@
       if (event.key === KEY && !signedIn) {
         const next = readGuest();
         if (next) {
-          Object.assign(state, next);
+          Object.assign(state, next, { family: familyOf(next.family).id });
           void swapStylesheet(slugFor());
         }
       }

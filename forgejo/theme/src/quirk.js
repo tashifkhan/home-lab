@@ -23,7 +23,7 @@
     "git push --force? not on my watch (ง •̀_•́)ง",
     "the github mirrors sync every hour. i count them (っ˘ω˘ς)",
     "psst, the round button bottom-right changes the whole theme",
-    "try the terminal theme. it has scanlines ( ˘▽˘)っ♨",
+    "try the meow theme. it has paw prints ( ˘▽˘)っ♨",
     "↑ ↑ ↓ ↓ ← → ← → b a",
     "self-hosted in delhi, served warm",
     "how many branches is too many? asking for relayroom (・_・;)",

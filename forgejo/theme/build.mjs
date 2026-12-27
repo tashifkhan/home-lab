@@ -4,7 +4,8 @@ import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Hct, SchemeTonalSpot, MaterialDynamicColors, argbFromHex, hexFromArgb } from "@material/material-color-utilities";
-import { families, materialBase, MATERIAL_SEEDS, FAMILY_ORDER } from "./tokens.mjs";
+import { materialBase, MATERIAL_SEEDS } from "./tokens.mjs";
+import { dockData, familyThemes } from "./colors.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dist = join(here, "dist");
@@ -49,7 +50,7 @@ function finish(tokens) {
   );
   return {
     ...tokens,
-    link: fit(tokens.accent, grounds, 4.6),
+    link: fit(tokens.link ?? tokens.accent, grounds, 4.6),
     muted: fit(tokens.muted, grounds, 4.6),
     textOk: fit(tokens.ok, grounds, 4.6),
     textDanger: fit(tokens.danger, grounds, 4.6),
@@ -225,6 +226,13 @@ async function main() {
     await copyFile(src, join(dist, "themes", file));
   }
 
+  // The dock's list of families and colors comes from the same tokens as the
+  // stylesheets, so it can't offer a theme that wasn't built.
+  const dock = join(dist, "themes", "settings-dock.js");
+  const dockSource = await readFile(dock, "utf8");
+  if (!dockSource.includes("__FAMILIES__")) throw new Error("settings-dock.js lost its __FAMILIES__ placeholder");
+  await writeFile(dock, dockSource.replace("__FAMILIES__", () => JSON.stringify(dockData())));
+
   // web-haptics ships as two ES module chunks; fold them into one file the
   // dock can import() on the first tap.
   const haptics = await Bun.build({
@@ -245,16 +253,9 @@ async function main() {
   const version = createHash("sha256").update(Buffer.concat(shared)).digest("hex").slice(0, 10);
 
   const themes = [];
-  for (const key of FAMILY_ORDER) {
-    const family = families[key];
-    for (const dark of [false, true]) {
-      const slug = `${family.slug}-${dark ? "dark" : "light"}`;
-      themes.push({ slug, name: family.name, mode: dark ? "dark" : "light" });
-      await writeFile(
-        join(dist, "css", `theme-${slug}.css`),
-        themeCss({ family: family.slug, slug, name: family.name, dark, tokens: finish(family[dark ? "dark" : "light"]), version }),
-      );
-    }
+  for (const { family, slug, mode, name, tokens } of familyThemes()) {
+    themes.push({ slug, name, mode });
+    await writeFile(join(dist, "css", `theme-${slug}.css`), themeCss({ family, slug, name, dark: mode === "dark", tokens: finish(tokens), version }));
   }
 
   for (const seed of MATERIAL_SEEDS) {
@@ -273,8 +274,11 @@ async function main() {
     JSON.stringify({ generatedAt: new Date().toISOString(), themes, seeds: MATERIAL_SEEDS }, null, 2) + "\n",
   );
 
+  // app.ini.snippet documents what deploy.sh sets.
+  const snippet = join(here, "app.ini.snippet");
+  await writeFile(snippet, (await readFile(snippet, "utf8")).replace(/^THEMES = .*$/m, () => `THEMES = ${themes.map((t) => t.slug).join(",")}`));
+
   console.log(`built ${themes.length} themes`);
-  console.log(themes.map((t) => t.slug).join(","));
 }
 
 main().catch((error) => {

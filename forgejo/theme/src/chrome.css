@@ -1191,6 +1191,22 @@ html[data-theme^="terminal"] .crt-term__cursor {
   box-shadow: 0 0 12px var(--accent);
 }
 
+/* ── Fleet: islands ──────────────────────────────────────────────────────── */
+
+/* Panels are lighter than the frame and need no outline. */
+html[data-theme^="fleet"] .page-content.explore .flex-list > .flex-item:hover,
+html[data-theme^="fleet"] .page-content.profile .flex-list:not(#activity-feed) > .flex-item:hover {
+  border-color: var(--line) !important;
+  background: var(--surface-2) !important;
+}
+
+/* ── Zed ─────────────────────────────────────────────────────────────────── */
+
+html[data-theme^="zed"] #navbar,
+html[data-theme^="zed"] .page-footer {
+  background: var(--surface) !important;
+}
+
 /* ── Catppuccin ──────────────────────────────────────────────────────────── */
 
 html[data-theme^="catppuccin"] #navbar #navbar-logo::after {
