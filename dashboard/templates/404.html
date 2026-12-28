@@ -1,0 +1,92 @@
+{%- import "_ui.html" as ui -%}
+<!doctype html>
+<html lang="en">
+<head>
+    {{ ui.head("Page not found · arr.tashif.codes") }}
+    <style>
+        .notfound {
+            min-height: calc(100dvh - 164px);
+            display: grid;
+            place-items: center;
+            padding: 18px 0 28px;
+        }
+        @media (min-width: 768px) {
+            .notfound { min-height: calc(100dvh - 96px); }
+        }
+        .notfound__card {
+            width: 100%;
+            max-width: 460px;
+            padding: 32px 22px 24px;
+            border-radius: 32px;
+            background: var(--md-surface-container-low);
+            border: 1px solid var(--md-outline-variant);
+            text-align: center;
+        }
+        .notfound__shape {
+            width: 76px;
+            height: 76px;
+            margin: 0 auto 16px;
+            display: grid;
+            place-items: center;
+            border-radius: 50% 50% 50% 24px;
+            background: var(--md-surface-container);
+            border: 1.5px solid color-mix(in srgb, var(--md-primary) 60%, transparent);
+            color: var(--md-primary);
+        }
+        .notfound__shape svg { width: 34px; height: 34px; }
+        .notfound__code {
+            display: inline-grid;
+            place-items: center;
+            height: 28px;
+            padding: 0 12px;
+            margin-bottom: 12px;
+            border-radius: 999px;
+            background: var(--md-secondary-container);
+            color: var(--md-on-secondary-container);
+            font: 700 12px/1 var(--font-mono);
+            letter-spacing: 0.08em;
+        }
+        .notfound h1 { margin: 0 0 8px; }
+        .notfound__copy {
+            max-width: 34ch;
+            margin: 0 auto 22px;
+            color: var(--md-on-surface-variant);
+            font-size: 0.9rem;
+            line-height: 1.55;
+            overflow-wrap: anywhere;
+        }
+        .notfound__copy code {
+            padding: 2px 6px;
+            border-radius: 6px;
+            background: var(--md-surface-container-high);
+            color: var(--md-on-surface);
+            font-family: var(--font-mono);
+            font-size: 0.82em;
+        }
+        .notfound__actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .notfound__actions .m3-btn { justify-content: center; }
+    </style>
+</head>
+<body class="m3">
+{{ ui.appbar('', 'Page not found') }}
+<div class="m3-page">
+    <main class="notfound">
+        <section class="notfound__card m3-enter" aria-labelledby="nf-title">
+            <div class="notfound__shape" aria-hidden="true">{{ ui.icon('alert', 'w-8 h-8') }}</div>
+            <div class="notfound__code">404</div>
+            <h1 id="nf-title" class="m3-headline">Page not found</h1>
+            <p class="notfound__copy">We couldn't find <code>{{ path }}</code> on this dashboard. It may have moved or the shortcut doesn't exist.</p>
+            <div class="notfound__actions">
+                <a class="m3-btn m3-btn--filled m3-btn--lg m3-state" href="/">{{ ui.icon('dashboard', 'w-5 h-5') }}<span>Open dashboard</span></a>
+                <a class="m3-btn m3-btn--tonal m3-btn--lg m3-state" href="/go">{{ ui.icon('link', 'w-5 h-5') }}<span>Browse shortcuts</span></a>
+            </div>
+        </section>
+    </main>
+</div>
+{{ ui.navbar('') }}
+</body>
+</html>

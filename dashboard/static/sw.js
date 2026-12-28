@@ -1,4 +1,4 @@
-const CACHE_NAME = 'arr-dashboard-v21';
+const CACHE_NAME = 'arr-dashboard-v22';
 const PRECACHE_ASSETS = [
   '/',
   '/manifest.webmanifest',
@@ -66,7 +66,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
 
   // Exclude API requests and auth actions from caching
-  if (url.pathname.startsWith('/api/') || url.pathname === '/analytics' || url.pathname === '/logout') {
+  if (url.pathname.startsWith('/api/') || url.pathname === '/logout') {
     return;
   }
 
@@ -75,7 +75,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (response && response.status === 200) {
+          if (response && response.status === 200 && url.pathname !== '/analytics') {
             const copy = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
           }
