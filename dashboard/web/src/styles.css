@@ -383,3 +383,277 @@
 @media (min-width: 768px) {
   [data-sonner-toaster][data-y-position="bottom"] { bottom: 24px !important; }
 }
+
+/* ── floating Material 3 navigation bar (mobile) ─────────────── */
+.m3-bottom-nav {
+  position: fixed;
+  bottom: calc(12px + var(--safe-bottom));
+  left: 50%;
+  z-index: 50;
+  width: min(380px, calc(100vw - 16px));
+  transform: translateX(-50%);
+  transition: width 240ms var(--spring-default), bottom 240ms var(--spring-default),
+    transform 240ms var(--spring-default);
+}
+.m3-nav-surface {
+  --nav-glow-center: light-dark(
+    color-mix(in srgb, var(--md-primary) 20%, transparent),
+    rgb(255 255 255 / 0.2)
+  );
+  --nav-glow-edge: light-dark(
+    color-mix(in srgb, var(--md-primary) 8%, transparent),
+    color-mix(in srgb, var(--md-primary) 14%, transparent)
+  );
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
+  gap: 4px;
+  height: 72px;
+  padding: 0 8px;
+  border-radius: var(--shape-xl);
+  border: 1.25px solid rgb(255 255 255 / 0.12);
+  background: color-mix(in srgb, var(--md-primary) 8%, var(--md-surface-container-high));
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.5);
+  will-change: transform;
+  transition: transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color var(--dur-default) var(--spring-effects),
+    border-color var(--dur-default) var(--spring-effects),
+    border-radius 240ms var(--spring-default),
+    box-shadow var(--dur-default) var(--spring-effects);
+}
+@media (prefers-color-scheme: light) {
+  .m3-nav-surface {
+    box-shadow: 0 10px 30px color-mix(in srgb, var(--md-primary) 28%, transparent);
+  }
+}
+.m3-nav-indicator {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 0;
+  right: 0;
+  z-index: 0;
+  border-radius: var(--shape-full);
+  background: color-mix(in srgb, var(--md-secondary-container) 82%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: left 360ms cubic-bezier(0.2, 0.85, 0.25, 1),
+    right 360ms cubic-bezier(0.2, 0.85, 0.25, 1), opacity 180ms ease;
+}
+.m3-nav-indicator[data-dir="right"] {
+  transition-duration: 360ms, 220ms, 180ms;
+  transition-timing-function: cubic-bezier(0.18, 0.82, 0.25, 1),
+    cubic-bezier(0.2, 0.95, 0.25, 1), ease;
+}
+.m3-nav-indicator[data-dir="left"] {
+  transition-duration: 220ms, 360ms, 180ms;
+  transition-timing-function: cubic-bezier(0.2, 0.95, 0.25, 1),
+    cubic-bezier(0.18, 0.82, 0.25, 1), ease;
+}
+.m3-nav-item {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  height: 56px;
+  padding: 0 4px;
+  border-radius: var(--shape-full);
+  color: var(--md-on-surface-variant);
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 180ms ease;
+}
+.m3-nav-item[aria-current="page"],
+.m3-nav-item.is-active {
+  color: var(--md-on-secondary-container);
+}
+.m3-nav-icon {
+  display: grid;
+  place-items: center;
+  height: 32px;
+  min-width: 64px;
+  padding: 0 6px;
+  border-radius: var(--shape-full);
+  transform: scale(0.94);
+  transition: transform 180ms ease, color 180ms ease;
+}
+.m3-nav-item[aria-current="page"] .m3-nav-icon {
+  transform: scale(1);
+}
+.m3-nav-label {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+}
+.m3-nav-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle at var(--nav-gx, 50%) var(--nav-gy, 50%),
+    var(--nav-glow-center),
+    var(--nav-glow-edge) 36%,
+    transparent 72%
+  );
+  transition: opacity 260ms ease;
+}
+.m3-nav-surface.is-pressed .m3-nav-glow {
+  opacity: 1;
+  transition-duration: 120ms;
+}
+.m3-nav-ripple {
+  position: absolute;
+  z-index: 3;
+  display: block;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    var(--nav-glow-center) 0%,
+    var(--nav-glow-edge) 40%,
+    transparent 70%
+  );
+  transform: translate(-50%, -50%) scale(0.08);
+  animation: m3-nav-ripple 420ms cubic-bezier(0.22, 0.8, 0.3, 1) forwards;
+}
+@keyframes m3-nav-ripple {
+  from {
+    transform: translate(-50%, -50%) scale(0.08);
+    opacity: 1;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
+}
+
+/* per-tab icon moves (one small move per tab, like Billi) */
+.m3-nav-motion--hop {
+  animation: m3-nav-hop 440ms var(--spring-fast);
+}
+.m3-nav-motion--turn {
+  animation: m3-nav-turn 480ms var(--spring-default);
+}
+.m3-nav-motion--wiggle {
+  animation: m3-nav-wiggle 340ms ease-in-out;
+}
+@keyframes m3-nav-hop {
+  35% { transform: translateY(-4px) scale(1); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes m3-nav-turn {
+  to { transform: rotate(360deg) scale(1); }
+}
+@keyframes m3-nav-wiggle {
+  25% { transform: rotate(-7deg) scale(1); }
+  60% { transform: rotate(7deg) scale(1); }
+  85% { transform: rotate(-3deg) scale(1); }
+}
+
+/* tab titles off: only the active tab shows its name, same fixed column widths */
+html[data-md-nav-labels="off"] .m3-nav-item {
+  flex-direction: row;
+  gap: 4px;
+  padding: 0 2px;
+}
+html[data-md-nav-labels="off"] .m3-nav-item:not([aria-current="page"]) .m3-nav-label {
+  display: none;
+}
+html[data-md-nav-labels="off"] .m3-nav-icon {
+  min-width: 26px;
+  padding: 0 2px;
+}
+html[data-md-nav-labels="off"] .m3-nav-label {
+  font-size: 0.62rem;
+}
+
+/* frosted glass surface */
+html[data-md-nav-frosted="on"] .m3-nav-surface {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--md-primary) 12%, color-mix(in srgb, var(--md-surface) 55%, transparent)),
+    color-mix(in srgb, var(--md-surface-container-high) 52%, transparent)
+  );
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  border-color: light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.14));
+  box-shadow: none;
+}
+html[data-md-nav-frosted="on"] .m3-nav-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@supports (backdrop-filter: blur(1px)) {
+  html[data-md-nav-frosted="on"] .m3-nav-surface {
+    backdrop-filter: blur(24px) saturate(150%);
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-md-nav-frosted="on"] .m3-nav-surface {
+    background: color-mix(in srgb, var(--md-primary) 10%, var(--md-surface-container-high));
+  }
+}
+
+/* docked navigation bar (floating off) */
+html[data-md-nav-floating="off"] .m3-bottom-nav {
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  transform: none;
+  padding-bottom: var(--safe-bottom);
+}
+html[data-md-nav-floating="off"] .m3-nav-surface {
+  height: 76px;
+  border-radius: 0;
+  border: 0;
+  border-top: 1px solid var(--md-outline-variant);
+  background: var(--md-surface-container);
+  box-shadow: none;
+  padding: 0 12px;
+}
+html[data-md-nav-floating="off"] .m3-nav-indicator {
+  top: 8px;
+  bottom: 8px;
+}
+html[data-md-nav-floating="off"][data-md-nav-frosted="on"] .m3-nav-surface {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--md-primary) 12%, color-mix(in srgb, var(--md-surface) 62%, transparent)),
+    color-mix(in srgb, var(--md-surface-container-high) 58%, transparent)
+  );
+  border-top: 1px solid light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.14));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m3-nav-surface,
+  .m3-nav-indicator,
+  .m3-nav-glow,
+  .m3-nav-icon {
+    transition-duration: 0.01ms !important;
+  }
+  .m3-nav-motion--hop,
+  .m3-nav-motion--turn,
+  .m3-nav-motion--wiggle {
+    animation: none !important;
+  }
+}

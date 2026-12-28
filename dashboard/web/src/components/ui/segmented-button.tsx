@@ -45,6 +45,7 @@ export function SegmentedButton<T extends string>({
             className={cn(
               "m3-state inline-flex items-center justify-center gap-1.5 rounded-[var(--shape-full)] font-semibold transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring/60 active:rounded-[var(--shape-md)] [&_svg]:size-4 [&_svg]:shrink-0",
               size === "sm" ? "h-8 px-2 text-xs" : "h-10 px-3 text-sm",
+              options.length > 3 && "gap-1 px-1 text-xs sm:text-[0.8rem] [&_svg]:size-3.5 sm:[&_svg]:size-4",
               active
                 ? "bg-secondary text-secondary-foreground"
                 : "text-muted-foreground hover:text-foreground",

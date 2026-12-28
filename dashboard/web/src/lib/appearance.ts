@@ -3,10 +3,16 @@ import {
   applyColorMode,
   applyColorTheme,
   applyMotion,
+  applyNavFloating,
+  applyNavFrosted,
+  applyNavLabels,
   applyShape,
   applyShapeScale,
   readMode,
   readMotion,
+  readNavFloating,
+  readNavFrosted,
+  readNavLabels,
   readShape,
   readShapeScale,
   readTheme,
@@ -18,11 +24,14 @@ import {
 } from "@/lib/theme"
 
 export function useAppearance() {
-  const [theme, setThemeState] = useState<ThemeId>("amber")
-  const [mode, setModeState] = useState<Mode>("system")
-  const [shape, setShapeState] = useState<ShapeId>("soft")
-  const [shapeScale, setShapeScaleState] = useState(1)
-  const [motion, setMotionState] = useState<MotionPref>("full")
+  const [theme, setThemeState] = useState<ThemeId>(() => readTheme())
+  const [mode, setModeState] = useState<Mode>(() => readMode())
+  const [shape, setShapeState] = useState<ShapeId>(() => readShape())
+  const [shapeScale, setShapeScaleState] = useState(() => readShapeScale())
+  const [motion, setMotionState] = useState<MotionPref>(() => readMotion())
+  const [navFloating, setNavFloatingState] = useState(() => readNavFloating())
+  const [navLabels, setNavLabelsState] = useState(() => readNavLabels())
+  const [navFrosted, setNavFrostedState] = useState(() => readNavFrosted())
 
   useEffect(() => {
     const sync = () => {
@@ -31,6 +40,9 @@ export function useAppearance() {
       setShapeState(readShape())
       setShapeScaleState(readShapeScale())
       setMotionState(readMotion())
+      setNavFloatingState(readNavFloating())
+      setNavLabelsState(readNavLabels())
+      setNavFrostedState(readNavFrosted())
     }
     sync()
     const media = matchMedia("(prefers-color-scheme: dark)")
@@ -38,6 +50,7 @@ export function useAppearance() {
       if (readMode() === "system") {
         const root = document.documentElement
         root.dataset.theme = resolveMode("system")
+        root.dataset.mdAmoled = "off"
       }
     }
     const onStorage = (event: StorageEvent) => {
@@ -60,6 +73,9 @@ export function useAppearance() {
     shape,
     shapeScale,
     motion,
+    navFloating,
+    navLabels,
+    navFrosted,
     setTheme: (next: ThemeId) => {
       setThemeState(next)
       applyColorTheme(next)
@@ -79,6 +95,18 @@ export function useAppearance() {
     setMotion: (next: MotionPref) => {
       setMotionState(next)
       applyMotion(next)
+    },
+    setNavFloating: (next: boolean) => {
+      setNavFloatingState(next)
+      applyNavFloating(next)
+    },
+    setNavLabels: (next: boolean) => {
+      setNavLabelsState(next)
+      applyNavLabels(next)
+    },
+    setNavFrosted: (next: boolean) => {
+      setNavFrostedState(next)
+      applyNavFrosted(next)
     },
   }
 }

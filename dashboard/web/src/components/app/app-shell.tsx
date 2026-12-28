@@ -1,16 +1,10 @@
-import { useState, type ReactNode } from "react"
-import { Link, useRouterState } from "@tanstack/react-router"
+import { useEffect, useState, type ReactNode } from "react"
+import { Link, useRouter, useRouterState } from "@tanstack/react-router"
 import { useQueryClient } from "@tanstack/react-query"
-import {
-  BarChart3Icon,
-  LayoutDashboardIcon,
-  Link2Icon,
-  LogOutIcon,
-  NetworkIcon,
-  PaletteIcon,
-} from "lucide-react"
+import { LogOutIcon, PaletteIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { AppearanceDialog } from "@/components/app/appearance-dialog"
+import { MobileNav } from "@/components/app/mobile-nav"
 import {
   api,
   type AnalyticsReport,
@@ -18,33 +12,29 @@ import {
   type ShortcutData,
   type TailscaleData,
 } from "@/lib/api"
+import { NAV, NAV_TITLES, isActiveNav } from "@/lib/nav"
 import { cn } from "@/lib/utils"
-
-const NAV = [
-  { href: "/", label: "Dashboard", short: "Home", icon: LayoutDashboardIcon },
-  { href: "/tailscale", label: "Network", short: "Network", icon: NetworkIcon },
-  { href: "/go", label: "Links", short: "Links", icon: Link2Icon },
-  { href: "/analytics", label: "Analytics", short: "Analytics", icon: BarChart3Icon },
-] as const
-
-const TITLES: Record<string, string> = {
-  "/": "Dashboard",
-  "/tailscale": "Network",
-  "/go": "Links",
-  "/analytics": "Analytics",
-  "/components": "Components",
-}
-
-function isActive(pathname: string, href: string) {
-  if (href === "/") return pathname === "/"
-  return pathname === href || pathname.startsWith(`${href}/`)
-}
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname })
+  const router = useRouter()
   const queryClient = useQueryClient()
   const [appearanceOpen, setAppearanceOpen] = useState(false)
-  const title = TITLES[pathname] ?? "arr.tashif.codes"
+  const title = NAV_TITLES[pathname] ?? "arr.tashif.codes"
+
+  useEffect(() => {
+    let cancelled = false
+    const timer = window.setTimeout(() => {
+      if (cancelled) return
+      for (const item of NAV) {
+        void router.preloadRoute({ to: item.href as never }).catch(() => {})
+      }
+    }, 100)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
+  }, [router])
 
   function warm(href: string) {
     if (href === "/") {
@@ -150,7 +140,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <nav className="flex w-full flex-1 flex-col items-center gap-1 xl:items-stretch" aria-label="Primary">
           {NAV.map((item) => {
-            const active = isActive(pathname, item.href)
+            const active = isActiveNav(pathname, item.href)
             const Icon = item.icon
             return (
               <Link
@@ -213,43 +203,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </main>
       </div>
 
-      {/* mobile floating navigation bar */}
-      <nav
-        aria-label="Primary"
-        className="m3-bottom-nav fixed bottom-[calc(12px+var(--safe-bottom))] left-1/2 z-50 w-[min(360px,calc(100vw-24px))] -translate-x-1/2 md:hidden"
-      >
-        <div className="grid h-[72px] grid-cols-4 items-center gap-1 rounded-[calc(var(--shape-xl))] border border-white/10 bg-[color-mix(in_srgb,var(--md-primary)_8%,var(--md-surface-container-high))] px-2 shadow-[0_10px_30px_rgb(0_0_0/0.5)]">
-          {NAV.map((item) => {
-            const active = isActive(pathname, item.href)
-            const Icon = item.icon
-            return (
-              <Link
-                key={item.href}
-                to={item.href}
-                aria-current={active ? "page" : undefined}
-                onPointerEnter={() => warm(item.href)}
-                onFocus={() => warm(item.href)}
-                onPointerDown={() => warm(item.href)}
-                onTouchStart={() => warm(item.href)}
-                className={cn(
-                  "m3-state flex h-14 flex-col items-center justify-center gap-1 rounded-[var(--shape-lg)] px-1 text-[0.68rem] font-semibold leading-none transition-colors duration-200",
-                  active ? "text-foreground" : "text-muted-foreground",
-                )}
-              >
-                <span
-                  className={cn(
-                    "grid h-8 w-16 place-items-center rounded-full transition-colors duration-200",
-                    active && "bg-secondary text-secondary-foreground",
-                  )}
-                >
-                  <Icon className="size-[22px]" />
-                </span>
-                <span>{item.short}</span>
-              </Link>
-            )
-          })}
-        </div>
-      </nav>
+      <MobileNav pathname={pathname} warm={warm} />
 
       <AppearanceDialog open={appearanceOpen} onOpenChange={setAppearanceOpen} />
     </div>

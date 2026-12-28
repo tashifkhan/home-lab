@@ -1,4 +1,4 @@
-export const MODES = ["system", "light", "dark"] as const
+export const MODES = ["system", "light", "dark", "amoled"] as const
 export type Mode = (typeof MODES)[number]
 
 export const THEMES = [
@@ -28,6 +28,9 @@ const MODE_KEY = "arr-md-mode"
 const SHAPE_KEY = "arr-md-shape"
 const SCALE_KEY = "arr-md-shape-scale"
 const MOTION_KEY = "arr-md-motion"
+const NAV_FLOATING_KEY = "arr-md-nav-floating"
+const NAV_LABELS_KEY = "arr-md-nav-labels"
+const NAV_FROSTED_KEY = "arr-md-nav-frosted"
 
 export const THEME_IDS = THEMES.map((t) => t.id) as string[]
 export const SHAPE_IDS = SHAPES.map((s) => s.id) as string[]
@@ -42,7 +45,7 @@ export function readTheme(): ThemeId {
 export function readMode(): Mode {
   try {
     const saved = localStorage.getItem(MODE_KEY)
-    if (saved === "light" || saved === "dark" || saved === "system") return saved
+    if (saved === "light" || saved === "dark" || saved === "system" || saved === "amoled") return saved
   } catch {}
   return "system"
 }
@@ -66,9 +69,27 @@ export function readMotion(): MotionPref {
   } catch {}
   return "full"
 }
+function readBool(key: string, fallback: boolean): boolean {
+  try {
+    const value = localStorage.getItem(key)
+    if (value === "true") return true
+    if (value === "false") return false
+  } catch {}
+  return fallback
+}
+export function readNavFloating(): boolean {
+  return readBool(NAV_FLOATING_KEY, true)
+}
+export function readNavLabels(): boolean {
+  return readBool(NAV_LABELS_KEY, true)
+}
+export function readNavFrosted(): boolean {
+  return readBool(NAV_FROSTED_KEY, false)
+}
 
 export function resolveMode(mode: Mode): "light" | "dark" {
-  if (mode === "light" || mode === "dark") return mode
+  if (mode === "light") return "light"
+  if (mode === "dark" || mode === "amoled") return "dark"
   return typeof matchMedia !== "undefined" && matchMedia("(prefers-color-scheme: dark)").matches
     ? "dark"
     : "light"
@@ -80,6 +101,9 @@ export function applyAppearance(options?: {
   shape?: ShapeId
   shapeScale?: number
   motion?: MotionPref
+  navFloating?: boolean
+  navLabels?: boolean
+  navFrosted?: boolean
   persist?: boolean
 }) {
   const root = document.documentElement
@@ -88,6 +112,9 @@ export function applyAppearance(options?: {
   const shape = options?.shape ?? readShape()
   const scale = options?.shapeScale ?? readShapeScale()
   const motion = options?.motion ?? readMotion()
+  const navFloating = options?.navFloating ?? readNavFloating()
+  const navLabels = options?.navLabels ?? readNavLabels()
+  const navFrosted = options?.navFrosted ?? readNavFrosted()
   const resolved = resolveMode(mode)
 
   root.dataset.theme = resolved
@@ -95,6 +122,10 @@ export function applyAppearance(options?: {
   root.dataset.mdTheme = theme
   root.dataset.mdShape = shape
   root.dataset.mdMotion = motion
+  root.dataset.mdAmoled = mode === "amoled" ? "true" : "off"
+  root.dataset.mdNavFloating = navFloating ? "on" : "off"
+  root.dataset.mdNavLabels = navLabels ? "on" : "off"
+  root.dataset.mdNavFrosted = navFrosted ? "on" : "off"
   root.style.setProperty("--shape-scale", String(scale))
 
   if (options?.persist) {
@@ -104,6 +135,9 @@ export function applyAppearance(options?: {
       if (options.shape) localStorage.setItem(SHAPE_KEY, shape)
       if (options.shapeScale != null) localStorage.setItem(SCALE_KEY, String(scale))
       if (options.motion) localStorage.setItem(MOTION_KEY, motion)
+      if (options.navFloating != null) localStorage.setItem(NAV_FLOATING_KEY, String(navFloating))
+      if (options.navLabels != null) localStorage.setItem(NAV_LABELS_KEY, String(navLabels))
+      if (options.navFrosted != null) localStorage.setItem(NAV_FROSTED_KEY, String(navFrosted))
     } catch {}
   }
 }
@@ -141,7 +175,19 @@ export function applyMotion(motion: MotionPref) {
   applyAppearance({ motion, persist: true })
   window.dispatchEvent(new Event("appearance-change"))
 }
+export function applyNavFloating(navFloating: boolean) {
+  applyAppearance({ navFloating, persist: true })
+  window.dispatchEvent(new Event("appearance-change"))
+}
+export function applyNavLabels(navLabels: boolean) {
+  applyAppearance({ navLabels, persist: true })
+  window.dispatchEvent(new Event("appearance-change"))
+}
+export function applyNavFrosted(navFrosted: boolean) {
+  applyAppearance({ navFrosted, persist: true })
+  window.dispatchEvent(new Event("appearance-change"))
+}
 
 export const BOOT = `(function(){try{var r=document.documentElement;var themes=${JSON.stringify(
   THEME_IDS,
-)};var shapes=${JSON.stringify(SHAPE_IDS)};var t=localStorage.getItem("${THEME_KEY}")||"amber";if(themes.indexOf(t)<0)t="amber";var m=localStorage.getItem("${MODE_KEY}")||"system";if(m!=="light"&&m!=="dark"&&m!=="system")m="system";var s=localStorage.getItem("${SHAPE_KEY}")||"soft";if(shapes.indexOf(s)<0)s="soft";var sc=Number(localStorage.getItem("${SCALE_KEY}"));if(!(sc>=0.5&&sc<=1.5))sc=1;var mo=localStorage.getItem("${MOTION_KEY}")==="reduce"?"reduce":"full";var resolved=m==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):m;r.dataset.theme=resolved;r.dataset.themePref=m;r.dataset.mdTheme=t;r.dataset.mdShape=s;r.dataset.mdMotion=mo;r.style.setProperty("--shape-scale",String(sc));}catch(e){document.documentElement.dataset.theme="dark";document.documentElement.dataset.mdTheme="amber";document.documentElement.dataset.mdShape="soft";}})();`
+)};var shapes=${JSON.stringify(SHAPE_IDS)};var t=localStorage.getItem("${THEME_KEY}")||"amber";if(themes.indexOf(t)<0)t="amber";var m=localStorage.getItem("${MODE_KEY}")||"system";if(m!=="light"&&m!=="dark"&&m!=="system"&&m!=="amoled")m="system";var s=localStorage.getItem("${SHAPE_KEY}")||"soft";if(shapes.indexOf(s)<0)s="soft";var sc=Number(localStorage.getItem("${SCALE_KEY}"));if(!(sc>=0.5&&sc<=1.5))sc=1;var mo=localStorage.getItem("${MOTION_KEY}")==="reduce"?"reduce":"full";var resolved=m==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):(m==="amoled"?"dark":m);function b(k,d){var v=localStorage.getItem(k);return v==="true"?true:v==="false"?false:d;}r.dataset.theme=resolved;r.dataset.themePref=m;r.dataset.mdTheme=t;r.dataset.mdShape=s;r.dataset.mdMotion=mo;r.dataset.mdAmoled=m==="amoled"?"true":"off";r.dataset.mdNavFloating=b("${NAV_FLOATING_KEY}",true)?"on":"off";r.dataset.mdNavLabels=b("${NAV_LABELS_KEY}",true)?"on":"off";r.dataset.mdNavFrosted=b("${NAV_FROSTED_KEY}",false)?"on":"off";r.style.setProperty("--shape-scale",String(sc));}catch(e){document.documentElement.dataset.theme="dark";document.documentElement.dataset.mdTheme="amber";document.documentElement.dataset.mdShape="soft";document.documentElement.dataset.mdAmoled="off";document.documentElement.dataset.mdNavFloating="on";document.documentElement.dataset.mdNavLabels="on";document.documentElement.dataset.mdNavFrosted="off";}})();`

@@ -67,6 +67,9 @@ class NotFound(unittest.TestCase):
         self.assertIn(".m3-loader__shape", styles)
         self.assertIn(".m3-linear-progress", styles)
         self.assertIn("m3-picker-dialog", styles)
+        self.assertIn("md-nav-frosted", styles)
+        self.assertIn("m3-nav-ripple", styles)
+        self.assertIn("m3-nav-motion--hop", styles)
         picker = (WEB / "src" / "components" / "app" / "appearance-dialog.tsx").read_text()
         self.assertIn("Color theme", picker)
         self.assertIn("Shape", picker)
@@ -74,6 +77,9 @@ class NotFound(unittest.TestCase):
         router = (WEB / "src" / "router.tsx").read_text()
         self.assertIn("defaultPendingComponent", router)
         self.assertIn("defaultErrorComponent", router)
+        self.assertIn("data-md-amoled", theme)
+        self.assertIn("amoled", (WEB / "src" / "lib" / "theme.ts").read_text())
+        self.assertIn("arr-md-nav-frosted", (WEB / "src" / "lib" / "theme.ts").read_text())
 
     def test_dashboard_api_requires_auth(self):
         self.assertEqual(self.client.get("/api/dashboard").status_code, 401)

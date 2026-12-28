@@ -1,11 +1,15 @@
 import { Link } from "@tanstack/react-router"
 import {
   CheckIcon,
+  ContrastIcon,
   MonitorIcon,
   MoonIcon,
   PaletteIcon,
+  PanelBottomIcon,
   ShapesIcon,
+  SparklesIcon,
   SunIcon,
+  TypeIcon,
   WavesIcon,
 } from "lucide-react"
 import {
@@ -43,11 +47,17 @@ export function AppearanceDialog({
     shape,
     shapeScale,
     motion,
+    navFloating,
+    navLabels,
+    navFrosted,
     setTheme,
     setMode,
     setShape,
     setShapeScale,
     setMotion,
+    setNavFloating,
+    setNavLabels,
+    setNavFrosted,
   } = useAppearance()
 
   return (
@@ -62,7 +72,7 @@ export function AppearanceDialog({
             <div>
               <DialogTitle className="m3-display text-[1.5rem] leading-tight">Appearance</DialogTitle>
               <DialogDescription className="mt-1 text-sm text-muted-foreground">
-                Color theme, shade, mode and shape.
+                Color theme, shade, mode and shape. AMOLED uses true-black surfaces.
               </DialogDescription>
             </div>
             <DialogClose
@@ -88,6 +98,7 @@ export function AppearanceDialog({
                 { value: "system", label: "System", icon: <MonitorIcon /> },
                 { value: "light", label: "Light", icon: <SunIcon /> },
                 { value: "dark", label: "Dark", icon: <MoonIcon /> },
+                { value: "amoled", label: "AMOLED", icon: <ContrastIcon /> },
               ]}
             />
           </section>
@@ -239,6 +250,50 @@ export function AppearanceDialog({
                   Reset
                 </button>
                 <span>Round</span>
+              </div>
+            </div>
+          </section>
+
+          <section className="mt-5" aria-labelledby="appearance-nav-label">
+            <div id="appearance-nav-label" className="m3-section-label">
+              Navigation bar
+            </div>
+            <div className="grid gap-2">
+              <div className="flex items-center justify-between gap-4 rounded-[var(--shape-lg)] border border-[var(--md-outline-variant)] bg-[var(--md-surface-container-low)] px-4 py-3">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 text-sm font-semibold">
+                    <PanelBottomIcon className="size-4 text-muted-foreground" />
+                    Floating navbar
+                  </div>
+                  <div className="mt-0.5 text-xs text-muted-foreground">
+                    Pill-shaped bar that floats over the page content.
+                  </div>
+                </div>
+                <Switch checked={navFloating} onCheckedChange={setNavFloating} aria-label="Floating navbar" />
+              </div>
+              <div className="flex items-center justify-between gap-4 rounded-[var(--shape-lg)] border border-[var(--md-outline-variant)] bg-[var(--md-surface-container-low)] px-4 py-3">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 text-sm font-semibold">
+                    <TypeIcon className="size-4 text-muted-foreground" />
+                    Tab titles
+                  </div>
+                  <div className="mt-0.5 text-xs text-muted-foreground">
+                    A title under every tab. Off, only the active tab shows its label.
+                  </div>
+                </div>
+                <Switch checked={navLabels} onCheckedChange={setNavLabels} aria-label="Tab titles" />
+              </div>
+              <div className="flex items-center justify-between gap-4 rounded-[var(--shape-lg)] border border-[var(--md-outline-variant)] bg-[var(--md-surface-container-low)] px-4 py-3">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 text-sm font-semibold">
+                    <SparklesIcon className="size-4 text-muted-foreground" />
+                    Frosted glass
+                  </div>
+                  <div className="mt-0.5 text-xs text-muted-foreground">
+                    Blurs and tints what scrolls behind the bar.
+                  </div>
+                </div>
+                <Switch checked={navFrosted} onCheckedChange={setNavFrosted} aria-label="Frosted glass" />
               </div>
             </div>
           </section>

@@ -34,7 +34,6 @@ export function getRouter() {
     defaultPendingMs: 150,
     defaultPendingMinMs: 200,
     defaultErrorComponent: RouteError,
-    defaultViewTransition: true,
     trailingSlash: "never",
   })
   return router
