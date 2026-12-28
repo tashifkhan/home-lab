@@ -5,7 +5,6 @@ import { TanStackRouterDevtools } from "@tanstack/react-router-devtools"
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
-import { NotFoundPage } from "@/components/app/not-found"
 import { BOOT, syncThemeColor } from "@/lib/theme"
 import { queryClient } from "@/lib/query"
 import appCss from "../styles.css?url"
@@ -33,7 +32,6 @@ export const Route = createRootRoute({
   }),
   shellComponent: RootDocument,
   component: RootComponent,
-  notFoundComponent: NotFoundPage,
 })
 
 function RootComponent() {

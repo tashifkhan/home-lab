@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SplatRouteImport } from './routes/$'
 import { Route as AnalyticsRouteImport } from './routes/analytics'
 import { Route as ComponentsRouteImport } from './routes/components'
 import { Route as GoRouteImport } from './routes/go'
@@ -19,6 +20,11 @@ import { Route as TailscaleRouteImport } from './routes/tailscale'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SplatRoute = SplatRouteImport.update({
+  id: '/$',
+  path: '/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AnalyticsRoute = AnalyticsRouteImport.update({
@@ -49,6 +55,7 @@ const TailscaleRoute = TailscaleRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/analytics': typeof AnalyticsRoute
   '/components': typeof ComponentsRoute
   '/go': typeof GoRoute
@@ -57,6 +64,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/analytics': typeof AnalyticsRoute
   '/components': typeof ComponentsRoute
   '/go': typeof GoRoute
@@ -66,6 +74,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/analytics': typeof AnalyticsRoute
   '/components': typeof ComponentsRoute
   '/go': typeof GoRoute
@@ -75,12 +84,14 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/analytics' | '/components' | '/go' | '/login' | '/tailscale'
+    '/' | '/$' | '/analytics' | '/components' | '/go' | '/login' | '/tailscale'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/analytics' | '/components' | '/go' | '/login' | '/tailscale'
+  to:
+    '/' | '/$' | '/analytics' | '/components' | '/go' | '/login' | '/tailscale'
   id:
     | '__root__'
     | '/'
+    | '/$'
     | '/analytics'
     | '/components'
     | '/go'
@@ -90,6 +101,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  SplatRoute: typeof SplatRoute
   AnalyticsRoute: typeof AnalyticsRoute
   ComponentsRoute: typeof ComponentsRoute
   GoRoute: typeof GoRoute
@@ -104,6 +116,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$': {
+      id: '/$'
+      path: '/$'
+      fullPath: '/$'
+      preLoaderRoute: typeof SplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/analytics': {
@@ -146,6 +165,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  SplatRoute: SplatRoute,
   AnalyticsRoute: AnalyticsRoute,
   ComponentsRoute: ComponentsRoute,
   GoRoute: GoRoute,
