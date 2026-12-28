@@ -43,9 +43,48 @@ function RootComponent() {
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {})
     }
+
+    // Recompile the page when a deploy replaces the stylesheet bundle.
+    let reloading = false
+    const currentCss = document.querySelector<HTMLLinkElement>('link[rel="stylesheet"]')
+    const currentHref = currentCss ? new URL(currentCss.href, location.href).pathname : ""
+    async function checkForNewBuild() {
+      if (reloading || document.visibilityState !== "visible" || !navigator.onLine || !currentHref) {
+        return
+      }
+      try {
+        const response = await fetch(`/login?__build=${Date.now()}`, {
+          headers: { Accept: "text/html" },
+          cache: "no-store",
+          credentials: "same-origin",
+        })
+        if (!response.ok) return
+        const html = await response.text()
+        const match = html.match(/\/assets\/styles-[A-Za-z0-9_-]+\.css/)
+        if (match && match[0] !== currentHref) {
+          reloading = true
+          window.location.reload()
+        }
+      } catch {
+        // offline or transient network error, try again later
+      }
+    }
+    const buildTimer = window.setInterval(() => {
+      if (document.visibilityState === "visible") void checkForNewBuild()
+    }, 180_000)
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") void checkForNewBuild()
+    }
+    document.addEventListener("visibilitychange", onVisibility)
+    window.addEventListener("focus", onVisibility)
+
     return () => {
       media.removeEventListener("change", syncThemeColor)
       window.removeEventListener("appearance-change", syncThemeColor)
+      window.clearInterval(buildTimer)
+      document.removeEventListener("visibilitychange", onVisibility)
+      window.removeEventListener("focus", onVisibility)
+      reloading = true
     }
   }, [])
   return (

@@ -1590,7 +1590,7 @@ function AnalyticsPage() {
                   </section>
 
                   <section id="explore" className="mt-3 flex flex-col gap-3 rounded-[var(--shape-xl)] bg-[var(--md-surface-container-low)] p-4">
-                    <Tabs value={tab} onValueChange={(value) => selectTab(value as TabName)} className="gap-0">
+                    <Tabs value={tab} onValueChange={(value) => selectTab(value as TabName)} className="m3-tab-scope gap-0">
                       <TabsList variant="line" className="m3-tab-list">
                         {TABS.map((name) => {
                           const Icon = TAB_ICONS[name]
@@ -1675,7 +1675,7 @@ function AnalyticsPage() {
                           return (
                             <Card
                               key={index}
-                              className="gap-3 rounded-[18px] border-0 bg-[var(--md-surface-container)] p-3.5 shadow-none"
+                              className="shrink-0 gap-3 rounded-[18px] border-0 bg-[var(--md-surface-container)] p-3.5 shadow-none"
                             >
                               <div className="flex flex-wrap items-baseline justify-between gap-2">
                                 {tableModel.cols

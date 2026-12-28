@@ -384,12 +384,16 @@
   [data-sonner-toaster][data-y-position="bottom"] { bottom: 24px !important; }
 }
 
-/* wrapping analytics tabs: every tab visible, no horizontal scroller */
-.m3-tab-list {
+/* analytics tabs: balanced grid when narrow, one row when there is room */
+.m3-tab-scope {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-start;
+  flex-direction: column;
+  width: 100%;
+  container-type: inline-size;
+}
+.m3-tab-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
   width: 100%;
   height: auto !important;
@@ -401,7 +405,8 @@
 .m3-tab {
   flex: none;
   height: 38px !important;
-  padding: 0 12px !important;
+  width: 100%;
+  padding: 0 10px !important;
   border: 0;
   border-radius: var(--shape-full) !important;
   background: transparent !important;
@@ -410,6 +415,7 @@
   font-weight: 600;
   line-height: 1;
   gap: 6px;
+  white-space: nowrap;
   transition: background-color 160ms ease, color 160ms ease;
 }
 .m3-tab::after {
@@ -422,6 +428,22 @@
 .m3-tab[data-active] {
   color: var(--md-on-secondary-container) !important;
   background: var(--md-secondary-container) !important;
+}
+@container (min-width: 560px) {
+  .m3-tab-list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@container (min-width: 830px) {
+  .m3-tab-list {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+  }
+  .m3-tab {
+    flex: 0 0 auto;
+    width: auto;
+  }
 }
 
 /* ── floating Material 3 navigation bar (mobile) ─────────────── */
