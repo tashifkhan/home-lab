@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import {
+  applyAmoled,
   applyColorMode,
   applyColorTheme,
   applyMotion,
@@ -8,6 +9,7 @@ import {
   applyNavLabels,
   applyShape,
   applyShapeScale,
+  readAmoled,
   readMode,
   readMotion,
   readNavFloating,
@@ -32,6 +34,7 @@ export function useAppearance() {
   const [navFloating, setNavFloatingState] = useState(() => readNavFloating())
   const [navLabels, setNavLabelsState] = useState(() => readNavLabels())
   const [navFrosted, setNavFrostedState] = useState(() => readNavFrosted())
+  const [amoled, setAmoledState] = useState(() => readAmoled())
 
   useEffect(() => {
     const sync = () => {
@@ -43,6 +46,7 @@ export function useAppearance() {
       setNavFloatingState(readNavFloating())
       setNavLabelsState(readNavLabels())
       setNavFrostedState(readNavFrosted())
+      setAmoledState(readAmoled())
     }
     sync()
     const media = matchMedia("(prefers-color-scheme: dark)")
@@ -50,7 +54,7 @@ export function useAppearance() {
       if (readMode() === "system") {
         const root = document.documentElement
         root.dataset.theme = resolveMode("system")
-        root.dataset.mdAmoled = "off"
+        root.dataset.mdAmoled = readAmoled() ? "true" : "off"
       }
     }
     const onStorage = (event: StorageEvent) => {
@@ -76,6 +80,7 @@ export function useAppearance() {
     navFloating,
     navLabels,
     navFrosted,
+    amoled,
     setTheme: (next: ThemeId) => {
       setThemeState(next)
       applyColorTheme(next)
@@ -107,6 +112,10 @@ export function useAppearance() {
     setNavFrosted: (next: boolean) => {
       setNavFrostedState(next)
       applyNavFrosted(next)
+    },
+    setAmoled: (next: boolean) => {
+      setAmoledState(next)
+      applyAmoled(next)
     },
   }
 }

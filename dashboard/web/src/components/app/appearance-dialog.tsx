@@ -50,6 +50,7 @@ export function AppearanceDialog({
     navFloating,
     navLabels,
     navFrosted,
+    amoled,
     setTheme,
     setMode,
     setShape,
@@ -58,6 +59,7 @@ export function AppearanceDialog({
     setNavFloating,
     setNavLabels,
     setNavFrosted,
+    setAmoled,
   } = useAppearance()
 
   return (
@@ -72,7 +74,7 @@ export function AppearanceDialog({
             <div>
               <DialogTitle className="m3-display text-[1.5rem] leading-tight">Appearance</DialogTitle>
               <DialogDescription className="mt-1 text-sm text-muted-foreground">
-                Color theme, shade, mode and shape. AMOLED uses true-black surfaces.
+                Color theme, shade, mode and shape.
               </DialogDescription>
             </div>
             <DialogClose
@@ -98,9 +100,20 @@ export function AppearanceDialog({
                 { value: "system", label: "System", icon: <MonitorIcon /> },
                 { value: "light", label: "Light", icon: <SunIcon /> },
                 { value: "dark", label: "Dark", icon: <MoonIcon /> },
-                { value: "amoled", label: "AMOLED", icon: <ContrastIcon /> },
               ]}
             />
+            <div className="mt-3 flex items-center justify-between gap-4 rounded-[var(--shape-lg)] border border-[var(--md-outline-variant)] bg-[var(--md-surface-container-low)] px-4 py-3">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 text-sm font-semibold">
+                  <ContrastIcon className="size-4 text-muted-foreground" />
+                  AMOLED dark
+                </div>
+                <div className="mt-0.5 text-xs text-muted-foreground">
+                  True-black surfaces in Dark mode, or when System is dark.
+                </div>
+              </div>
+              <Switch checked={amoled} onCheckedChange={setAmoled} aria-label="AMOLED dark" />
+            </div>
           </section>
 
           <section className="mt-5" aria-labelledby="appearance-theme-label">
