@@ -38,6 +38,27 @@
       : seconds >= 60
         ? Math.round(seconds / 60) + "m"
         : seconds + "s";
+  const temp = (v) =>
+    v == null || Number.isNaN(Number(v)) ? "—" : Number(v).toFixed(1) + " °C";
+  const SENSOR_NAMES = {
+    battery: "Battery",
+    "battery-gauge": "Battery gauge",
+    acpitz: "ACPI thermal",
+    coretemp: "CPU package",
+    k10temp: "CPU",
+    nvme: "NVMe drive",
+    iwlwifi_1: "Wi-Fi",
+    cpu_thermal: "CPU thermal",
+  };
+  const sensorName = (v) =>
+    SENSOR_NAMES[v] ||
+    String(v ?? "—")
+      .replace(/[_-]+/g, " ")
+      .replace(/\b\w/g, (c) => c.toUpperCase());
+  const sensorLocation = (v) =>
+    String(v ?? "—")
+      .replace(/^AppleSmartBattery gauge$/, "Smart battery gauge")
+      .replace(/^AppleSmartBattery$/, "Smart battery");
 
   const PATHS = {
     pause: '<line x1="8" y1="5" x2="8" y2="19"/><line x1="16" y1="5" x2="16" y2="19"/>',
@@ -456,16 +477,13 @@
       ],
       ["mount", "percent", "used", "free", "total"],
     ),
-    Sensors: keep(
-      [
-        ["sensor", "Sensor"],
-        ["label", "Location"],
-        ["current", "Current °C"],
-        ["high", "High °C"],
-        ["critical", "Critical °C"],
-      ],
-      ["sensor", "label", "current", "high", "critical"],
-    ),
+    Sensors: [
+      ["sensor", "Sensor", sensorName],
+      ["label", "Location", sensorLocation],
+      ["current", "Current", temp],
+      ["high", "High", temp],
+      ["critical", "Critical", temp],
+    ],
   };
   const kinds = {
     Projects: "project",
@@ -1117,13 +1135,20 @@
         "Select a container for range totals. CPU and RAM are live. Shared network namespaces may lack separate counters.",
       Requests: "Select a log for HTTP status counts. Proxy and gateway logs count each request once.",
       Network: "Select an interface to chart it. RX and TX totals are OS counters since interface startup.",
-      Sensors: "Temperature readings depend on host sensor support. Macs report battery temperature.",
+      Sensors: "Temperatures reported by this host. Macs expose battery sensors.",
       Storage: "Mounted filesystems can share the same physical space.",
     };
     $("hint").textContent = hints[tab] || "";
-    const cols = columns[tab].filter(
+    let cols = columns[tab].filter(
       ([k]) => k !== "stop" || (live.control && location.protocol === "https:"),
     );
+    if (tab === "Sensors") {
+      const hasHigh = rows.some((r) => r.high != null);
+      const hasCritical = rows.some((r) => r.critical != null);
+      cols = cols.filter(
+        ([k]) => (k !== "high" || hasHigh) && (k !== "critical" || hasCritical),
+      );
+    }
     const idx = tabs.indexOf(tab);
     const sortCols = cols.filter(
       ([k, , , wide]) => k !== "stop" && !(mobileQuery.matches && wide),
