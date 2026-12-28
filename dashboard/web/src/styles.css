@@ -446,6 +446,19 @@
   }
 }
 
+/* Both titles occupy the same cell so reversing a scroll reverses the transition. */
+.mobile-bar-title > span {
+  grid-area: 1 / 1;
+  transition: opacity 150ms ease, transform 210ms cubic-bezier(.2, 0, 0, 1);
+}
+.mobile-bar-title > [aria-hidden="true"] {
+  opacity: 0;
+  transform: translateY(-0.4em);
+}
+.mobile-bar-title > [aria-hidden="true"]:last-child {
+  transform: translateY(0.4em);
+}
+
 /* ── floating Material 3 navigation bar (mobile) ─────────────── */
 .m3-bottom-nav {
   position: fixed;

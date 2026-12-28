@@ -26,7 +26,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const barRef = useRef<HTMLElement>(null)
   const mainRef = useRef<HTMLElement>(null)
-  const [collapsedTitle, setCollapsedTitle] = useState("")
+  const [pageTitle, setPageTitle] = useState("")
+  const [collapsed, setCollapsed] = useState(false)
 
   useLayoutEffect(() => {
     const bar = barRef.current
@@ -40,11 +41,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       const heading = main?.querySelector("h1")
       const height = bar?.offsetHeight
       if (!heading || !height) {
-        setCollapsedTitle("")
+        setCollapsed(false)
         return
       }
+      setPageTitle(heading.textContent?.trim() ?? "")
       const update = (bottom: number) => {
-        setCollapsedTitle(bottom <= height ? heading.textContent?.trim() ?? "" : "")
+        setCollapsed(bottom <= height)
       }
       update(heading.getBoundingClientRect().bottom)
       observer = new IntersectionObserver(([entry]) => update(entry.boundingClientRect.bottom), {
@@ -181,8 +183,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               height={32}
               className="size-8 shrink-0 rounded-full object-cover"
             />
-            <span className="truncate text-[1.05rem] font-semibold tracking-[-0.01em]">
-              {collapsedTitle || "arr.tashif.codes"}
+            <span className="mobile-bar-title grid min-w-0 overflow-hidden text-[1.05rem] font-semibold tracking-[-0.01em]">
+              <span className="truncate" aria-hidden={collapsed}>arr.tashif.codes</span>
+              <span className="truncate" aria-hidden={!collapsed}>{pageTitle}</span>
             </span>
           </Link>
           <div className="ml-auto flex items-center gap-1">
