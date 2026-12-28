@@ -4,13 +4,11 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from .routers import analytics, auth, dashboard, go, health, tailscale
 from .services.analytics import sampler
-
-templates = Jinja2Templates(directory="templates")
+from .web import register_web_assets, shell_response
 
 
 @asynccontextmanager
@@ -31,6 +29,7 @@ def create_app() -> FastAPI:
     app.include_router(health.router)
     app.include_router(tailscale.router)
     app.include_router(analytics.router)
+    register_web_assets(app)
     # last: owns the /{slug} catch-all, so every other route matches first
     app.include_router(go.router)
 
@@ -39,11 +38,9 @@ def create_app() -> FastAPI:
         if (
             exc.status_code == 404
             and "text/html" in request.headers.get("accept", "")
-            and not request.url.path.startswith(("/api/", "/static/"))
+            and not request.url.path.startswith(("/api/", "/static/", "/assets/"))
         ):
-            return templates.TemplateResponse(
-                request, "404.html", {"path": request.url.path}, status_code=404
-            )
+            return shell_response(404)
         return JSONResponse(
             {"detail": exc.detail},
             status_code=exc.status_code,

@@ -6,16 +6,15 @@ from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse, RedirectResponse
-from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field, SecretStr, ValidationError
 
 from app.config import Settings, settings
 from app.deps.auth import verify_token
 from app.services.analytics import SAMPLE_ERRORS, latest, machines, remote, report
 from app.services.history import query
+from app.web import shell_response
 
 router = APIRouter()
-templates = Jinja2Templates(directory="templates")
 headers = {"Cache-Control": "no-store", "X-Frame-Options": "DENY"}
 attempts = defaultdict(deque)
 log = logging.getLogger(__name__)
@@ -43,7 +42,7 @@ def authorize(request):
 async def page(request: Request):
     if not verify_token(request.cookies.get("access_token")):
         return RedirectResponse("/login?next=/analytics", status_code=303)
-    return templates.TemplateResponse(request, "analytics.html", {}, headers=headers)
+    return shell_response()
 
 
 @router.get("/api/analytics")

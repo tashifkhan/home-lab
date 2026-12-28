@@ -305,7 +305,7 @@ class Routes(unittest.TestCase):
             self.client.post("/api/analytics/stop", json=self.payload).status_code, 401
         )
         self.client.cookies.set("access_token", create_token())
-        self.assertIn("analytics.js", self.client.get("/analytics").text)
+        self.assertIn("text/html", self.client.get("/analytics").headers["content-type"])
         settings.dashboard_password = "changeme"
         self.assertEqual(self.client.get("/api/analytics").status_code, 403)
 

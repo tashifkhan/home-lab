@@ -6,3 +6,7 @@ README.md
 .env*
 analytics.sqlite3*
 .analytics/
+web/node_modules
+web/dist
+web/.tanstack
+tests

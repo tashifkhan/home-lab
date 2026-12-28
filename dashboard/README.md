@@ -49,17 +49,23 @@ key or a key shadows a real route (`login`, `api`, `static`, …).
 
 ## Run
 
-```sh
-uv run main.py          # dev, :4200
-docker compose up -d    # prod
-```
-
-Styles are prebuilt, there is no Tailwind runtime in the browser. After changing
-Tailwind classes in `templates/` or `static/*.js`, rebuild `static/tw.css`:
+The UI is a TypeScript SPA built with TanStack Start, TanStack Router, TanStack
+Query, shadcn/ui (Base UI), Tailwind CSS v4 and the React Compiler. FastAPI
+serves the built shell and `/assets` alongside the JSON API.
 
 ```sh
-npx -y tailwindcss@3.4.17 -c tailwind/tailwind.config.js -i tailwind/input.css -o static/tw.css --minify
+cd web && bun install && bun run build   # build the SPA into web/dist/client
+cd .. && uv run main.py                  # dev, :4200
+docker compose up -d                     # prod (Dockerfile builds the SPA too)
 ```
+
+For UI development, run FastAPI on :4200 and `bun run dev` in `web/` (:3000
+proxies `/api`, `/login` and `/logout`). `bun run typecheck` checks the
+TypeScript, and `bun run build` regenerates `src/routeTree.gen.ts`.
+
+The appearance picker (palette icon) stores the selected Material color theme,
+shade, mode, shape preset, corner scale and motion preference in `localStorage`
+so the inline boot script applies them before first paint.
 
 Config comes from `.env` (see `.env.example`): dashboard password, JWT secret,
 and Tailscale OAuth credentials for the network page.

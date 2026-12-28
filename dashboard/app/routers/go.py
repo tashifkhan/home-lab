@@ -1,12 +1,11 @@
 from fastapi import APIRouter, Cookie, Request
 from fastapi.responses import JSONResponse, RedirectResponse
-from fastapi.templating import Jinja2Templates
 
 from app.data.services import get_shortcuts, resolve_shortcut
 from app.deps.auth import verify_token
+from app.web import shell_response
 
 router = APIRouter(tags=["shortcuts"])
-templates = Jinja2Templates(directory="templates")
 
 
 def _redirect(key: str, access_token: str | None):
@@ -23,25 +22,17 @@ def _redirect(key: str, access_token: str | None):
 
 def _not_found(request: Request, detail: str):
     if "text/html" in request.headers.get("accept", ""):
-        return templates.TemplateResponse(
-            request, "404.html", {"path": request.url.path}, status_code=404
-        )
+        return shell_response(404)
     return JSONResponse({"error": detail}, status_code=404)
 
 
 @router.get("/go")
 async def shortcut_index(
-    request: Request,
     access_token: str | None = Cookie(default=None),
 ):
     if not verify_token(access_token):
         return RedirectResponse("/login?next=/go", status_code=303)
-
-    return templates.TemplateResponse(
-        request,
-        "shortcuts.html",
-        {"shortcuts": get_shortcuts()},
-    )
+    return shell_response()
 
 
 @router.get("/api/shortcuts")

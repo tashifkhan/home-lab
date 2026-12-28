@@ -4,8 +4,12 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from app import create_app
+from app.config import settings
+from app.deps.auth import create_token
 
-STATIC = Path(__file__).resolve().parent.parent / "static"
+ROOT = Path(__file__).resolve().parent.parent
+STATIC = ROOT / "static"
+WEB = ROOT / "web"
 
 
 class NotFound(unittest.TestCase):
@@ -18,9 +22,7 @@ class NotFound(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 404)
         self.assertIn("text/html", response.headers["content-type"])
-        self.assertIn("Page not found", response.text)
-        self.assertIn("/missing-page", response.text)
-        self.assertIn("m3.css", response.text)
+        self.assertIn("<!doctype html>", response.text.lower())
 
     def test_browser_404_for_shortcut_and_nested_path(self):
         for path in ("/go/nope", "/some/deep/missing"):
@@ -29,8 +31,7 @@ class NotFound(unittest.TestCase):
             )
             self.assertEqual(response.status_code, 404, path)
             self.assertIn("text/html", response.headers["content-type"], path)
-            self.assertIn("Page not found", response.text, path)
-            self.assertIn(path, response.text, path)
+            self.assertIn("<!doctype html>", response.text.lower(), path)
 
     def test_json_404_preserved(self):
         response = self.client.get("/missing-page")
@@ -56,16 +57,71 @@ class NotFound(unittest.TestCase):
         self.assertNotIn("<link rel=\"stylesheet\"", html)
         self.assertNotIn("<script src=", html)
 
-    def test_loading_states_and_palette(self):
-        root = STATIC.parent
-        analytics = (root / "templates" / "analytics.html").read_text()
-        self.assertIn('id="anLoading"', analytics)
-        self.assertIn('id="detailLoading"', analytics)
-        self.assertIn("an-status__loader", analytics)
-        self.assertIn("m3-pill--loader", (root / "templates" / "index.html").read_text())
-        self.assertIn("m3-skeleton-row", (root / "templates" / "tailscale.html").read_text())
-        self.assertIn("m3-btn__loader", (root / "templates" / "login.html").read_text())
-        css = (STATIC / "m3.css").read_text()
-        for token in ("--md-secondary", "--md-tertiary", "--md-info", "--md-rose"):
-            self.assertIn(token, css)
-        self.assertIn(".m3-skeleton-row", css)
+    def test_theme_shape_and_loading_components(self):
+        theme = (WEB / "src" / "styles" / "theme.css").read_text()
+        for theme_id in ("amber", "blue", "teal", "green", "violet", "rose", "red"):
+            self.assertIn(f'html[data-md-theme="{theme_id}"]', theme)
+        for shape_id in ("soft", "rounded", "expressive", "sharp"):
+            self.assertIn(f'html[data-md-shape="{shape_id}"]', theme)
+        styles = (WEB / "src" / "styles.css").read_text()
+        self.assertIn(".m3-loader__shape", styles)
+        self.assertIn(".m3-linear-progress", styles)
+        self.assertIn("m3-picker-dialog", styles)
+        picker = (WEB / "src" / "components" / "app" / "appearance-dialog.tsx").read_text()
+        self.assertIn("Color theme", picker)
+        self.assertIn("Shape", picker)
+        self.assertIn("Corner scale", picker)
+        router = (WEB / "src" / "router.tsx").read_text()
+        self.assertIn("defaultPendingComponent", router)
+        self.assertIn("defaultErrorComponent", router)
+
+    def test_dashboard_api_requires_auth(self):
+        self.assertEqual(self.client.get("/api/dashboard").status_code, 401)
+        self.assertEqual(self.client.get("/api/shortcuts").status_code, 401)
+        self.assertEqual(self.client.get("/api/health").status_code, 401)
+
+    def test_dashboard_api_returns_sections(self):
+        self.client.cookies.set("access_token", create_token())
+        response = self.client.get("/api/dashboard")
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertGreater(body["total"], 0)
+        self.assertTrue(body["sections"])
+        self.assertIn("services", body["sections"][0])
+        self.assertIsInstance(body["pinned_folders"], list)
+
+    def test_login_api(self):
+        previous = settings.model_copy(deep=True)
+        self.addCleanup(lambda: settings.__dict__.update(previous.__dict__))
+        settings.dashboard_password = "test-password"
+
+        response = self.client.post(
+            "/api/login", json={"password": "wrong", "next": "/analytics"}
+        )
+        self.assertEqual(response.status_code, 401)
+        self.assertIn("Incorrect password", response.json()["error"])
+
+        response = self.client.post(
+            "/api/login", json={"password": "test-password", "next": "/analytics"}
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"ok": True, "next": "/analytics"})
+        self.assertIn("access_token", response.cookies)
+
+        # Open redirects stay on this site.
+        self.client.cookies.clear()
+        response = self.client.post(
+            "/api/login", json={"password": "test-password", "next": "//evil.test"}
+        )
+        self.assertEqual(response.json()["next"], "/")
+
+    def test_frontend_page_routes_serve_shell(self):
+        response = self.client.get("/login")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("text/html", response.headers["content-type"])
+        self.assertEqual(self.client.get("/", follow_redirects=False).status_code, 303)
+        self.client.cookies.set("access_token", create_token())
+        for path in ("/", "/analytics", "/tailscale", "/go", "/components"):
+            response = self.client.get(path)
+            self.assertEqual(response.status_code, 200, path)
+            self.assertIn("text/html", response.headers["content-type"], path)

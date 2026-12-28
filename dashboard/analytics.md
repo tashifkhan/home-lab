@@ -190,7 +190,7 @@ successful signal against a disposable process before enabling `control`.
 ## Checks and rollback
 
 Run `uv run python -m unittest discover -s tests -v` and
-`node --check static/analytics.js`. For a read-only rollback, set every
+`cd web && bun run typecheck && bun run build`. For a read-only rollback, set every
 `control` to false and restart the dashboard. Remove the forced key from the
 host to revoke access. Stop the optional service with
 `sudo systemctl disable --now arr-accounting.service`. Keep the data volume

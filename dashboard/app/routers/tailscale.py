@@ -1,72 +1,22 @@
 import asyncio
 
 from fastapi import APIRouter, Cookie, Request
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
-from fastapi.templating import Jinja2Templates
+from fastapi.responses import JSONResponse, RedirectResponse
 
 from app.config import settings
 from app.deps.auth import verify_token
 from app.services.battery import get_batteries
 from app.services.tailscale import _DEVICE_CACHE_TTL, get_devices
+from app.web import shell_response
 
 router = APIRouter(tags=["tailscale"])
-templates = Jinja2Templates(directory="templates")
 
 
 @router.get("/tailscale")
-async def tailscale_page(
-    request: Request,
-    access_token: str | None = Cookie(default=None),
-):
-    # Shell only, so the tab opens instantly; devices load from /tailscale/devices.
+async def tailscale_page(access_token: str | None = Cookie(default=None)):
     if not verify_token(access_token):
         return RedirectResponse("/login?next=/tailscale", status_code=303)
-    return templates.TemplateResponse(request, "tailscale.html", {})
-
-
-@router.get("/tailscale/devices")
-async def tailscale_devices(
-    request: Request,
-    access_token: str | None = Cookie(default=None),
-):
-    if not verify_token(access_token):
-        return HTMLResponse("", status_code=401)
-
-    fresh = request.query_params.get("fresh") in ("1", "true", "yes")
-    # Batteries are read fresh on page load (battery=1) and on manual refresh;
-    # the background poll takes the cached values.
-    fresh_battery = fresh or request.query_params.get("battery") in ("1", "true", "yes")
-
-    async def devices_or_error():
-        try:
-            devices, checked_at = await get_devices(force=fresh)
-            return devices, checked_at, None
-        except Exception as exc:
-            return [], None, str(exc)
-
-    (devices, checked_at, error), batteries = await asyncio.gather(
-        devices_or_error(), get_batteries(force=fresh_battery)
-    )
-    online_count = sum(1 for d in devices if d["online"])
-
-    return templates.TemplateResponse(
-        request,
-        "_devices.html",
-        {
-            "devices": devices,
-            "checked_at": checked_at,
-            "online_count": online_count,
-            "total": len(devices),
-            "cache_ttl": _DEVICE_CACHE_TTL,
-            "error": error,
-            "tailnet": settings.tailscale_tailnet,
-            "batteries": batteries,
-        },
-        headers={
-            "Cache-Control": "no-store",
-            "X-Refresh-After": str(_DEVICE_CACHE_TTL),
-        },
-    )
+    return shell_response()
 
 
 @router.get("/api/tailscale/raw")
@@ -103,27 +53,46 @@ async def tailscale_devices_api(
     access_token: str | None = Cookie(default=None),
 ):
     if not verify_token(access_token):
-        return JSONResponse(
-            {
-                "error": "unauthorized",
-            },
-            status_code=401,
-        )
+        return JSONResponse({"error": "unauthorized"}, status_code=401)
 
     fresh = request.query_params.get("fresh") in ("1", "true", "yes")
+    fresh_battery = fresh or request.query_params.get("battery") in ("1", "true", "yes")
 
-    try:
-        devices, checked_at = await get_devices(force=fresh)
-        return {
-            "devices": devices,
-            "checked_at": checked_at,
-            "cached_for": _DEVICE_CACHE_TTL,
-        }
+    async def devices_or_error():
+        try:
+            devices, checked_at = await get_devices(force=fresh)
+            return devices, checked_at, None
+        except Exception as exc:
+            return [], None, str(exc)
 
-    except Exception as exc:
+    (devices, checked_at, error), batteries = await asyncio.gather(
+        devices_or_error(), get_batteries(force=fresh_battery)
+    )
+    if error:
         return JSONResponse(
             {
-                "error": str(exc),
+                "error": error,
+                "tailnet": settings.tailscale_tailnet,
+                "devices": [],
+                "batteries": batteries,
+                "checked_at": None,
+                "online_count": 0,
+                "total": 0,
+                "cached_for": _DEVICE_CACHE_TTL,
             },
             status_code=502,
+            headers={"Cache-Control": "no-store"},
         )
+    online_count = sum(1 for d in devices if d["online"])
+    return JSONResponse(
+        {
+            "devices": devices,
+            "batteries": batteries,
+            "checked_at": checked_at,
+            "online_count": online_count,
+            "total": len(devices),
+            "cached_for": _DEVICE_CACHE_TTL,
+            "tailnet": settings.tailscale_tailnet,
+        },
+        headers={"Cache-Control": "no-store", "X-Refresh-After": str(_DEVICE_CACHE_TTL)},
+    )
