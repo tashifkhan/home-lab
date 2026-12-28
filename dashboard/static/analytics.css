@@ -1296,6 +1296,9 @@
   color: var(--soft);
   font: 600 12px/1 var(--mono);
 }
+.an-count__short {
+  display: none;
+}
 .explore__tools {
   display: flex;
   flex-wrap: wrap;
@@ -1671,9 +1674,16 @@
   }
   .explore__sort {
     display: block;
-    flex: 1 1 140px;
+    flex: 1 1 120px;
     width: auto;
+    min-width: 0;
     max-width: 170px;
+  }
+  .explore__tools .an-count__full {
+    display: none;
+  }
+  .explore__tools .an-count__short {
+    display: inline;
   }
   .explore__sort .an-select__label {
     display: none;

@@ -1187,7 +1187,16 @@
           : String(x).localeCompare(String(y), undefined, { numeric: true }))
       );
     });
-    $("count").textContent = visible.length + " of " + rows.length + " rows";
+    $("count").innerHTML =
+      '<span class="an-count__full">' +
+      visible.length +
+      " of " +
+      rows.length +
+      ' rows</span><span class="an-count__short">' +
+      visible.length +
+      " / " +
+      rows.length +
+      "</span>";
     const max = Math.max(1, ...visible.map((r) => Number(r[sort]) || 0));
     const head = cols
       .map(
