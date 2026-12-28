@@ -1,3 +1,4 @@
+import { pulse } from "@/lib/haptics"
 import { useEffect, useLayoutEffect, useRef } from "react"
 import { Link } from "@tanstack/react-router"
 import { NAV, isActiveNav, type NavMotion } from "@/lib/nav"
@@ -136,7 +137,10 @@ export function MobileNav({
     const end = (ev: PointerEvent) => {
       if (ev.pointerId !== pointerId) return
       cleanup()
-      if (ev.type === "pointerup" && dragged.current) target?.click()
+      if (ev.type === "pointerup" && dragged.current && target) {
+        if (!target.matches('[aria-current="page"]')) pulse("selection")
+        target.click()
+      }
     }
     function cleanup() {
       cleanupRef.current = null

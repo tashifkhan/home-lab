@@ -1,3 +1,4 @@
+import { pulse } from "@/lib/haptics"
 import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { createFileRoute } from "@tanstack/react-router"
@@ -57,6 +58,7 @@ function LoginPage() {
       })
       const body = (await response.json().catch(() => ({}))) as { error?: string; next?: string }
       if (!response.ok) {
+        pulse("error")
         setError(
           body.error ??
             (response.status === 429
@@ -68,6 +70,7 @@ function LoginPage() {
       }
       window.location.assign(body.next ?? next)
     } catch {
+      pulse("error")
       setError("Could not reach the dashboard. Check your connection and try again.")
       setBusy(false)
     }

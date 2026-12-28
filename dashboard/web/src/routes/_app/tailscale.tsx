@@ -1,3 +1,4 @@
+import { pulse } from "@/lib/haptics"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
@@ -114,8 +115,10 @@ function NetworkPage() {
         new Promise((resolve) => window.setTimeout(resolve, 700)),
       ])
       queryClient.setQueryData(["tailscale"], next)
+      pulse("success")
       toast.success("Devices updated")
     } catch (err) {
+      pulse("error")
       toast.error(err instanceof Error ? err.message : "Could not refresh devices")
       void devices.refetch()
     } finally {
@@ -127,6 +130,7 @@ function NetworkPage() {
     const ip = device.tailscale_ip
     if (ip === "—") return
     navigator.clipboard.writeText(ip).then(() => {
+      pulse("success")
       setCopied(ip)
       toast.success(`Copied ${ip}`)
       if (copyTimer.current) window.clearTimeout(copyTimer.current)

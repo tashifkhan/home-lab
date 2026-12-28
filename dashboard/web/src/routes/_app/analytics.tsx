@@ -1,3 +1,4 @@
+import { pulse } from "@/lib/haptics"
 import { getCoreRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table"
 import { DrainChart } from "@/components/app/drain-chart"
 import { useEffect, useMemo, useRef, useState } from "react"
@@ -814,10 +815,12 @@ function StopDialog({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       })
+      pulse("success")
       toast.success("Signal sent")
       onStopped()
       onClose()
     } catch (error) {
+      pulse("error")
       setDenied(error instanceof Error ? error.message : "Could not stop the process.")
     } finally {
       setStopping(false)

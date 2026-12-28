@@ -1,3 +1,4 @@
+import { pulse } from "@/lib/haptics"
 import { useRef } from "react"
 import { useRouter } from "@tanstack/react-router"
 import { NAV } from "@/lib/nav"
@@ -68,7 +69,10 @@ export function useTabSwipe(pathname: string) {
       const fast = distance / Math.max(1, event.timeStamp - swipe.start) > 0.5
       const next = NAV[index - Math.sign(dx)]
       const commit = next && distance > Math.abs(dy) * 1.5 && distance >= (fast ? 36 : 72)
-      if (commit) void router.navigate({ to: next.href })
+      if (commit) {
+        pulse("selection")
+        void router.navigate({ to: next.href })
+      }
       if (offset) {
         main.animate([{ translate: commit ? `${-Math.sign(dx) * 32}px` : offset }, { translate: "0px" }],
           { duration: 220, easing: "cubic-bezier(.2,.9,.2,1)" })
