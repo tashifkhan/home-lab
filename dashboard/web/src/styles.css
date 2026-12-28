@@ -452,13 +452,13 @@
   bottom: calc(12px + var(--safe-bottom));
   left: 50%;
   z-index: 50;
-  width: auto;
-  max-width: calc(100vw - 24px);
+  width: min(296px, calc(100vw - 24px));
   transform: translateX(-50%);
   transition: width 240ms var(--spring-default), bottom 240ms var(--spring-default),
     transform 240ms var(--spring-default);
 }
 .m3-nav-surface {
+  max-width: 100%;
   --nav-glow-center: light-dark(
     color-mix(in srgb, var(--md-primary) 20%, transparent),
     rgb(255 255 255 / 0.2)
@@ -473,7 +473,8 @@
   gap: 4px;
   width: auto;
   height: 64px;
-  padding: 0 8px;
+  padding: 0 6px;
+  justify-content: center;
   border-radius: var(--shape-full);
   border: 1.25px solid rgb(255 255 255 / 0.12);
   background: color-mix(in srgb, var(--md-primary) 8%, var(--md-surface-container-high));
@@ -521,9 +522,9 @@
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 0;
   height: 48px;
-  padding: 0 14px;
+  padding: 0 12px;
   border-radius: var(--shape-full);
   color: var(--md-on-surface-variant);
   font-size: 0.875rem;
@@ -536,7 +537,8 @@
   transition: color 180ms ease, padding 260ms var(--spring-default);
 }
 .m3-nav-item[aria-current="page"] {
-  padding: 0 18px;
+  gap: 8px;
+  padding: 0 16px;
   color: var(--md-on-secondary-container);
 }
 .m3-nav-icon {
@@ -680,6 +682,20 @@ html[data-md-nav-labels="on"] .m3-nav-label > span {
   25% { transform: rotate(-7deg) scale(1); }
   60% { transform: rotate(7deg) scale(1); }
   85% { transform: rotate(-3deg) scale(1); }
+}
+
+@media (max-width: 349px) {
+  .m3-nav-surface {
+    gap: 2px;
+    padding: 0 6px;
+  }
+  .m3-nav-item {
+    padding: 0 9px;
+  }
+  .m3-nav-item[aria-current="page"] {
+    gap: 6px;
+    padding: 0 12px;
+  }
 }
 
 /* frosted glass surface */
