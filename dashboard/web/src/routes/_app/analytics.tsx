@@ -1,3 +1,5 @@
+import { getCoreRowModel, getSortedRowModel, useReactTable } from "@tanstack/react-table"
+import { DrainChart } from "@/components/app/drain-chart"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query"
@@ -92,7 +94,7 @@ type TabName =
   | "Sensors"
 type Column = [key: string, label: string, format?: (value: any) => string, wide?: boolean]
 type Period = "1h" | "24h" | "7d"
-type MetricKey = "rx,tx" | "read,write" | "success,redirects,errors,failures" | "cpu" | "ram" | "battery"
+type MetricKey = "rx,tx" | "read,write" | "success,redirects,errors,failures" | "cpu" | "ram" | "battery" | "watts"
 type Scope = { kind: "host" | "interface" | "project" | "container" | "proxy"; name: string }
 
 const TABS: TabName[] = [
@@ -146,6 +148,7 @@ const TITLES: Record<string, string> = {
   cpu: "CPU",
   ram: "Memory",
   battery: "Battery charge",
+  watts: "Battery drain",
   rx: "Downloaded",
   tx: "Uploaded",
   read: "Disk read",
@@ -436,9 +439,9 @@ function FleetCard({
       onFocus={onFocusCard}
       className={cn(
         "m3-state flex min-w-0 shrink-0 snap-center snap-always flex-col gap-2.5 rounded-[var(--shape-xl)] border border-transparent bg-[var(--md-surface-container)] p-3.5 text-left text-foreground transition-all duration-300 outline-none focus-visible:ring-2 focus-visible:ring-ring/60",
-        expanded && !selected && "min-h-[166px] flex-[0_0_142px] md:min-h-[172px] md:flex-[0_0_184px]",
+        expanded && !selected && "min-h-[158px] flex-[0_0_178px] md:min-h-[172px] md:flex-[0_0_184px]",
         expanded && selected &&
-          "min-h-[172px] flex-[0_0_270px] border-primary/55 bg-secondary text-secondary-foreground md:flex-[0_0_clamp(280px,27vw,320px)]",
+          "min-h-[158px] flex-[0_0_min(270px,85%)] border-primary/55 bg-secondary text-secondary-foreground md:flex-[0_0_clamp(280px,27vw,320px)]",
         !expanded && "min-h-[172px] w-full",
         !expanded && selected && "border-primary bg-secondary text-secondary-foreground",
       )}
@@ -464,7 +467,6 @@ function FleetCard({
               )}
             />
             {h.online ? "Online" : "Unavailable"}
-            {cores ? ` · ${cores}` : ""}
           </span>
         </span>
       </span>
@@ -591,7 +593,9 @@ function UsageChart({
   const keys = metric.split(",")
   const http = keys[0] === "success"
   const resource = keys.length === 1
-  const format = resource ? pct : http ? fmt : bytes
+  const format = metric === "watts"
+    ? (value: number | null | undefined) => value == null ? "—" : `${fmt(value)} W`
+    : resource ? pct : http ? fmt : bytes
   const [active, setActive] = useState<number | null>(null)
   const { start, end, step, series, breakdown } = ledger
   const date = (t: number) =>
@@ -637,7 +641,7 @@ function UsageChart({
   const output = active != null && timeline[active] ? describe(timeline[active]) : sum == null || !hasData ? emptyText : describe(timeline.at(-1)!)
   const host = breakdown.find((row) => row.kind === "host")
   const data = live.data
-  const parts = [
+  const parts = resource ? (metric === "watts" ? ["Battery discharge only. Charging and full batteries show 0 W."] : []) : [
     `Host sampled ${age(host?.duration)}`,
     `Interfaces ${data?.uplinks?.join(", ") || "unavailable"}`,
     `Host peak ${host?.peak != null ? `${fmt((Number(host.peak) * 8) / 1e6)} Mbit/s` : "—"}`,
@@ -656,7 +660,7 @@ function UsageChart({
     <div className="mt-3.5">
       <div className="mb-2.5 flex flex-wrap items-end gap-x-5 gap-y-2.5">
         <div className="text-xs leading-tight text-muted-foreground">
-          {resource ? (keys[0] === "battery" ? "Average charge" : "Average of buckets") : http ? "Requests" : "Total transferred"}
+          {resource ? (keys[0] === "battery" ? "Average charge" : metric === "watts" ? "Average drain" : "Average") : http ? "Requests" : "Total transferred"}
           <b className="mt-1 block font-mono text-lg font-semibold leading-none text-foreground">
             {format(resource && readings.length ? (sum ?? 0) / readings.length : sum)}
           </b>
@@ -668,7 +672,7 @@ function UsageChart({
           >
             {TITLES[keys[0]]} · highest bucket
             <b className="mt-1 block font-mono text-lg font-semibold leading-none text-foreground">
-              {pct(readings.length ? Math.max(...readings) : null)}
+              {format(readings.length ? Math.max(...readings) : null)}
             </b>
           </span>
         ) : (
@@ -703,7 +707,13 @@ function UsageChart({
         ) : null}
       </div>
 
-      {hasData ? (
+      {hasData && metric === "watts" && readings.every(value => value === 0) ? (
+        <div className="grid h-36 place-items-center rounded-[var(--shape-lg)] bg-[var(--md-surface-container)] text-sm">
+          No battery drain recorded in this period
+        </div>
+      ) : hasData && metric === "watts" ? (
+        <DrainChart points={timeline} onFocus={setActive} />
+      ) : hasData ? (
         <div
           role="group"
           aria-label="Time buckets"
@@ -950,7 +960,7 @@ function AnalyticsPage() {
     return () => document.removeEventListener("visibilitychange", onVisible)
   }, [paused, target, selected, reportQuery, historyQuery])
 
-  const detailLoading = !!machineChoice && live?.selected !== machineChoice
+  const detailLoading = reportQuery.isFetching && !!machineChoice && live?.selected !== machineChoice
   const initialLoading = reportQuery.isPending && !live
   const problem =
     (reportQuery.isError && (reportQuery.error as Error).message) ||
@@ -1029,7 +1039,7 @@ function AnalyticsPage() {
         Math.min(maxScroll, card.offsetLeft - (container.clientWidth - card.offsetWidth) / 2),
       )
       if (Math.abs(container.scrollLeft - targetLeft) <= 1) return
-      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches
+      const reduce = document.documentElement.dataset.mdMotion === "reduce" || matchMedia("(prefers-reduced-motion: reduce)").matches
       container.scrollTo({ left: targetLeft, behavior: smooth && !reduce ? "smooth" : "auto" })
     }
     const frame = requestAnimationFrame(() => move(false))
@@ -1088,7 +1098,7 @@ function AnalyticsPage() {
     }
   }, [data, ledger?.breakdown, tab])
 
-  const tableModel = useMemo(() => {
+  const tableConfig = useMemo(() => {
     let cols = COLUMNS[tab].filter(
       ([key]) => key !== "stop" || (live?.control && location.protocol === "https:"),
     )
@@ -1112,22 +1122,29 @@ function AnalyticsPage() {
           .includes(clean),
       ),
     )
-    visible.sort((a, b) => {
-      const x = a[nextSort]
-      const y = b[nextSort]
-      if (x == null || y == null) return Number(x == null) - Number(y == null)
-      const cmp =
-        typeof x === "number" && typeof y === "number"
-          ? x - y
-          : String(x).localeCompare(String(y), undefined, { numeric: true })
-      return (desc ? -1 : 1) * cmp
-    })
-    const max = Math.max(1, ...visible.map((row) => Number(row[nextSort]) || 0))
     const empty = clean
       ? ["No matches", "Try a shorter filter or clear the search."]
       : EMPTY_MESSAGES[tab]
-    return { cols, sortCols, nextSort, visible, max, empty }
-  }, [data, live?.control, rows, tab, sort, desc, filter, isMobile])
+    const columns = sortCols.map(([key]) => ({
+      id: key,
+      accessorFn: (row: Row) => row[key] ?? undefined,
+      sortUndefined: "last" as const,
+      sortingFn: "alphanumeric" as const,
+    }))
+    return { cols, sortCols, nextSort, visible, columns, empty }
+  }, [live?.control, rows, tab, sort, filter, isMobile])
+
+  const table = useReactTable({
+    data: tableConfig.visible,
+    columns: tableConfig.columns,
+    state: { sorting: [{ id: tableConfig.nextSort, desc }] },
+    getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    autoResetPageIndex: false,
+  })
+  const visible = table.getRowModel().rows.map(row => row.original)
+  const max = Math.max(1, ...visible.map(row => Number(row[tableConfig.nextSort]) || 0))
+  const tableModel = { ...tableConfig, visible, max }
 
   useEffect(() => {
     if (tableModel && tableModel.nextSort !== sort) setSort(tableModel.nextSort)
@@ -1234,7 +1251,7 @@ function AnalyticsPage() {
 
   return (
     <>
-      {refreshing || detailLoading ? (
+      {detailLoading ? (
         <div className="fixed inset-x-0 top-[calc(var(--appbar-h)+var(--safe-top))] z-50 md:top-0">
           <div className="m3-linear-progress rounded-none" />
         </div>
@@ -1246,11 +1263,10 @@ function AnalyticsPage() {
             Analytics
           </h1>
           <span role="status" aria-live="polite" className="inline-flex items-center gap-1.5 text-[12.5px] leading-tight text-muted-foreground">
-            {stampLoading ? <MiniLoader /> : null}
             {stampText}
           </span>
         </div>
-        <div className="flex flex-wrap gap-2 max-[600px]:w-full max-[600px]:[&>button]:flex-1">
+        <div className="flex gap-2 max-[600px]:[&>button]:size-11 max-[600px]:[&>button]:p-0">
           <Button
             variant="outlined"
             aria-pressed={paused}
@@ -1258,11 +1274,11 @@ function AnalyticsPage() {
             onClick={togglePause}
           >
             {paused ? <PlayIcon /> : <PauseIcon />}
-            {paused ? "Resume" : "Pause"}
+            <span className="max-[600px]:hidden">{paused ? "Resume" : "Pause"}</span>
           </Button>
-          <Button variant="tonal" onClick={refreshNow} disabled={refreshing}>
+          <Button variant="tonal" aria-label="Refresh" onClick={refreshNow} disabled={refreshing}>
             {refreshing ? <MiniLoader /> : <RefreshCwIcon />}
-            Refresh
+            <span className="max-[600px]:hidden">Refresh</span>
           </Button>
         </div>
       </section>
@@ -1305,20 +1321,20 @@ function AnalyticsPage() {
                   {!fleetAll ? (
                     <>
                       <Button
-                        variant="outlined"
+                        variant="text"
                         size="icon"
                         aria-label="Previous machine"
                         onClick={() => stepMachine(-1)}
-                        className="size-11 rounded-[13px]"
+                        className="size-11 rounded-full"
                       >
                         <ChevronLeftIcon />
                       </Button>
                       <Button
-                        variant="outlined"
+                        variant="text"
                         size="icon"
                         aria-label="Next machine"
                         onClick={() => stepMachine(1)}
-                        className="size-11 rounded-[13px]"
+                        className="size-11 rounded-full"
                       >
                         <ChevronRightIcon />
                       </Button>
@@ -1357,7 +1373,7 @@ function AnalyticsPage() {
                     cards[next].focus({ preventScroll: true })
                     selectMachine(cards[next].dataset.host || "")
                   }}
-                  className="no-scrollbar -mx-1 flex snap-x snap-mandatory items-stretch gap-2 overflow-x-auto overscroll-x-contain px-1 py-2"
+                  className="no-scrollbar relative -mx-1 flex snap-x snap-mandatory items-stretch gap-2 overflow-x-auto overscroll-x-contain px-1 py-2"
                 >
                   {monitored.map((machine) => (
                     <FleetCard
@@ -1436,7 +1452,7 @@ function AnalyticsPage() {
           ) : null}
 
           {detailLoading ? (
-            <PageLoading label="Loading machine" className="min-h-[320px]" />
+            <div aria-busy="true" className="min-h-[320px]" />
           ) : (
             <>
               {data ? (
@@ -1448,15 +1464,13 @@ function AnalyticsPage() {
                     </span>
                     {[
                       data.system,
-                      `${data.times?.length ?? 0} cores`,
                       `Up ${age(data.at - data.boot)}`,
                       `Load ${(data.load || []).map(fmt).join(" / ")}`,
-                      ...(battery ? [`Battery ${pct(battery.percent)} · ${batteryState(battery)}`] : []),
                     ]
                       .filter(Boolean)
                       .map((bit, index) => (
                         <span key={`${bit}-${index}`} className="text-muted-foreground">
-                          · {bit}
+                          {bit}
                         </span>
                       ))}
                   </div>
@@ -1532,7 +1546,7 @@ function AnalyticsPage() {
               ) : null}
 
               {selected && historyQuery.isPending ? (
-                <PageLoading label="Loading history" className="min-h-[260px]" />
+                <div aria-busy="true" aria-label="Loading history" className="mt-3 min-h-[380px] rounded-[var(--shape-xl)] bg-[var(--md-surface-container-low)]" />
               ) : null}
 
               {selected && ledger ? (
@@ -1552,14 +1566,14 @@ function AnalyticsPage() {
                           </button>
                         ) : null}
                       </div>
-                      <div className="grid grid-cols-2 gap-2.5 md:w-auto">
+                      <div className="grid grid-cols-2 gap-2.5 max-[365px]:grid-cols-1 md:w-auto">
                         <M3Select
                           label="Metric"
                           value={metric}
                           onChange={(value) => {
                             const next = value as MetricKey
                             setMetric(next)
-                            if ((next === "cpu" || next === "ram" || next === "battery") && scope.kind !== "host") {
+                            if ((next === "cpu" || next === "ram" || next === "battery" || next === "watts") && scope.kind !== "host") {
                               setScope({ kind: "host", name: "" })
                             }
                           }}
@@ -1571,6 +1585,7 @@ function AnalyticsPage() {
                             { value: "cpu", label: "Host CPU" },
                             { value: "ram", label: "Host memory" },
                             { value: "battery", label: "Battery charge" },
+                            { value: "watts", label: "Battery drain" },
                           ]}
                         />
                         <M3Select
@@ -1636,7 +1651,7 @@ function AnalyticsPage() {
                           variant="outlined"
                           size="icon"
                           aria-label={desc ? "Sort descending" : "Sort ascending"}
-                          className="size-11 rounded-[13px] max-[700px]:order-3"
+                          className="size-11 rounded-full max-[700px]:order-3"
                           onClick={() => setDesc((value) => !value)}
                         >
                           {desc ? <ArrowDownIcon /> : <ArrowUpIcon />}

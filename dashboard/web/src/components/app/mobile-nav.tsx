@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from "react"
+import { useEffect, useRef } from "react"
 import { Link } from "@tanstack/react-router"
 import { NAV, isActiveNav, type NavMotion } from "@/lib/nav"
 import { cn } from "@/lib/utils"
@@ -50,64 +50,12 @@ export function MobileNav({
   warm: (href: string) => void
 }) {
   const surfaceRef = useRef<HTMLDivElement>(null)
-  const pillRef = useRef<HTMLSpanElement>(null)
-  const itemsRef = useRef<(HTMLAnchorElement | null)[]>([])
-  const lastIndexRef = useRef(0)
-  const measuredRef = useRef(false)
   const pressRef = useRef<PressState | null>(null)
   const cleanupRef = useRef<(() => void) | null>(null)
   const activeIndex = Math.max(
     0,
     NAV.findIndex((item) => isActiveNav(pathname, item.href)),
   )
-
-  function measure(instant: boolean) {
-    const surface = surfaceRef.current
-    const pill = pillRef.current
-    const item = itemsRef.current[activeIndex]
-    if (!surface || !pill || !item) return
-    const sr = surface.getBoundingClientRect()
-    const ir = item.getBoundingClientRect()
-    const dir =
-      activeIndex > lastIndexRef.current
-        ? "right"
-        : activeIndex < lastIndexRef.current
-          ? "left"
-          : pill.dataset.dir || "right"
-    lastIndexRef.current = activeIndex
-    if (instant) pill.style.transition = "none"
-    pill.dataset.dir = dir
-    pill.style.left = `${ir.left - sr.left}px`
-    pill.style.right = `${sr.right - ir.right}px`
-    pill.style.opacity = "1"
-    if (instant) {
-      void pill.offsetWidth
-      pill.style.transition = ""
-    }
-  }
-
-  useLayoutEffect(() => {
-    if (!measuredRef.current) {
-      measuredRef.current = true
-      measure(true)
-    } else {
-      measure(false)
-    }
-  }, [activeIndex])
-
-  useEffect(() => {
-    const surface = surfaceRef.current
-    if (!surface) return
-    const observer = new ResizeObserver(() => measure(false))
-    observer.observe(surface)
-    const onResize = () => measure(true)
-    window.addEventListener("resize", onResize)
-    if (document.fonts?.ready) void document.fonts.ready.then(onResize).catch(() => {})
-    return () => {
-      observer.disconnect()
-      window.removeEventListener("resize", onResize)
-    }
-  }, [activeIndex])
 
   useEffect(() => {
     return () => {
@@ -178,16 +126,22 @@ export function MobileNav({
   return (
     <nav aria-label="Primary" className="m3-bottom-nav md:hidden">
       <div ref={surfaceRef} className="m3-nav-surface" onPointerDown={onPointerDown}>
-        <span ref={pillRef} className="m3-nav-indicator" aria-hidden="true" data-dir="right" />
+        <span
+          className="m3-nav-indicator"
+          aria-hidden="true"
+          style={{
+            left: `calc(var(--nav-inset) + ${activeIndex} * var(--nav-step))`,
+            right: `calc(var(--nav-inset) + ${NAV.length - 1 - activeIndex} * var(--nav-step))`,
+          }}
+        />
         {NAV.map((item, index) => {
           const active = index === activeIndex
           const Icon = item.icon
           return (
             <Link
               key={item.href}
-              ref={(node) => {
-                itemsRef.current[index] = node
-              }}
+              aria-label={item.label}
+              activeOptions={{ exact: true }}
               to={item.href}
               aria-current={active ? "page" : undefined}
               onPointerEnter={() => warm(item.href)}

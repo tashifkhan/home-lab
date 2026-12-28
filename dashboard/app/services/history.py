@@ -36,6 +36,9 @@ def database():
     db.execute("""CREATE TABLE IF NOT EXISTS battery (
         host TEXT, minute INTEGER, percent_sum REAL, samples INTEGER,
         PRIMARY KEY(host, minute)) WITHOUT ROWID""")
+    db.execute("""CREATE TABLE IF NOT EXISTS drain (
+        host TEXT, minute INTEGER, watts_sum REAL, samples INTEGER,
+        PRIMARY KEY(host, minute)) WITHOUT ROWID""")
     return db
 
 
@@ -130,7 +133,16 @@ def record(host, data, prev):
                 percent_sum=percent_sum+excluded.percent_sum, samples=samples+1""",
                 (host, minute, float(percent)),
             )
+        watts = battery.get("watts") if isinstance(battery, dict) else None
+        if type(watts) in (int, float) and 0 <= watts < 1000:
+            db.execute(
+                """INSERT INTO drain VALUES (?,?,?,1)
+                ON CONFLICT(host,minute) DO UPDATE SET
+                watts_sum=watts_sum+excluded.watts_sum, samples=samples+1""",
+                (host, minute, watts),
+            )
         if now % 3600 < 15:
+            db.execute("DELETE FROM drain WHERE host=? AND minute<?", (host, now - 8 * 86400))
             db.execute(
                 "DELETE FROM resources WHERE host=? AND minute<?",
                 (host, now - 8 * 86400),
@@ -214,7 +226,14 @@ def query(host, period, kind, name):
                     (host, start),
                 )
             }
+            drain = dict(db.execute(
+                f"""SELECT minute/{step}*{step}, sum(watts_sum)/sum(samples)
+                    FROM drain WHERE host=? AND minute>=? GROUP BY 1""",
+                (host, start),
+            ))
             for row in series:
+                if row["at"] in drain:
+                    row["watts"] = round(drain[row["at"]], 2)
                 row.update(resources.get(row["at"], {}))
                 if row["at"] in battery:
                     row["battery"] = round(battery[row["at"]], 1)

@@ -1,0 +1,27 @@
+name: Dashboard
+on:
+  push:
+    paths: ['dashboard/**', '.github/workflows/dashboard.yml']
+  pull_request:
+    paths: ['dashboard/**', '.github/workflows/dashboard.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dashboard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - uses: astral-sh/setup-uv@v6
+      - run: cd web && bun install --frozen-lockfile && bun run build && bun run typecheck
+      - run: uv run --frozen python -m unittest discover -s tests
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-client
+          path: dashboard/web/dist/client
+          if-no-files-found: error

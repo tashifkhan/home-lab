@@ -12,7 +12,7 @@ from unittest.mock import AsyncMock, patch
 from fastapi.testclient import TestClient
 
 from agents.accounting import gateway_counts, scan
-from agents.monitor import authorize, battery_temperatures, ps, send
+from agents.monitor import linux_drain, mac_battery, authorize, battery_temperatures, ps, send
 from app import create_app
 from app.config import Machine, settings
 from app.deps.auth import create_token
@@ -62,6 +62,21 @@ def sample(t, n):
 
 
 class Counters(unittest.TestCase):
+    def test_power(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bat = Path(tmp) / "BAT1"
+            bat.mkdir()
+            (bat / "status").write_text("Discharging")
+            self.assertIsNone(linux_drain(Path(tmp)))
+            (bat / "current_now").write_text("1250000")
+            (bat / "voltage_now").write_text("12000000")
+            self.assertEqual(linux_drain(Path(tmp)), 15)
+            (bat / "status").write_text("Full")
+            self.assertEqual(linux_drain(Path(tmp)), 0)
+        props = {"InstantAmperage": 2**64 - 1250, "Voltage": 12000}
+        with patch("subprocess.check_output"), patch("plistlib.loads", return_value=[props]):
+            self.assertEqual(mac_battery()["watts"], 15)
+
     def test_accounting(self):
         with (
             tempfile.TemporaryDirectory() as tmp,
@@ -71,6 +86,8 @@ class Counters(unittest.TestCase):
             self.assertEqual(derive(b, a)["bytes_recv"], 1)
             self.assertEqual(derive(b, a)["battery"], 80.0)
             self.assertEqual(b["accounting"]["containers"][0]["cpu"], 10)
+            b["battery"]["watts"] = 8
+            c["battery"]["watts"] = 0
             record("lab", b, a)
             record("lab", c, b)
             record("lab", sample(130, 1), c)
@@ -79,6 +96,7 @@ class Counters(unittest.TestCase):
                 return sum(p[key] for p in query("lab", "1h", kind, name)["series"])
 
             self.assertEqual(total("host", "", "cpu"), 50)
+            self.assertEqual(total("host", "", "watts"), 4)
             self.assertEqual(query("lab", "1h", "host", "")["series"][0]["battery"], 80.0)
             self.assertEqual(total("host", "", "rx"), 13)
             self.assertEqual(total("host", "", "tx"), 26)

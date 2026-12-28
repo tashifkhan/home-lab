@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import {
@@ -28,10 +29,18 @@ export const Route = createFileRoute("/login")({
 function LoginPage() {
   const search = Route.useSearch()
   const next = search.next ?? "/"
+  const options = useQuery({
+    queryKey: ["login-options"],
+    queryFn: async () => (await fetch("/api/login/options")).json() as Promise<{ google: boolean }>,
+    retry: false,
+  })
   const [password, setPassword] = useState("")
   const [show, setShow] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState("")
+  const [error, setError] = useState(() =>
+    typeof window !== "undefined" && new URLSearchParams(window.location.search).get("sso") === "failed"
+      ? "Google sign-in failed. Check the account or use your dashboard password." : "",
+  )
   const [appearanceOpen, setAppearanceOpen] = useState(false)
 
   async function submit(event: React.FormEvent) {
@@ -97,7 +106,7 @@ function LoginPage() {
             Sign in to <span className="text-primary">arr.tashif</span>.codes
           </h1>
           <p className="mb-7 mt-2 text-sm leading-relaxed text-muted-foreground">
-            This dashboard is only reachable on your tailnet. Enter the password to continue.
+            Sign in to view your machines and services.
           </p>
 
           {error ? (
@@ -110,6 +119,12 @@ function LoginPage() {
             </div>
           ) : null}
 
+          {options.data?.google && (
+            <Button variant="outlined" className="mb-5 w-full"
+              onClick={() => window.location.assign(`/auth/google?next=${encodeURIComponent(next)}`)}>
+              Continue with Google
+            </Button>
+          )}
           <form onSubmit={submit} className="flex flex-col gap-6">
             <TextField
               id="password"

@@ -452,12 +452,16 @@
   bottom: calc(12px + var(--safe-bottom));
   left: 50%;
   z-index: 50;
-  width: min(296px, calc(100vw - 24px));
+  width: min(322px, calc(100vw - 16px));
   transform: translateX(-50%);
   transition: width 240ms var(--spring-default), bottom 240ms var(--spring-default),
     transform 240ms var(--spring-default);
 }
 .m3-nav-surface {
+  /* Three compact targets and the selected tab share the remaining width. */
+  --nav-inset: 7px;
+  --nav-target: clamp(44px, calc((100vw - 176px) / 3), 52px);
+  --nav-step: calc(var(--nav-target) + 4px);
   max-width: 100%;
   --nav-glow-center: light-dark(
     color-mix(in srgb, var(--md-primary) 20%, transparent),
@@ -473,7 +477,7 @@
   gap: 4px;
   width: auto;
   height: 64px;
-  padding: 0 6px;
+  padding: 0 var(--nav-inset);
   justify-content: center;
   border-radius: var(--shape-full);
   border: 1.25px solid rgb(255 255 255 / 0.12);
@@ -491,40 +495,31 @@
     box-shadow: 0 10px 30px color-mix(in srgb, var(--md-primary) 28%, transparent);
   }
 }
+html[data-md-nav-labels="on"] .m3-nav-surface,
+html[data-md-nav-floating="off"] .m3-nav-surface {
+  --nav-step: calc((100% - 2 * var(--nav-inset) + 4px) / 4);
+}
 .m3-nav-indicator {
   position: absolute;
-  top: 8px;
-  bottom: 8px;
-  left: 0;
-  right: 0;
-  z-index: 0;
+  top: 50%;
+  height: 48px;
+  transform: translateY(-50%);
   border-radius: var(--shape-full);
-  background: color-mix(in srgb, var(--md-secondary-container) 82%, transparent);
-  opacity: 0;
+  background: var(--md-secondary-container);
   pointer-events: none;
-  transition: left 360ms cubic-bezier(0.2, 0.85, 0.25, 1),
-    right 360ms cubic-bezier(0.2, 0.85, 0.25, 1), opacity 180ms ease;
-}
-.m3-nav-indicator[data-dir="right"] {
-  transition-duration: 360ms, 220ms, 180ms;
-  transition-timing-function: cubic-bezier(0.18, 0.82, 0.25, 1),
-    cubic-bezier(0.2, 0.95, 0.25, 1), ease;
-}
-.m3-nav-indicator[data-dir="left"] {
-  transition-duration: 220ms, 360ms, 180ms;
-  transition-timing-function: cubic-bezier(0.2, 0.95, 0.25, 1),
-    cubic-bezier(0.18, 0.82, 0.25, 1), ease;
+  transition: left 300ms var(--spring-default), right 300ms var(--spring-default);
 }
 .m3-nav-item {
   position: relative;
   z-index: 1;
   display: flex;
-  flex: 0 0 auto;
+  flex: 0 0 var(--nav-target);
+  min-width: 0;
   align-items: center;
   justify-content: center;
   gap: 0;
   height: 48px;
-  padding: 0 12px;
+  padding: 0;
   border-radius: var(--shape-full);
   color: var(--md-on-surface-variant);
   font-size: 0.875rem;
@@ -534,11 +529,11 @@
   text-decoration: none;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
-  transition: color 180ms ease, padding 260ms var(--spring-default);
+  transition: color 180ms ease, flex-grow 300ms var(--spring-default);
 }
 .m3-nav-item[aria-current="page"] {
   gap: 8px;
-  padding: 0 16px;
+  flex-grow: 1;
   color: var(--md-on-secondary-container);
 }
 .m3-nav-icon {
@@ -558,6 +553,7 @@
   transform: scale(1);
 }
 .m3-nav-label {
+  min-width: 0;
   display: grid;
   grid-template-columns: 0fr;
   opacity: 0;
@@ -684,20 +680,6 @@ html[data-md-nav-labels="on"] .m3-nav-label > span {
   85% { transform: rotate(-3deg) scale(1); }
 }
 
-@media (max-width: 349px) {
-  .m3-nav-surface {
-    gap: 2px;
-    padding: 0 6px;
-  }
-  .m3-nav-item {
-    padding: 0 9px;
-  }
-  .m3-nav-item[aria-current="page"] {
-    gap: 6px;
-    padding: 0 12px;
-  }
-}
-
 /* frosted glass surface */
 html[data-md-nav-frosted="on"] .m3-nav-surface {
   background: linear-gradient(
@@ -741,6 +723,7 @@ html[data-md-nav-floating="off"] .m3-bottom-nav {
   padding-bottom: var(--safe-bottom);
 }
 html[data-md-nav-floating="off"] .m3-nav-surface {
+  --nav-inset: 12px;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   width: 100%;
@@ -787,8 +770,7 @@ html[data-md-nav-floating="off"] .m3-nav-label > span {
   text-overflow: ellipsis;
 }
 html[data-md-nav-floating="off"] .m3-nav-indicator {
-  top: 10px;
-  bottom: 10px;
+  height: 56px;
 }
 html[data-md-nav-floating="off"][data-md-nav-frosted="on"] .m3-nav-surface {
   background: linear-gradient(

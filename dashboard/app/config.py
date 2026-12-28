@@ -16,6 +16,10 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     jwt_expire_days: int = 30
 
+    google_client_id: str = ""
+    google_client_secret: str = ""
+    google_allowed_email: str = ""
+
     tailscale_client_id: str = ""
     tailscale_client_secret: str = ""
     tailscale_tailnet: str = "-"

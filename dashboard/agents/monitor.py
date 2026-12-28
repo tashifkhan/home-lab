@@ -101,6 +101,29 @@ def listeners():
     return ports, partial
 
 
+def linux_drain(root=Path("/sys/class/power_supply")):
+    watts = 0.0
+    batteries = list(root.glob("BAT*"))
+    if not batteries:
+        return None
+    for bat in batteries:
+        try:
+            status = (bat / "status").read_text().strip()
+            if status in ("Full", "Charging", "Not charging"):
+                continue
+            if status != "Discharging":
+                return None
+            if (bat / "power_now").exists():
+                watts += abs(int((bat / "power_now").read_text())) / 1e6
+            else:
+                current = int((bat / "current_now").read_text())
+                voltage = int((bat / "voltage_now").read_text())
+                watts += abs(current * voltage) / 1e12
+        except (OSError, ValueError):
+            return None
+    return round(watts, 2)
+
+
 def mac_battery():
     try:
         raw = subprocess.check_output(
@@ -120,6 +143,12 @@ def mac_battery():
             battery["percent"] = 100 * props["CurrentCapacity"] / props["MaxCapacity"]
         battery["power_plugged"] = props.get("ExternalConnected")
         battery["charging"] = props.get("IsCharging")
+        current = props.get("InstantAmperage", props.get("Amperage"))
+        if isinstance(current, int) and "voltage" in battery:
+            # IOKit sometimes serializes negative milliamps as uint64.
+            if current >= 2**63:
+                current -= 2**64
+            battery["watts"] = round(max(0, -current) * battery["voltage"] / 1000, 2)
         return battery
     except (
         OSError,
@@ -188,6 +217,8 @@ def snapshot():
     battery = power._asdict() if power else {}
     if sys.platform == "darwin":
         battery.update(mac_battery())
+    elif battery and sys.platform.startswith("linux"):
+        battery["watts"] = linux_drain()
     temps = getattr(ps, "sensors_temperatures", dict)()
     temperatures = [
         dict(sensor=k, **t._asdict())

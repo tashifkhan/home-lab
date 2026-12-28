@@ -131,3 +131,31 @@ class NotFound(unittest.TestCase):
             response = self.client.get(path)
             self.assertEqual(response.status_code, 200, path)
             self.assertIn("text/html", response.headers["content-type"], path)
+
+
+class GoogleLogin(unittest.TestCase):
+    def test_disabled(self):
+        client = TestClient(create_app())
+        self.assertEqual(client.get("/api/login/options").json(), {"google": False})
+        self.assertEqual(client.get("/auth/callback").status_code, 404)
+
+    def test_allowlist(self):
+        from unittest.mock import AsyncMock, patch
+
+        with patch.multiple(settings, google_client_id="test", google_client_secret="test",
+                            google_allowed_email="owner@example.org", jwt_secret="a" * 40,
+                            analytics_origin="https://testserver"):
+            app = create_app()
+            client = TestClient(app, base_url="https://testserver", follow_redirects=False)
+            self.assertTrue(client.get("/api/login/options").json()["google"])
+            self.assertEqual(client.get("/auth/callback").headers["location"], "/login?sso=failed")
+            for email, verified, allowed in [
+                ("owner@example.org", False, False),
+                ("other@example.org", True, False),
+                ("owner@example.org", True, True),
+            ]:
+                app.state.google.authorize_access_token = AsyncMock(return_value={
+                    "id_token": "test", "userinfo": {"email": email, "email_verified": verified},
+                })
+                response = client.get("/auth/callback")
+                self.assertEqual("access_token" in response.cookies, allowed)

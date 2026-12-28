@@ -11,7 +11,7 @@ RUN bun run build
 
 FROM python:3.12-slim
 
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+RUN pip install --no-cache-dir uv==0.14.0
 
 WORKDIR /app
 
@@ -26,4 +26,4 @@ ENV WEB_DIR=/app/web
 
 EXPOSE 4200
 
-CMD ["uv", "run", "python", "main.py"]
+CMD ["/app/.venv/bin/uvicorn", "main:app", "--host", "0.0.0.0", "--port", "4200"]

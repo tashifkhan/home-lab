@@ -16,6 +16,7 @@
     "@fontsource-variable/jetbrains-mono": "^5.2.8",
     "@fontsource-variable/roboto-flex": "^5.2.8",
     "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/charts": "^1.6.1",
     "@tanstack/react-query": "^5.101.0",
     "@tanstack/react-query-devtools": "^5.109.0",
     "@tanstack/react-router": "1.171.0",

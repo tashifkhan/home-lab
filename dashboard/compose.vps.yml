@@ -1,0 +1,13 @@
+services:
+  dashboard:
+    ports: !reset []
+    extra_hosts:
+      - "server.tashif.codes:host-gateway"
+    networks:
+      - default
+      - proxy
+
+networks:
+  proxy:
+    external: true
+    name: nginx-proxy-manager_nginxproxyman

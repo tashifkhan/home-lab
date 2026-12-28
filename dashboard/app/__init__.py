@@ -23,6 +23,7 @@ async def lifespan(app):
 
 def create_app() -> FastAPI:
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None)
+    auth.configure_sso(app)
     app.mount("/static", StaticFiles(directory="static"), name="static")
     app.include_router(auth.router)
     app.include_router(dashboard.router)
