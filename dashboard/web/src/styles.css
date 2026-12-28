@@ -460,6 +460,11 @@
 .m3-nav-surface {
   /* Three compact targets and the selected tab share the remaining width. */
   --nav-inset: 7px;
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   --nav-target: clamp(44px, calc((100vw - 176px) / 3), 52px);
   --nav-step: calc(var(--nav-target) + 4px);
   max-width: 100%;
@@ -507,7 +512,11 @@ html[data-md-nav-floating="off"] .m3-nav-surface {
   border-radius: var(--shape-full);
   background: var(--md-secondary-container);
   pointer-events: none;
-  transition: left 300ms var(--spring-default), right 300ms var(--spring-default);
+  /* Billi's leading edge arrives before the trailing edge springs back. */
+  transition: left 240ms cubic-bezier(.2,.9,.25,1), right 350ms cubic-bezier(.2,.85,.25,1);
+}
+.m3-nav-surface[data-direction="right"] .m3-nav-indicator {
+  transition-duration: 350ms, 240ms;
 }
 .m3-nav-item {
   position: relative;
@@ -529,7 +538,7 @@ html[data-md-nav-floating="off"] .m3-nav-surface {
   text-decoration: none;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
-  transition: color 180ms ease, flex-grow 300ms var(--spring-default);
+  transition: color 180ms ease, background-color 120ms ease, flex-grow 300ms var(--spring-default);
 }
 .m3-nav-item[aria-current="page"] {
   gap: 8px;
@@ -626,6 +635,18 @@ html[data-md-nav-labels="on"] .m3-nav-label > span {
     transparent 72%
   );
   transition: opacity 260ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .m3-nav-surface:hover .m3-nav-glow { opacity: 0.6; }
+  .m3-nav-item:hover { background-color: color-mix(in srgb, currentColor 10%, transparent); }
+}
+.m3-nav-item[data-preview],
+.m3-nav-item:focus-visible {
+  background-color: color-mix(in srgb, var(--md-primary) 20%, transparent);
+}
+.m3-nav-item[data-preview] .m3-nav-icon { transform: scale(1.12); }
+.m3-nav-surface.is-pressed {
+  transition: transform 90ms cubic-bezier(.25,.8,.25,1);
 }
 .m3-nav-surface.is-pressed .m3-nav-glow {
   opacity: 1;

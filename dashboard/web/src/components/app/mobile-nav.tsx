@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useLayoutEffect, useRef } from "react"
 import { Link } from "@tanstack/react-router"
 import { NAV, isActiveNav, type NavMotion } from "@/lib/nav"
 import { cn } from "@/lib/utils"
@@ -51,11 +51,19 @@ export function MobileNav({
 }) {
   const surfaceRef = useRef<HTMLDivElement>(null)
   const pressRef = useRef<PressState | null>(null)
+  const dragged = useRef(false)
   const cleanupRef = useRef<(() => void) | null>(null)
   const activeIndex = Math.max(
     0,
     NAV.findIndex((item) => isActiveNav(pathname, item.href)),
   )
+
+  const previousIndex = useRef(activeIndex)
+  useLayoutEffect(() => {
+    const surface = surfaceRef.current
+    if (surface) surface.dataset.direction = activeIndex > previousIndex.current ? "right" : "left"
+    previousIndex.current = activeIndex
+  }, [activeIndex])
 
   useEffect(() => {
     return () => {
@@ -81,51 +89,88 @@ export function MobileNav({
     surface.style.setProperty("--nav-gy", `${((y - rect.top) / rect.height) * 100}%`)
   }
 
-  function onPointerDown(event: React.PointerEvent<HTMLDivElement>) {
-    if (event.pointerType === "mouse" && event.button !== 0) return
-    const surface = surfaceRef.current
-    if (!surface) return
+  function onHover(event: React.PointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== "mouse" || pressRef.current || motionOff()) return
+    const surface = event.currentTarget
     const rect = surface.getBoundingClientRect()
-    if (motionOff()) return
-    if (document.documentElement.dataset.mdNavFloating === "off") {
-      spawnRipple(surface, event.clientX - rect.left, event.clientY - rect.top, rect)
-      return
-    }
-    cleanupRef.current?.()
-    pressRef.current = { pointerId: event.pointerId, rect }
-    surface.classList.add("is-pressed")
-    surface.style.transition = "transform 90ms cubic-bezier(0.25, 0.8, 0.25, 1)"
-    applyPress(event.clientX, event.clientY)
-    spawnRipple(surface, event.clientX - rect.left, event.clientY - rect.top, rect)
+    surface.style.setProperty("--nav-gx", `${event.clientX - rect.left}px`)
+    surface.style.setProperty("--nav-gy", `${event.clientY - rect.top}px`)
+  }
 
+  function onPointerDown(event: React.PointerEvent<HTMLDivElement>) {
+    if (!event.isPrimary || event.button !== 0) return
+    cleanupRef.current?.()
+    dragged.current = false
+    const surface = event.currentTarget
+    const rect = surface.getBoundingClientRect()
+    const { pointerId, clientX: x, clientY: y } = event
+    const animate = !motionOff()
+    const elastic = animate && document.documentElement.dataset.mdNavFloating !== "off"
+    pressRef.current = { pointerId, rect }
+    if (elastic) {
+      surface.classList.add("is-pressed")
+      applyPress(x, y)
+    }
+    if (animate) spawnRipple(surface, x - rect.left, y - rect.top, rect)
+
+    const links = Array.from(surface.querySelectorAll<HTMLAnchorElement>("a"))
+    let target: HTMLAnchorElement | undefined
     const move = (ev: PointerEvent) => {
-      if (!pressRef.current || ev.pointerId !== pressRef.current.pointerId) return
-      applyPress(ev.clientX, ev.clientY)
+      if (ev.pointerId !== pointerId) return
+      if (elastic) applyPress(ev.clientX, ev.clientY)
+      if (!dragged.current) {
+        if (Math.abs(ev.clientX - x) < 10 || Math.abs(ev.clientX - x) < Math.abs(ev.clientY - y)) return
+        dragged.current = true
+        surface.setPointerCapture(pointerId)
+      }
+      const next = links.find(link => {
+        const box = link.getBoundingClientRect()
+        return ev.clientX >= box.left - 2 && ev.clientX <= box.right + 2 &&
+          ev.clientY >= rect.top - 18 && ev.clientY <= rect.bottom + 18
+      })
+      if (next === target) return
+      target?.removeAttribute("data-preview")
+      target = next
+      target?.setAttribute("data-preview", "")
     }
     const end = (ev: PointerEvent) => {
-      if (!pressRef.current || ev.pointerId !== pressRef.current.pointerId) return
-      cleanupRef.current?.()
-      cleanupRef.current = null
+      if (ev.pointerId !== pointerId) return
+      cleanup()
+      if (ev.type === "pointerup" && dragged.current) target?.click()
     }
-    cleanupRef.current = () => {
+    function cleanup() {
+      cleanupRef.current = null
       pressRef.current = null
+      target?.removeAttribute("data-preview")
       window.removeEventListener("pointermove", move)
       window.removeEventListener("pointerup", end)
       window.removeEventListener("pointercancel", end)
+      window.removeEventListener("blur", cleanup)
       surface.classList.remove("is-pressed")
-      surface.style.transition =
-        "transform 520ms cubic-bezier(0.34, 1.56, 0.64, 1)"
-      surface.style.transform = "none"
+      surface.style.transform = ""
       surface.style.transformOrigin = ""
     }
+    cleanupRef.current = cleanup
     window.addEventListener("pointermove", move)
     window.addEventListener("pointerup", end)
     window.addEventListener("pointercancel", end)
+    window.addEventListener("blur", cleanup)
   }
 
   return (
     <nav aria-label="Primary" className="m3-bottom-nav md:hidden">
-      <div ref={surfaceRef} className="m3-nav-surface" onPointerDown={onPointerDown}>
+      <div
+        ref={surfaceRef}
+        className="m3-nav-surface"
+        onPointerDown={onPointerDown}
+        onPointerMove={onHover}
+        onClickCapture={event => {
+          if (dragged.current && event.isTrusted && event.detail > 0) {
+            event.preventDefault()
+            event.stopPropagation()
+          }
+        }}
+      >
         <span
           className="m3-nav-indicator"
           aria-hidden="true"
@@ -140,6 +185,7 @@ export function MobileNav({
           return (
             <Link
               key={item.href}
+              draggable={false}
               aria-label={item.label}
               activeOptions={{ exact: true }}
               to={item.href}
@@ -147,7 +193,6 @@ export function MobileNav({
               onPointerEnter={() => warm(item.href)}
               onFocus={() => warm(item.href)}
               onPointerDown={() => warm(item.href)}
-              onTouchStart={() => warm(item.href)}
               onClick={(event) => playMotion(event.currentTarget, item.motion)}
               className={cn("m3-nav-item", active && "is-active")}
             >

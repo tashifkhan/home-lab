@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query"
 import { LogOutIcon, PaletteIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { AppearanceDialog } from "@/components/app/appearance-dialog"
+import { useTabSwipe } from "@/components/app/use-tab-swipe"
 import { MobileNav } from "@/components/app/mobile-nav"
 import {
   api,
@@ -18,6 +19,7 @@ import { cn } from "@/lib/utils"
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const router = useRouter()
+  const swipe = useTabSwipe(pathname)
   const queryClient = useQueryClient()
   const [appearanceOpen, setAppearanceOpen] = useState(false)
   const searchFocusPending = useRef(false)
@@ -286,7 +288,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* page content */}
       <div className="md:pl-[var(--side-w)]">
-        <main ref={mainRef} className="mx-auto w-full max-w-[1480px] px-3 pb-[calc(var(--navbar-h)+var(--safe-bottom)+24px)] pt-2 sm:px-5 md:px-6 md:pb-12 md:pt-6 xl:px-8">
+        <main {...swipe} ref={mainRef} className="mx-auto w-full max-w-[1480px] px-3 pb-[calc(var(--navbar-h)+var(--safe-bottom)+24px)] pt-2 sm:px-5 md:px-6 md:pb-12 md:pt-6 xl:px-8">
           {children}
         </main>
       </div>
