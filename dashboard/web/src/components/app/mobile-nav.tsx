@@ -98,14 +98,14 @@ export function MobileNav({
   useEffect(() => {
     const surface = surfaceRef.current
     if (!surface) return
-    const remeasure = () => measure(true)
-    const observer = new ResizeObserver(remeasure)
+    const observer = new ResizeObserver(() => measure(false))
     observer.observe(surface)
-    window.addEventListener("resize", remeasure)
-    if (document.fonts?.ready) void document.fonts.ready.then(remeasure).catch(() => {})
+    const onResize = () => measure(true)
+    window.addEventListener("resize", onResize)
+    if (document.fonts?.ready) void document.fonts.ready.then(onResize).catch(() => {})
     return () => {
       observer.disconnect()
-      window.removeEventListener("resize", remeasure)
+      window.removeEventListener("resize", onResize)
     }
   }, [activeIndex])
 
@@ -200,7 +200,9 @@ export function MobileNav({
               <span className="m3-nav-icon">
                 <Icon className="size-[22px]" />
               </span>
-              <span className="m3-nav-label">{item.short}</span>
+              <span className="m3-nav-label">
+                <span>{item.short}</span>
+              </span>
             </Link>
           )
         })}
