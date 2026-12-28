@@ -9,13 +9,16 @@
 {% if online %}
 <span class="m3-pill m3-pill--tonal !h-7 !text-[12px]"><span class="m3-dot m3-dot--ok"></span>Online</span>
 {% else %}
-<span class="m3-pill !h-7 !text-[12px]"><span class="m3-dot"></span>Offline</span>
+<span class="m3-pill m3-pill--rose !h-7 !text-[12px]"><span class="m3-dot"></span>Offline</span>
 {% endif %}
 {%- endmacro -%}
 
 {% if total > 0 %}
 <div id="devices-summary" hidden>
     <span class="m3-pill m3-pill--tonal"><span class="m3-dot m3-dot--ok"></span>{{ online_count }} of {{ total }} online</span>
+    {% if total - online_count > 0 %}
+    <span class="m3-pill m3-pill--rose"><span class="m3-dot"></span>{{ total - online_count }} offline</span>
+    {% endif %}
 </div>
 {% endif %}
         {% if error %}

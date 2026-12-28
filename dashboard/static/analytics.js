@@ -303,7 +303,29 @@
     refresh();
   }
 
-  const colors = ["var(--accent)", "var(--mint)", "var(--blue)", "var(--md-error)"];
+  const colors = [
+    "var(--md-primary)",
+    "var(--md-tertiary)",
+    "var(--md-info)",
+    "var(--md-rose)",
+    "var(--md-secondary)",
+    "var(--md-ok)",
+  ];
+  const statusColors = {
+    success: "var(--md-ok)",
+    redirects: "var(--md-info)",
+    errors: "var(--md-primary)",
+    failures: "var(--md-error)",
+  };
+  const seriesColor = (key, i) => statusColors[key] || colors[i % colors.length];
+  function setStamp(text, loading = false) {
+    const stamp = $("stamp");
+    if (!stamp) return;
+    stamp.classList.toggle("is-loading", loading);
+    const label = $("stampText");
+    if (label) label.textContent = text;
+    else stamp.textContent = text;
+  }
   const titles = {
     cpu: "CPU",
     ram: "Memory",
@@ -612,8 +634,10 @@
         ? '<span class="fleet-pill">' + esc(system) + "</span>"
         : "";
     const secondPill = cores ? '<span class="fleet-pill">' + esc(cores) + "</span>" : "";
-    const metric = (label, value, amount) =>
-      '<span class="fleet-metric"><span class="fleet-metric__label">' +
+    const metric = (label, value, amount, tone) =>
+      '<span class="fleet-metric" style="--tone:' +
+      tone +
+      '"><span class="fleet-metric__label">' +
       label +
       "</span><b>" +
       (h.online ? pct(value) : "—") +
@@ -632,8 +656,8 @@
       (cores ? " · " + esc(cores) : "") +
       "</span></span></span>" +
       '<span class="fleet-card__metrics">' +
-      metric("CPU", h.cpu, cpuAmount) +
-      metric("RAM", h.ram, ramAmount) +
+      metric("CPU", h.cpu, cpuAmount, "var(--md-primary)") +
+      metric("RAM", h.ram, ramAmount, "var(--md-info)") +
       "</span>" +
       '<span class="fleet-card__foot">' +
       firstPill +
@@ -742,8 +766,7 @@
     machine = name;
     scope = { kind: "host", name: "" };
     renderFleet();
-    $("metrics").hidden = $("ledger").hidden = $("explore").hidden = true;
-    load();
+    load({ detail: true });
   }
   function stepMachine(delta) {
     if (fleetOrder.length < 2) return;
@@ -776,10 +799,14 @@
             "</small></span></div>",
         )
         .join("") + (live.warning ? '<p class="hint">' + esc(live.warning) + "</p>" : "");
+    $("fleetSection").hidden = false;
+    $("anLoading").hidden = true;
     $("metrics").hidden = !data;
-    $("stamp").textContent = data
-      ? (paused ? "Paused" : "Live") + " · sampled " + new Date(data.at * 1000).toLocaleTimeString()
-      : "No live metrics. Check the host connection.";
+    setStamp(
+      data
+        ? (paused ? "Paused" : "Live") + " · sampled " + new Date(data.at * 1000).toLocaleTimeString()
+        : "No live metrics. Check the host connection.",
+    );
     if (!data) return;
     const point = live.history.at(-1) || {},
       mem = data.memory || {},
@@ -826,15 +853,18 @@
               : (100 * j) / Math.max(1, values.length - 1) + "," + (32 - (31 * v) / max),
           )
           .join(" ");
+        const tone = colors[i % colors.length];
         return (
-          '<article class="tile"><span class="tile__label">' +
+          '<article class="tile" style="--tone:' +
+          tone +
+          '"><span class="tile__label">' +
           label +
           '</span><b class="tile__value">' +
           format(point[key]) +
           '</b><span class="tile__note">' +
           esc(note) +
           '</span><svg viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="' +
-          colors[i % 3] +
+          tone +
           '" stroke-width="2" vector-effect="non-scaling-stroke" points="' +
           points +
           '"/></svg></article>'
@@ -865,6 +895,8 @@
       tilesHtml +=
         '<article class="tile tile--battery' +
         (b.charging ? " is-charging" : "") +
+        '" style="--tone:' +
+        (b.charging ? "var(--md-primary)" : "var(--md-tertiary)") +
         '"><span class="tile__label">' +
         icon(b.charging || b.power_plugged ? "bolt" : "battery") +
         "Battery</span><b class=\"tile__value\">" +
@@ -975,7 +1007,7 @@
           .map(
             (k, i) =>
               '<span style="--series:' +
-              colors[i] +
+              seriesColor(k, i) +
               '">' +
               titles[k] +
               "<b>" +
@@ -997,7 +1029,7 @@
                   const height = ((p[k] || 0) * 100) / max;
                   return (
                     '<i style="--series:' +
-                    colors[i] +
+                    seriesColor(k, i) +
                     ";height:" +
                     height +
                     '%"' +
@@ -1292,9 +1324,39 @@
     return body;
   }
 
-  async function load() {
+  function setBusy(on, detail = false) {
+    const refresh = $("refresh");
+    if (on) {
+      document.documentElement.classList.add("is-refreshing");
+      refresh.classList.add("is-busy");
+      refresh.disabled = true;
+      refresh.setAttribute("aria-busy", "true");
+      if (detail) {
+        $("metrics").hidden = $("ledger").hidden = $("explore").hidden = true;
+        $("detailLoading").hidden = false;
+      }
+    } else {
+      document.documentElement.classList.remove("is-refreshing");
+      refresh.classList.remove("is-busy");
+      refresh.disabled = false;
+      refresh.removeAttribute("aria-busy");
+      $("detailLoading").hidden = true;
+    }
+  }
+
+  async function load({ user = false, detail = false } = {}) {
     const id = ++generation;
     clearTimeout(timer);
+    const initial = !live;
+    if (detail) {
+      setBusy(true, true);
+      setStamp("Reading machine…", true);
+    } else if (user && !initial) {
+      setBusy(true);
+      setStamp("Refreshing…", true);
+    } else if (initial) {
+      setStamp("Reading machines…", true);
+    }
     try {
       const next = await api("?" + new URLSearchParams({ machine }));
       if (id !== generation) return;
@@ -1302,6 +1364,8 @@
       machine = live.selected || "";
       $("problem").textContent = "";
       renderLive();
+      $("anLoading").hidden = true;
+      $("detailLoading").hidden = true;
       $("ledger").hidden = $("explore").hidden = !machine;
       if (!machine) return;
       const result = await api(
@@ -1313,13 +1377,18 @@
       table();
     } catch (e) {
       if (id === generation) {
+        $("anLoading").hidden = true;
+        $("detailLoading").hidden = true;
         $("problem").textContent = e.message;
-        $("stamp").textContent = "Refresh failed";
+        setStamp("Refresh failed");
         $("ledger").hidden = $("explore").hidden = true;
+        if (live) $("fleetSection").hidden = false;
       }
     } finally {
-      if (id === generation && !paused && !document.hidden && !dialog.open)
-        timer = setTimeout(load, 5000);
+      if (id === generation) {
+        if (detail || (user && !initial)) setBusy(false);
+        if (!paused && !document.hidden && !dialog.open) timer = setTimeout(load, 5000);
+      }
     }
   }
 
@@ -1332,10 +1401,10 @@
     renderPause();
     if (paused) {
       clearTimeout(timer);
-      $("stamp").textContent = "Paused";
-    } else load();
+      setStamp("Paused");
+    } else load({ user: true });
   };
-  $("refresh").onclick = load;
+  $("refresh").onclick = () => load({ user: true });
   $("fleetSection").onclick = (e) => {
     const card = e.target.closest(".fleet-card");
     if (card) {
@@ -1368,16 +1437,16 @@
       if (live && !fleetAllOpen) centerFleetCard(machine, false);
     }, 150);
   });
-  $("period").onchange = load;
+  $("period").onchange = () => load({ user: true });
   $("metric").onchange = () => {
     if ($("metric").selectedIndex >= 3 && scope.kind !== "host") {
       scope = { kind: "host", name: "" };
-      load();
+      load({ user: true });
     } else if (ledger) chart();
   };
   $("scope").onclick = () => {
     scope = { kind: "host", name: "" };
-    load();
+    load({ user: true });
   };
   $("tabs").onclick = (e) => {
     const b = e.target.closest(".an-tab");
@@ -1429,7 +1498,7 @@
       $("metric").selectedIndex = tab === "Requests" ? 2 : 0;
       syncSelect($("metric"));
       $("ledger").scrollIntoView({ block: "center" });
-      load();
+      load({ user: true });
     }
     if (stop != null) {
       const row = visible[+stop];
@@ -1471,6 +1540,9 @@
     });
     $("password").value = "";
     $("submitStop").disabled = $("cancel").disabled = $("closeStop").disabled = true;
+    $("submitStop").classList.add("is-busy");
+    const stopLabel = $("submitStop").querySelector(".an-btn__text");
+    if (stopLabel) stopLabel.textContent = "Stopping…";
     dialog.oncancel = (event) => event.preventDefault();
     try {
       await api("/stop", {
@@ -1484,6 +1556,8 @@
       $("denied").textContent = err.message;
     } finally {
       $("submitStop").disabled = $("cancel").disabled = $("closeStop").disabled = false;
+      $("submitStop").classList.remove("is-busy");
+      if (stopLabel) stopLabel.textContent = "Stop process";
       dialog.oncancel = null;
     }
   };

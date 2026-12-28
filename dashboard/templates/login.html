@@ -33,13 +33,30 @@
                         <span id="icon-eye-off" class="hidden">{{ ui.icon('eye-off', 'w-5 h-5') }}</span>
                     </button>
                 </div>
-                <button type="submit" class="m3-btn m3-btn--filled m3-btn--lg m3-state">Sign in</button>
+                <button id="signin" type="submit" class="m3-btn m3-btn--filled m3-btn--lg m3-state">
+                    <span class="m3-mini-loader m3-btn__loader" aria-hidden="true"><span class="m3-loader__shape"></span></span>
+                    <span class="m3-btn__text">Sign in</span>
+                </button>
             </form>
         </div>
     </div>
 </main>
 
 <script>
+    const form   = document.querySelector('form[action="/login"]');
+    const signin = document.getElementById('signin');
+    form.addEventListener('submit', () => {
+        if (signin.classList.contains('is-busy')) return;
+        signin.classList.add('is-busy');
+        signin.disabled = true;
+        signin.querySelector('.m3-btn__text').textContent = 'Signing in…';
+    });
+    addEventListener('pageshow', () => {
+        signin.classList.remove('is-busy');
+        signin.disabled = false;
+        signin.querySelector('.m3-btn__text').textContent = 'Sign in';
+    });
+
     const toggle = document.getElementById('pw-toggle');
     const input  = document.getElementById('password');
     const eyeOn  = document.getElementById('icon-eye');

@@ -15,7 +15,7 @@
     <a class="svc__main m3-state" href="{{ primary }}" target="_blank" rel="noopener noreferrer" title="{{ primary }}">
         <span class="m3-shape m3-shape--sm m3-shape--{{ svc.num % 4 }}">{{ ui.icon(svc.icon, "w-5 h-5") }}</span>
         <span class="svc__text">
-            <span class="svc__name">{{ svc.name }}<span class="svc-status m3-dot" title="Health"></span></span>
+            <span class="svc__name">{{ svc.name }}<span class="svc-status m3-dot" data-state="checking" title="Health"></span></span>
             <span class="svc__sub">{{ svc.app }} · {{ svc.desc }}</span>
         </span>
     </a>
@@ -42,7 +42,7 @@
     <section class="m3-hero m3-hero--bar">
         <div class="m3-hero__title">
             <h1 class="m3-display">Services</h1>
-            <span class="m3-pill m3-pill--tonal"><span id="health-dot" class="m3-dot"></span><span id="health-summary">Checking {{ total }}…</span></span>
+            <span id="health-pill" class="m3-pill m3-pill--loader" role="status" aria-live="polite"><span class="m3-mini-loader" aria-hidden="true"><span class="m3-loader__shape"></span></span><span id="health-dot" class="m3-dot" data-state="checking"></span><span id="health-summary">Checking {{ total }}…</span></span>
         </div>
         <label class="m3-search">
             {{ ui.icon('search', 'w-5 h-5 shrink-0') }}
@@ -110,10 +110,13 @@
 <script>
 (function () {
     const summary = document.getElementById("health-summary");
+    const pill = document.getElementById("health-pill");
+    let known = 0;
     function apply(results) {
         const cards = {};
         document.querySelectorAll("[data-svc]").forEach(c => { cards[c.dataset.svc] = c.querySelectorAll(".svc-status"); });
-        let up = 0, known = 0;
+        let up = 0;
+        known = 0;
         for (const [id, ok] of Object.entries(results)) {
             const nodes = cards[id];
             if (!nodes) continue;
@@ -121,17 +124,35 @@
             nodes.forEach(d => { d.dataset.state = ok ? "up" : "down"; });
         }
         const dot = document.getElementById("health-dot");
+        if (pill) {
+            pill.classList.add("is-done");
+            pill.classList.toggle("is-ok", known > 0 && up === known);
+            pill.classList.toggle("is-warn", known > 0 && up < known);
+            pill.classList.toggle("is-error", known === 0);
+        }
         if (dot && known) dot.dataset.state = up === known ? "up" : "down";
         if (summary && known) summary.textContent = up === known ? `All ${known} up` : `${up} of ${known} up`;
+        else if (summary) summary.textContent = "No services to check";
     }
     async function check() {
         try {
             const r = await fetch("/api/health");
-            if (!r.ok) return;
+            if (!r.ok) throw Error("health check failed");
             const { results, cached_for } = await r.json();
             apply(results);
             setTimeout(check, (cached_for + 2) * 1000);
-        } catch { setTimeout(check, 15000); }
+        } catch {
+            if (!known) {
+                if (pill) {
+                    pill.classList.add("is-done", "is-error");
+                    pill.classList.remove("is-ok", "is-warn");
+                }
+                const dot = document.getElementById("health-dot");
+                if (dot) dot.dataset.state = "down";
+                if (summary) summary.textContent = "Health check unreachable";
+            }
+            setTimeout(check, 15000);
+        }
     }
     check();
 

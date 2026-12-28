@@ -52,5 +52,20 @@ class NotFound(unittest.TestCase):
         self.assertIn("You're offline", html)
         self.assertIn("Retry connection", html)
         self.assertIn("--md-primary", html)
+        self.assertIn(".btn.is-busy::after", html)
         self.assertNotIn("<link rel=\"stylesheet\"", html)
         self.assertNotIn("<script src=", html)
+
+    def test_loading_states_and_palette(self):
+        root = STATIC.parent
+        analytics = (root / "templates" / "analytics.html").read_text()
+        self.assertIn('id="anLoading"', analytics)
+        self.assertIn('id="detailLoading"', analytics)
+        self.assertIn("an-status__loader", analytics)
+        self.assertIn("m3-pill--loader", (root / "templates" / "index.html").read_text())
+        self.assertIn("m3-skeleton-row", (root / "templates" / "tailscale.html").read_text())
+        self.assertIn("m3-btn__loader", (root / "templates" / "login.html").read_text())
+        css = (STATIC / "m3.css").read_text()
+        for token in ("--md-secondary", "--md-tertiary", "--md-info", "--md-rose"):
+            self.assertIn(token, css)
+        self.assertIn(".m3-skeleton-row", css)

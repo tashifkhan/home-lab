@@ -12,14 +12,30 @@
     <section class="m3-hero">
         <div class="m3-hero__title">
             <h1 class="m3-display">Network</h1>
-            <div id="hero-pills" class="flex flex-wrap items-center gap-2 min-h-8"></div>
+            <div id="hero-pills" class="flex flex-wrap items-center gap-2 min-h-8" aria-hidden="true">
+                <span class="m3-skeleton m3-skeleton--pill"></span>
+            </div>
         </div>
     </section>
 
     <main id="devices" aria-busy="true" aria-live="polite">
         <div class="m3-loading-block">
-            {{ ui.loader() }}
-            <span class="m3-body m3-variant">Asking Tailscale for devices…</span>
+            <div class="m3-loading-lead">
+                {{ ui.loader() }}
+                <span class="m3-title-lg">Asking Tailscale for devices…</span>
+            </div>
+            <div class="m3-skeleton-stack m3-skeleton-list" aria-hidden="true">
+                {% for _ in range(4) %}
+                <div class="m3-skeleton-row">
+                    <span class="m3-skeleton m3-skeleton-shape"></span>
+                    <span class="m3-skeleton-text">
+                        <span class="m3-skeleton m3-skeleton--line"></span>
+                        <span class="m3-skeleton m3-skeleton--line"></span>
+                    </span>
+                    <span class="m3-skeleton m3-skeleton-pill"></span>
+                </div>
+                {% endfor %}
+            </div>
         </div>
     </main>
 </div>
@@ -35,6 +51,8 @@
     const box = document.getElementById("devices");
     const pills = document.getElementById("hero-pills");
     const CHECK = '{{ ui.icon("check", "w-[18px] h-[18px]") | replace("\n", "") }}';
+    const ALERT = '{{ ui.icon("alert", "w-5 h-5 shrink-0") | replace("\n", "") }}';
+    const MINI_LOADER = '<span class="m3-mini-loader" aria-hidden="true"><span class="m3-loader__shape"></span></span>';
     let timer;
 
     // The FAB is the one refresh control at every width.
@@ -54,11 +72,18 @@
             box.innerHTML = await r.text();
         } catch {
             if (box.getAttribute("aria-busy") === "true") {
-                box.innerHTML = '<p class="m3-body m3-variant text-center py-10">Could not reach the dashboard. Retrying…</p>';
+                box.innerHTML =
+                    '<div class="m3-card m3-card--static" style="background:var(--md-error-container);color:var(--md-on-error-container)">' +
+                    '<div class="flex items-center gap-3 mb-2">' + ALERT +
+                    '<div class="m3-title-lg">Could not reach the dashboard</div></div>' +
+                    '<div class="m3-body">Check your tailnet connection. Retrying automatically…</div>' +
+                    '<div class="m3-loading-lead mt-4" style="justify-content:flex-start">' + MINI_LOADER +
+                    '<span class="m3-label">Retrying</span></div></div>';
             }
             ttl = 10;
         }
         box.setAttribute("aria-busy", "false");
+        pills.removeAttribute("aria-hidden");
         const summary = box.querySelector("#devices-summary");
         pills.innerHTML = summary ? summary.innerHTML : "";
         box.querySelectorAll(".js-checked").forEach(el => {

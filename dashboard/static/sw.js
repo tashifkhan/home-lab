@@ -1,10 +1,10 @@
-const CACHE_NAME = 'arr-dashboard-v22';
+const CACHE_NAME = 'arr-dashboard-v23';
 const PRECACHE_ASSETS = [
   '/',
   '/manifest.webmanifest',
   '/manifest.webmanifest?v=4',
   '/static/offline.html',
-  '/static/m3.css?v=11',
+  '/static/m3.css?v=12',
   '/static/m3.js?v=6',
   '/static/tw.css?v=2',
   '/static/transitions.css?v=3',
