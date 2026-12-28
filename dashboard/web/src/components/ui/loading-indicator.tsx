@@ -4,20 +4,18 @@ import { cn } from "@/lib/utils"
 type LoaderSize = "sm" | "md" | "lg" | "xl"
 
 const loaderSizes: Record<LoaderSize, string> = {
-  sm: "size-8 [&_.m3-loader__shape]:size-6",
-  md: "size-12 [&_.m3-loader__shape]:size-9",
-  lg: "size-[68px] [&_.m3-loader__shape]:size-[50px]",
-  xl: "size-[84px] [&_.m3-loader__shape]:size-[60px]",
+  sm: "size-6",
+  md: "size-9",
+  lg: "size-14",
+  xl: "size-16",
 }
 
 export function LoadingIndicator({
   size = "md",
-  contained = true,
   label = "Loading",
   className,
 }: {
   size?: LoaderSize
-  contained?: boolean
   label?: string
   className?: string
 }) {
@@ -27,14 +25,11 @@ export function LoadingIndicator({
       aria-label={label}
       data-slot="loading-indicator"
       className={cn(
-        "m3-loader inline-grid shrink-0 place-items-center",
-        contained && "m3-loader--contained rounded-full bg-primary-container",
+        "m3-loader__shape block shrink-0 bg-primary",
         loaderSizes[size],
         className,
       )}
-    >
-      <span className="m3-loader__shape block bg-primary" />
-    </span>
+    />
   )
 }
 
@@ -88,18 +83,18 @@ export function LoadingState({
       role="status"
       aria-live="polite"
       className={cn(
-        "flex min-h-[280px] flex-col items-center justify-center gap-4 px-4 py-[clamp(40px,10vh,104px)] text-center",
+        "flex min-h-[280px] flex-col items-center justify-center gap-5 px-4 py-[clamp(40px,10vh,104px)] text-center",
         className,
       )}
     >
       <LoadingIndicator size="lg" label={title} />
       <div className="flex flex-col items-center gap-1">
-        <div className="text-[1.15rem] font-semibold tracking-[-0.015em] text-[var(--md-on-surface)]">{title}</div>
+        <div className="text-[1.05rem] font-semibold tracking-[-0.015em] text-[var(--md-on-surface)]">{title}</div>
         {subtitle ? (
           <div className="max-w-[38ch] text-sm leading-relaxed text-muted-foreground">{subtitle}</div>
         ) : null}
       </div>
-      <LinearProgress className="max-w-[180px]" />
+      <LinearProgress className="max-w-[140px] opacity-70" />
     </div>
   )
 }
@@ -110,15 +105,17 @@ export function LoadingScreen({ label = "Loading", children }: { label?: string;
       role="status"
       aria-live="polite"
       aria-label={label}
-      className="fixed inset-0 z-[95] grid place-items-center bg-background px-4 py-6 text-foreground"
+      className="fixed inset-0 z-[95] grid place-items-center bg-background px-6 text-foreground"
     >
-      <div className="flex flex-col items-center gap-[18px] text-center">
-        <LoadingIndicator size="xl" label={label} />
-        <div className="flex items-center gap-2.5 text-sm font-semibold tracking-[-0.01em] text-muted-foreground">
-          <img src="/static/icons/icon-192x192.png?v=3" alt="" width={26} height={26} className="size-[26px] rounded-full object-cover" />
-          <span>arr.tashif.codes</span>
+      <div className="flex flex-col items-center gap-7">
+        <span aria-hidden="true" className="m3-loader__shape block size-12 bg-primary" />
+        <div className="flex flex-col items-center gap-3">
+          <span className="text-sm font-semibold tracking-[-0.01em] text-foreground">
+            arr<span className="text-primary">.tashif</span>.codes
+          </span>
+          <div className="m3-linear-progress w-16 opacity-70" aria-hidden="true" />
+          <span className="sr-only">{children ?? label}</span>
         </div>
-        <p className="text-[0.8rem] text-muted-foreground">{children ?? label}</p>
       </div>
     </div>
   )

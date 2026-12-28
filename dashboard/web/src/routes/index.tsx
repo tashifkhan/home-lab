@@ -155,7 +155,9 @@ function DashboardPage() {
   const healthFailed = health.isError && healthKnown === 0
   const allUp = healthKnown > 0 && up === healthKnown
   const healthPill = checking
-    ? `Checking ${total}…`
+    ? data
+      ? `Checking ${total}…`
+      : "Checking services…"
     : healthFailed
       ? "Health check unreachable"
       : healthKnown === 0
