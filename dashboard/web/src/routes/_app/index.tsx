@@ -215,13 +215,6 @@ function DashboardPage() {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (
-        event.key === "/" &&
-        !(event.target as HTMLElement | null)?.closest?.("input, textarea, select, [contenteditable]")
-      ) {
-        event.preventDefault()
-        document.getElementById("service-search")?.focus()
-      }
       if (event.key === "Escape" && menu) setMenu(null)
     }
     document.addEventListener("keydown", onKey)
@@ -296,6 +289,7 @@ function DashboardPage() {
         </div>
         <SearchBar
           id="service-search"
+          shortcut
           value={term}
           onValueChange={setTerm}
           onKeyDown={openBest}

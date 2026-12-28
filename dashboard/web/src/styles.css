@@ -384,6 +384,46 @@
   [data-sonner-toaster][data-y-position="bottom"] { bottom: 24px !important; }
 }
 
+/* wrapping analytics tabs: every tab visible, no horizontal scroller */
+.m3-tab-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  width: 100%;
+  height: auto !important;
+  padding: 0 0 10px;
+  border-bottom: 1px solid var(--md-outline-variant);
+  border-radius: 0;
+  background: transparent;
+}
+.m3-tab {
+  flex: none;
+  height: 38px !important;
+  padding: 0 12px !important;
+  border: 0;
+  border-radius: var(--shape-full) !important;
+  background: transparent !important;
+  color: var(--md-on-surface-variant) !important;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  gap: 6px;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.m3-tab::after {
+  display: none !important;
+}
+.m3-tab:hover {
+  color: var(--md-on-surface) !important;
+  background: color-mix(in srgb, var(--md-on-surface) 7%, transparent) !important;
+}
+.m3-tab[data-active] {
+  color: var(--md-on-secondary-container) !important;
+  background: var(--md-secondary-container) !important;
+}
+
 /* ── floating Material 3 navigation bar (mobile) ─────────────── */
 .m3-bottom-nav {
   position: fixed;

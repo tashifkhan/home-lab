@@ -8,12 +8,14 @@ export function SearchBar({
   onClear,
   trailing,
   className,
+  shortcut = false,
   ...props
 }: Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "value"> & {
   value: string
   onValueChange: (value: string) => void
   onClear?: () => void
   trailing?: ReactNode
+  shortcut?: boolean
 }) {
   return (
     <label
@@ -26,6 +28,7 @@ export function SearchBar({
       <SearchIcon className="size-5 shrink-0 text-muted-foreground" />
       <input
         type="search"
+        data-search-shortcut={shortcut ? "" : undefined}
         value={value}
         onChange={(event) => onValueChange(event.target.value)}
         className="min-w-0 flex-1 bg-transparent text-[0.95rem] outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"

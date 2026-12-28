@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { Link, useRouter, useRouterState } from "@tanstack/react-router"
 import { useQueryClient } from "@tanstack/react-query"
 import { LogOutIcon, PaletteIcon } from "lucide-react"
@@ -20,6 +20,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter()
   const queryClient = useQueryClient()
   const [appearanceOpen, setAppearanceOpen] = useState(false)
+  const searchFocusPending = useRef(false)
   const title = NAV_TITLES[pathname] ?? "arr.tashif.codes"
 
   useEffect(() => {
@@ -35,6 +36,48 @@ export function AppShell({ children }: { children: ReactNode }) {
       window.clearTimeout(timer)
     }
   }, [router])
+
+  useEffect(() => {
+    if (!searchFocusPending.current) return
+    searchFocusPending.current = false
+    const timer = window.setTimeout(() => {
+      const input = document.querySelector<HTMLInputElement>("input[data-search-shortcut]")
+      if (input) {
+        input.focus()
+        input.select()
+      }
+    }, 40)
+    return () => window.clearTimeout(timer)
+  }, [pathname])
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return
+      const target = event.target as HTMLElement | null
+      if (target?.closest?.("input, textarea, select, [contenteditable]")) return
+      if (document.querySelector('[role="dialog"]')) return
+      if (event.key >= "1" && event.key <= "4") {
+        const item = NAV[Number(event.key) - 1]
+        if (!item) return
+        event.preventDefault()
+        if (!isActiveNav(pathname, item.href)) void router.navigate({ to: item.href as never })
+        return
+      }
+      if (event.key === "/") {
+        event.preventDefault()
+        const input = document.querySelector<HTMLInputElement>("input[data-search-shortcut]")
+        if (input) {
+          input.focus()
+          input.select()
+          return
+        }
+        searchFocusPending.current = true
+        void router.navigate({ to: "/" as never })
+      }
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [pathname, router])
 
   function warm(href: string) {
     if (href === "/") {
@@ -139,7 +182,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </Link>
 
         <nav className="flex w-full flex-1 flex-col items-center gap-1 xl:items-stretch" aria-label="Primary">
-          {NAV.map((item) => {
+          {NAV.map((item, index) => {
             const active = isActiveNav(pathname, item.href)
             const Icon = item.icon
             return (
@@ -166,6 +209,12 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <Icon className="size-6" />
                 </span>
                 <span>{item.label}</span>
+                <kbd
+                  aria-hidden="true"
+                  className="ml-auto hidden h-[22px] w-[22px] place-items-center rounded-md border border-current/30 font-mono text-[0.7rem] font-semibold xl:grid"
+                >
+                  {index + 1}
+                </kbd>
               </Link>
             )
           })}

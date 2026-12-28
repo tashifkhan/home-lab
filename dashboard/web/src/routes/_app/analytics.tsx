@@ -1591,18 +1591,11 @@ function AnalyticsPage() {
 
                   <section id="explore" className="mt-3 flex flex-col gap-3 rounded-[var(--shape-xl)] bg-[var(--md-surface-container-low)] p-4">
                     <Tabs value={tab} onValueChange={(value) => selectTab(value as TabName)} className="gap-0">
-                      <TabsList
-                        variant="line"
-                        className="no-scrollbar h-12 w-full justify-start gap-0 overflow-x-auto rounded-none border-b border-[var(--md-outline-variant)] p-0"
-                      >
+                      <TabsList variant="line" className="m3-tab-list">
                         {TABS.map((name) => {
                           const Icon = TAB_ICONS[name]
                           return (
-                            <TabsTrigger
-                              key={name}
-                              value={name}
-                              className="h-12 flex-none gap-1.5 rounded-t-[14px] px-4 text-sm font-semibold text-muted-foreground data-active:text-primary"
-                            >
+                            <TabsTrigger key={name} value={name} className="m3-tab">
                               <Icon className="size-4" />
                               {name}
                             </TabsTrigger>
@@ -1617,6 +1610,7 @@ function AnalyticsPage() {
                         <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 size-[18px] -translate-y-1/2 text-muted-foreground" />
                         <input
                           type="search"
+                          data-search-shortcut=""
                           value={filter}
                           onChange={(event) => setFilter(event.target.value)}
                           placeholder="Filter rows"

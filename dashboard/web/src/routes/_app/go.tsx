@@ -59,11 +59,18 @@ function LinksPage() {
           both work.
         </p>
         <SearchBar
+          id="shortcuts-search"
+          shortcut
           value={term}
           onValueChange={setTerm}
           placeholder="Filter shortcuts"
           aria-label="Filter shortcuts"
           className="mt-4 max-w-[420px]"
+          trailing={
+            <kbd className="hidden h-6 items-center rounded-md border border-[var(--md-outline-variant)] px-2 font-mono text-[0.7rem] text-muted-foreground sm:inline-flex">
+              /
+            </kbd>
+          }
         />
       </section>
 
