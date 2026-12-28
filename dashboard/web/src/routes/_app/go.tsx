@@ -46,18 +46,6 @@ function LinksPage() {
         <h1 className="m3-display text-[clamp(1.75rem,6vw,2.25rem)] font-extrabold tracking-[-0.035em]">
           Links
         </h1>
-        <p className="mt-2 max-w-[70ch] text-sm leading-relaxed text-muted-foreground">
-          Short paths on this host jump straight to a service. They use the public hostname when there is one and the
-          Tailscale address otherwise.{" "}
-          <code className="rounded-md bg-primary-container px-2 py-0.5 font-mono text-xs text-on-primary-container">
-            arr.tashif.codes/t3
-          </code>{" "}
-          and{" "}
-          <code className="rounded-md bg-[var(--md-surface-container-high)] px-2 py-0.5 font-mono text-xs text-foreground">
-            /go/t3
-          </code>{" "}
-          both work.
-        </p>
         <SearchBar
           id="shortcuts-search"
           shortcut

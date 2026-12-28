@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import { Link, useRouter, useRouterState } from "@tanstack/react-router"
 import { useQueryClient } from "@tanstack/react-query"
 import { LogOutIcon, PaletteIcon } from "lucide-react"
@@ -21,6 +21,46 @@ export function AppShell({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
   const [appearanceOpen, setAppearanceOpen] = useState(false)
   const searchFocusPending = useRef(false)
+
+  const barRef = useRef<HTMLElement>(null)
+  const mainRef = useRef<HTMLElement>(null)
+  const [collapsedTitle, setCollapsedTitle] = useState("")
+
+  useLayoutEffect(() => {
+    const bar = barRef.current
+    const main = mainRef.current
+    if (!bar || !main) return
+
+    // Account for safe-area insets, wrapped titles and restored scroll positions.
+    let observer: IntersectionObserver | undefined
+    function observeHeading() {
+      observer?.disconnect()
+      const heading = main?.querySelector("h1")
+      const height = bar?.offsetHeight
+      if (!heading || !height) {
+        setCollapsedTitle("")
+        return
+      }
+      const update = (bottom: number) => {
+        setCollapsedTitle(bottom <= height ? heading.textContent?.trim() ?? "" : "")
+      }
+      update(heading.getBoundingClientRect().bottom)
+      observer = new IntersectionObserver(([entry]) => update(entry.boundingClientRect.bottom), {
+        rootMargin: `-${height}px 0px 0px 0px`,
+      })
+      observer.observe(heading)
+    }
+    observeHeading()
+    const resize = new ResizeObserver(observeHeading)
+    resize.observe(bar)
+    const content = new MutationObserver(observeHeading)
+    content.observe(main, { childList: true })
+    return () => {
+      content.disconnect()
+      resize.disconnect()
+      observer?.disconnect()
+    }
+  }, [pathname])
 
   useEffect(() => {
     let cancelled = false
@@ -129,9 +169,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh bg-background text-foreground">
       {/* top app bar: phones and small tablets */}
-      <header className="sticky top-0 z-40 bg-background/95 pt-[var(--safe-top)] backdrop-blur-md md:hidden">
+      <header ref={barRef} className="sticky top-0 z-40 bg-background/95 pt-[var(--safe-top)] backdrop-blur-md md:hidden">
         <div className="flex h-14 items-center gap-3 px-3 md:pt-1">
-          <Link to="/" className="m3-state flex h-12 min-w-0 items-center gap-2.5 rounded-full pr-3 outline-none focus-visible:ring-2 focus-visible:ring-ring/60">
+          <Link to="/" aria-label="Dashboard home" className="m3-state flex h-12 min-w-0 items-center gap-2.5 rounded-full pr-3 outline-none focus-visible:ring-2 focus-visible:ring-ring/60">
             <img
               src="/static/icons/icon-192x192.png?v=3"
               alt=""
@@ -140,7 +180,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               className="size-8 shrink-0 rounded-full object-cover"
             />
             <span className="truncate text-[1.05rem] font-semibold tracking-[-0.01em]">
-              arr.tashif.codes
+              {collapsedTitle || "arr.tashif.codes"}
             </span>
           </Link>
           <div className="ml-auto flex items-center gap-1">
@@ -246,7 +286,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* page content */}
       <div className="md:pl-[var(--side-w)]">
-        <main className="mx-auto w-full max-w-[1480px] px-3 pb-[calc(var(--navbar-h)+var(--safe-bottom)+24px)] pt-2 sm:px-5 md:px-6 md:pb-12 md:pt-6 xl:px-8">
+        <main ref={mainRef} className="mx-auto w-full max-w-[1480px] px-3 pb-[calc(var(--navbar-h)+var(--safe-bottom)+24px)] pt-2 sm:px-5 md:px-6 md:pb-12 md:pt-6 xl:px-8">
           {children}
         </main>
       </div>
