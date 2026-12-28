@@ -30,11 +30,10 @@ import {
   TriangleAlertIcon,
   XIcon,
 } from "lucide-react"
-import { AppShell } from "@/components/app/app-shell"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { LoadingState, MiniLoader } from "@/components/ui/loading-indicator"
+import { PageLoading, MiniLoader } from "@/components/ui/loading-indicator"
 import { TextField } from "@/components/ui/text-field"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
@@ -76,7 +75,7 @@ import {
 } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
-export const Route = createFileRoute("/analytics")({
+export const Route = createFileRoute("/_app/analytics")({
   head: () => ({ meta: [{ title: "Analytics · arr.tashif.codes" }] }),
   component: AnalyticsPage,
 })
@@ -1234,7 +1233,7 @@ function AnalyticsPage() {
   }
 
   return (
-    <AppShell>
+    <>
       {refreshing || detailLoading ? (
         <div className="fixed inset-x-0 top-[calc(var(--appbar-h)+var(--safe-top))] z-50 md:top-0">
           <div className="m3-linear-progress rounded-none" />
@@ -1278,7 +1277,7 @@ function AnalyticsPage() {
       ) : null}
 
       {initialLoading ? (
-        <LoadingState title="Reading machines" subtitle="Fleet health, live metrics and recent samples." />
+        <PageLoading label="Loading analytics" />
       ) : !live ? (
         <Card className="items-center gap-3 rounded-[var(--shape-xl)] border-0 bg-[var(--md-surface-container-low)] p-8 text-center shadow-none">
           <TriangleAlertIcon className="size-8 text-[var(--md-error)]" />
@@ -1437,7 +1436,7 @@ function AnalyticsPage() {
           ) : null}
 
           {detailLoading ? (
-            <LoadingState title="Reading machine" subtitle="Live metrics and recent history." className="min-h-[320px]" />
+            <PageLoading label="Loading machine" className="min-h-[320px]" />
           ) : (
             <>
               {data ? (
@@ -1533,7 +1532,7 @@ function AnalyticsPage() {
               ) : null}
 
               {selected && historyQuery.isPending ? (
-                <LoadingState title="Reading history" subtitle="Loading chart and metric tables." className="min-h-[260px]" />
+                <PageLoading label="Loading history" className="min-h-[260px]" />
               ) : null}
 
               {selected && ledger ? (
@@ -1867,6 +1866,6 @@ function AnalyticsPage() {
           void queryClient.invalidateQueries({ queryKey: ["analytics-history"] })
         }}
       />
-    </AppShell>
+    </>
   )
 }

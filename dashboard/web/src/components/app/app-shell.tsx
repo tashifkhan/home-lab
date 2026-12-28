@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react"
 import { Link, useRouterState } from "@tanstack/react-router"
+import { useQueryClient } from "@tanstack/react-query"
 import {
   BarChart3Icon,
   LayoutDashboardIcon,
@@ -10,6 +11,13 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { AppearanceDialog } from "@/components/app/appearance-dialog"
+import {
+  api,
+  type AnalyticsReport,
+  type DashboardData,
+  type ShortcutData,
+  type TailscaleData,
+} from "@/lib/api"
 import { cn } from "@/lib/utils"
 
 const NAV = [
@@ -34,8 +42,57 @@ function isActive(pathname: string, href: string) {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname })
+  const queryClient = useQueryClient()
   const [appearanceOpen, setAppearanceOpen] = useState(false)
   const title = TITLES[pathname] ?? "arr.tashif.codes"
+
+  function warm(href: string) {
+    if (href === "/") {
+      void queryClient.prefetchQuery({
+        queryKey: ["dashboard"],
+        queryFn: () => api<DashboardData>("/dashboard"),
+        staleTime: 30_000,
+      })
+    } else if (href === "/go") {
+      void queryClient.prefetchQuery({
+        queryKey: ["shortcuts"],
+        queryFn: () => api<ShortcutData>("/shortcuts"),
+        staleTime: 30_000,
+      })
+    } else if (href === "/tailscale") {
+      void queryClient.prefetchQuery({
+        queryKey: ["tailscale"],
+        queryFn: () => api<TailscaleData>("/tailscale/devices?battery=1"),
+        staleTime: 10_000,
+      })
+    } else if (href === "/analytics") {
+      void (async () => {
+        try {
+          const report = await queryClient.fetchQuery({
+            queryKey: ["analytics-report", ""],
+            queryFn: () => api<AnalyticsReport>("/analytics"),
+            staleTime: 5_000,
+          })
+          if (!report.selected) return
+          await queryClient.prefetchQuery({
+            queryKey: ["analytics-history", report.selected, "1h", "host", ""],
+            queryFn: () =>
+              api(
+                `/analytics/history?${new URLSearchParams({
+                  machine: report.selected,
+                  period: "1h",
+                  kind: "host",
+                  name: "",
+                })}`,
+              ),
+            staleTime: 5_000,
+          })
+        } catch {
+          // the page retries normally if the warm-up fails
+        }
+      })()
+    }
+  }
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
@@ -100,6 +157,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                 key={item.href}
                 to={item.href}
                 aria-current={active ? "page" : undefined}
+                onPointerEnter={() => warm(item.href)}
+                onFocus={() => warm(item.href)}
+                onPointerDown={() => warm(item.href)}
                 className={cn(
                   "m3-state flex w-[72px] flex-col items-center gap-1 rounded-[var(--shape-lg)] px-2 py-1.5 text-[0.72rem] font-semibold transition-colors xl:w-full xl:flex-row xl:gap-3 xl:rounded-full xl:px-3 xl:py-0 xl:text-sm",
                   active
@@ -156,9 +216,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* mobile floating navigation bar */}
       <nav
         aria-label="Primary"
-        className="m3-bottom-nav fixed bottom-[calc(14px+var(--safe-bottom))] left-1/2 z-50 -translate-x-1/2 transition-all duration-300 md:hidden"
+        className="m3-bottom-nav fixed bottom-[calc(12px+var(--safe-bottom))] left-1/2 z-50 w-[min(360px,calc(100vw-24px))] -translate-x-1/2 md:hidden"
       >
-        <div className="flex h-16 items-center gap-1 rounded-full border border-white/10 bg-[color-mix(in_srgb,var(--md-primary)_8%,var(--md-surface-container-high))] px-2 shadow-[0_10px_30px_rgb(0_0_0/0.5)]">
+        <div className="grid h-[72px] grid-cols-4 items-center gap-1 rounded-[calc(var(--shape-xl))] border border-white/10 bg-[color-mix(in_srgb,var(--md-primary)_8%,var(--md-surface-container-high))] px-2 shadow-[0_10px_30px_rgb(0_0_0/0.5)]">
           {NAV.map((item) => {
             const active = isActive(pathname, item.href)
             const Icon = item.icon
@@ -167,14 +227,24 @@ export function AppShell({ children }: { children: ReactNode }) {
                 key={item.href}
                 to={item.href}
                 aria-current={active ? "page" : undefined}
-                aria-label={item.label}
+                onPointerEnter={() => warm(item.href)}
+                onFocus={() => warm(item.href)}
+                onPointerDown={() => warm(item.href)}
+                onTouchStart={() => warm(item.href)}
                 className={cn(
-                  "m3-state flex h-12 items-center rounded-full px-3.5 text-sm font-semibold text-muted-foreground transition-all duration-200",
-                  active && "gap-2 bg-secondary px-4 text-secondary-foreground",
+                  "m3-state flex h-14 flex-col items-center justify-center gap-1 rounded-[var(--shape-lg)] px-1 text-[0.68rem] font-semibold leading-none transition-colors duration-200",
+                  active ? "text-foreground" : "text-muted-foreground",
                 )}
               >
-                <Icon className="size-6 shrink-0" />
-                {active ? <span>{item.short}</span> : null}
+                <span
+                  className={cn(
+                    "grid h-8 w-16 place-items-center rounded-full transition-colors duration-200",
+                    active && "bg-secondary text-secondary-foreground",
+                  )}
+                >
+                  <Icon className="size-[22px]" />
+                </span>
+                <span>{item.short}</span>
               </Link>
             )
           })}

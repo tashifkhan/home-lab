@@ -1,13 +1,9 @@
 import { createRouter as createTanStackRouter } from "@tanstack/react-router"
 import { routeTree } from "./routeTree.gen"
 import { queryClient } from "@/lib/query"
-import { LoadingScreen } from "@/components/ui/loading-indicator"
+import { PageLoading } from "@/components/ui/loading-indicator"
 import { TriangleAlertIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
-
-function RoutePending() {
-  return <LoadingScreen label="Loading" />
-}
 
 function RouteError({ reset }: { reset: () => void }) {
   return (
@@ -34,9 +30,9 @@ export function getRouter() {
     defaultPreload: "intent",
     defaultPreloadDelay: 50,
     defaultPreloadStaleTime: 5_000,
-    defaultPendingComponent: RoutePending,
-    defaultPendingMs: 160,
-    defaultPendingMinMs: 300,
+    defaultPendingComponent: PageLoading,
+    defaultPendingMs: 150,
+    defaultPendingMinMs: 200,
     defaultErrorComponent: RouteError,
     defaultViewTransition: true,
     trailingSlash: "never",

@@ -9,37 +9,22 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
 import { Route as SplatRouteImport } from './routes/$'
-import { Route as AnalyticsRouteImport } from './routes/analytics'
-import { Route as ComponentsRouteImport } from './routes/components'
-import { Route as GoRouteImport } from './routes/go'
+import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
-import { Route as TailscaleRouteImport } from './routes/tailscale'
+import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppAnalyticsRouteImport } from './routes/_app/analytics'
+import { Route as AppComponentsRouteImport } from './routes/_app/components'
+import { Route as AppGoRouteImport } from './routes/_app/go'
+import { Route as AppTailscaleRouteImport } from './routes/_app/tailscale'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SplatRoute = SplatRouteImport.update({
   id: '/$',
   path: '/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AnalyticsRoute = AnalyticsRouteImport.update({
-  id: '/analytics',
-  path: '/analytics',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ComponentsRoute = ComponentsRouteImport.update({
-  id: '/components',
-  path: '/components',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GoRoute = GoRouteImport.update({
-  id: '/go',
-  path: '/go',
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -47,77 +32,88 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TailscaleRoute = TailscaleRouteImport.update({
+const AppIndexRoute = AppIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAnalyticsRoute = AppAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppComponentsRoute = AppComponentsRouteImport.update({
+  id: '/components',
+  path: '/components',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppGoRoute = AppGoRouteImport.update({
+  id: '/go',
+  path: '/go',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTailscaleRoute = AppTailscaleRouteImport.update({
   id: '/tailscale',
   path: '/tailscale',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
   '/$': typeof SplatRoute
-  '/analytics': typeof AnalyticsRoute
-  '/components': typeof ComponentsRoute
-  '/go': typeof GoRoute
+  '/': typeof AppIndexRoute
   '/login': typeof LoginRoute
-  '/tailscale': typeof TailscaleRoute
+  '/analytics': typeof AppAnalyticsRoute
+  '/components': typeof AppComponentsRoute
+  '/go': typeof AppGoRoute
+  '/tailscale': typeof AppTailscaleRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
   '/$': typeof SplatRoute
-  '/analytics': typeof AnalyticsRoute
-  '/components': typeof ComponentsRoute
-  '/go': typeof GoRoute
   '/login': typeof LoginRoute
-  '/tailscale': typeof TailscaleRoute
+  '/analytics': typeof AppAnalyticsRoute
+  '/components': typeof AppComponentsRoute
+  '/go': typeof AppGoRoute
+  '/tailscale': typeof AppTailscaleRoute
+  '/': typeof AppIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
   '/$': typeof SplatRoute
-  '/analytics': typeof AnalyticsRoute
-  '/components': typeof ComponentsRoute
-  '/go': typeof GoRoute
+  '/_app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
-  '/tailscale': typeof TailscaleRoute
+  '/_app/analytics': typeof AppAnalyticsRoute
+  '/_app/components': typeof AppComponentsRoute
+  '/_app/go': typeof AppGoRoute
+  '/_app/tailscale': typeof AppTailscaleRoute
+  '/_app/': typeof AppIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/$' | '/analytics' | '/components' | '/go' | '/login' | '/tailscale'
+    '/$' | '/' | '/login' | '/analytics' | '/components' | '/go' | '/tailscale'
   fileRoutesByTo: FileRoutesByTo
   to:
-    '/' | '/$' | '/analytics' | '/components' | '/go' | '/login' | '/tailscale'
+    '/$' | '/login' | '/analytics' | '/components' | '/go' | '/tailscale' | '/'
   id:
     | '__root__'
-    | '/'
     | '/$'
-    | '/analytics'
-    | '/components'
-    | '/go'
+    | '/_app'
     | '/login'
-    | '/tailscale'
+    | '/_app/analytics'
+    | '/_app/components'
+    | '/_app/go'
+    | '/_app/tailscale'
+    | '/_app/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
   SplatRoute: typeof SplatRoute
-  AnalyticsRoute: typeof AnalyticsRoute
-  ComponentsRoute: typeof ComponentsRoute
-  GoRoute: typeof GoRoute
+  AppRoute: typeof AppRouteWithChildren
   LoginRoute: typeof LoginRoute
-  TailscaleRoute: typeof TailscaleRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/$': {
       id: '/$'
       path: '/$'
@@ -125,25 +121,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/analytics': {
-      id: '/analytics'
-      path: '/analytics'
-      fullPath: '/analytics'
-      preLoaderRoute: typeof AnalyticsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/components': {
-      id: '/components'
-      path: '/components'
-      fullPath: '/components'
-      preLoaderRoute: typeof ComponentsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/go': {
-      id: '/go'
-      path: '/go'
-      fullPath: '/go'
-      preLoaderRoute: typeof GoRouteImport
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -153,24 +135,66 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/tailscale': {
-      id: '/tailscale'
+    '/_app/': {
+      id: '/_app/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/analytics': {
+      id: '/_app/analytics'
+      path: '/analytics'
+      fullPath: '/analytics'
+      preLoaderRoute: typeof AppAnalyticsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/components': {
+      id: '/_app/components'
+      path: '/components'
+      fullPath: '/components'
+      preLoaderRoute: typeof AppComponentsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/go': {
+      id: '/_app/go'
+      path: '/go'
+      fullPath: '/go'
+      preLoaderRoute: typeof AppGoRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/tailscale': {
+      id: '/_app/tailscale'
       path: '/tailscale'
       fullPath: '/tailscale'
-      preLoaderRoute: typeof TailscaleRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AppTailscaleRouteImport
+      parentRoute: typeof AppRoute
     }
   }
 }
 
+interface AppRouteChildren {
+  AppAnalyticsRoute: typeof AppAnalyticsRoute
+  AppComponentsRoute: typeof AppComponentsRoute
+  AppGoRoute: typeof AppGoRoute
+  AppTailscaleRoute: typeof AppTailscaleRoute
+  AppIndexRoute: typeof AppIndexRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppAnalyticsRoute: AppAnalyticsRoute,
+  AppComponentsRoute: AppComponentsRoute,
+  AppGoRoute: AppGoRoute,
+  AppTailscaleRoute: AppTailscaleRoute,
+  AppIndexRoute: AppIndexRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
   SplatRoute: SplatRoute,
-  AnalyticsRoute: AnalyticsRoute,
-  ComponentsRoute: ComponentsRoute,
-  GoRoute: GoRoute,
+  AppRoute: AppRouteWithChildren,
   LoginRoute: LoginRoute,
-  TailscaleRoute: TailscaleRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

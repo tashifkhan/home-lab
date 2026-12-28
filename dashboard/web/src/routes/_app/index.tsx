@@ -32,17 +32,16 @@ import {
   TriangleAlertIcon,
   XIcon,
 } from "lucide-react"
-import { AppShell } from "@/components/app/app-shell"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Card } from "@/components/ui/card"
 import { SearchBar } from "@/components/ui/search-bar"
-import { MiniLoader, LoadingState } from "@/components/ui/loading-indicator"
+import { PageLoading, MiniLoader } from "@/components/ui/loading-indicator"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { api, type DashboardData, type HealthData, type PinnedFolder, type Service } from "@/lib/api"
 import { cn } from "@/lib/utils"
 
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute("/_app/")({
   head: () => ({ meta: [{ title: "Dashboard · arr.tashif.codes" }] }),
   component: DashboardPage,
 })
@@ -259,7 +258,7 @@ function DashboardPage() {
   }
 
   return (
-    <AppShell>
+    <>
       <section className="flex flex-col gap-3 px-1 pb-4 pt-1 md:flex-row md:items-center md:justify-between md:gap-6 md:pt-4">
         <div className="flex flex-wrap items-center gap-2.5">
           <h1 className="m3-display text-[clamp(1.75rem,6vw,2.25rem)] font-extrabold tracking-[-0.035em]">
@@ -357,7 +356,7 @@ function DashboardPage() {
       ) : null}
 
       {dashboard.isPending ? (
-        <LoadingState title="Reading services" subtitle="Loading shortcuts and pinned folders." />
+        <PageLoading label="Loading dashboard" />
       ) : dashboard.isError ? (
         <Card className="items-center gap-3 rounded-[var(--shape-xl)] border-0 bg-[var(--md-surface-container-low)] p-8 text-center shadow-none">
           <div className="grid size-14 place-items-center rounded-full bg-[var(--md-error-container)] text-[var(--md-on-error-container)]">
@@ -531,6 +530,6 @@ function DashboardPage() {
           </a>
         </div>
       ) : null}
-    </AppShell>
+    </>
   )
 }

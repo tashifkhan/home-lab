@@ -1,4 +1,3 @@
-import type { ReactNode } from "react"
 import { cn } from "@/lib/utils"
 
 type LoaderSize = "sm" | "md" | "lg" | "xl"
@@ -69,53 +68,26 @@ export function LinearProgress({
   )
 }
 
-export function LoadingState({
-  title,
-  subtitle,
+export function PageLoading({
+  label = "Loading",
   className,
 }: {
-  title: string
-  subtitle?: string
+  label?: string
   className?: string
 }) {
   return (
     <div
       role="status"
       aria-live="polite"
+      aria-label={label}
       className={cn(
-        "flex min-h-[280px] flex-col items-center justify-center gap-5 px-4 py-[clamp(40px,10vh,104px)] text-center",
+        "grid min-h-[calc(100dvh-var(--appbar-h)-var(--navbar-h)-150px)] place-items-center px-4 md:min-h-[calc(100dvh-180px)]",
         className,
       )}
     >
-      <LoadingIndicator size="lg" label={title} />
-      <div className="flex flex-col items-center gap-1">
-        <div className="text-[1.05rem] font-semibold tracking-[-0.015em] text-[var(--md-on-surface)]">{title}</div>
-        {subtitle ? (
-          <div className="max-w-[38ch] text-sm leading-relaxed text-muted-foreground">{subtitle}</div>
-        ) : null}
-      </div>
-      <LinearProgress className="max-w-[140px] opacity-70" />
-    </div>
-  )
-}
-
-export function LoadingScreen({ label = "Loading", children }: { label?: string; children?: ReactNode }) {
-  return (
-    <div
-      role="status"
-      aria-live="polite"
-      aria-label={label}
-      className="fixed inset-0 z-[95] grid place-items-center bg-background px-6 text-foreground"
-    >
-      <div className="flex flex-col items-center gap-7">
-        <span aria-hidden="true" className="m3-loader__shape block size-12 bg-primary" />
-        <div className="flex flex-col items-center gap-3">
-          <span className="text-sm font-semibold tracking-[-0.01em] text-foreground">
-            arr<span className="text-primary">.tashif</span>.codes
-          </span>
-          <div className="m3-linear-progress w-16 opacity-70" aria-hidden="true" />
-          <span className="sr-only">{children ?? label}</span>
-        </div>
+      <div className="flex flex-col items-center gap-5">
+        <LoadingIndicator size="lg" label={label} />
+        <LinearProgress className="w-16 opacity-70" />
       </div>
     </div>
   )

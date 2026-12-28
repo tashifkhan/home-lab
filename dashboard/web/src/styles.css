@@ -113,7 +113,7 @@
 
 @layer base {
   * { @apply border-border outline-ring/50; box-sizing: border-box; }
-  html { background: var(--md-surface); color-scheme: dark; overflow-x: clip; -webkit-text-size-adjust: 100%; }
+  html { background: var(--md-surface); color-scheme: dark; overflow-x: clip; scrollbar-gutter: stable; -webkit-text-size-adjust: 100%; }
   html[data-theme="light"] { color-scheme: light; }
   html[data-theme="dark"] { color-scheme: dark; }
   body {
@@ -346,14 +346,6 @@
   text-transform: uppercase;
 }
 
-/* Bottom nav drops away while typing on phones */
-@media (max-width: 767px) {
-  body:has(input:focus, textarea:focus) .m3-bottom-nav {
-    transform: translate(-50%, calc(100% + 24px)) scale(0.94);
-    opacity: 0;
-    pointer-events: none;
-  }
-}
 
 /* Ripple element */
 .m3-ripple {

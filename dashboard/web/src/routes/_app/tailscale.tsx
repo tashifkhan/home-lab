@@ -13,18 +13,17 @@ import {
   TriangleAlertIcon,
   WifiOffIcon,
 } from "lucide-react"
-import { AppShell } from "@/components/app/app-shell"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Fab, ExtendedFab } from "@/components/ui/fab"
-import { LoadingState } from "@/components/ui/loading-indicator"
+import { PageLoading } from "@/components/ui/loading-indicator"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { api, type TailscaleData, type TailscaleDevice } from "@/lib/api"
 import { titleCase } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
-export const Route = createFileRoute("/tailscale")({
+export const Route = createFileRoute("/_app/tailscale")({
   head: () => ({ meta: [{ title: "Network · arr.tashif.codes" }] }),
   component: NetworkPage,
 })
@@ -140,7 +139,7 @@ function NetworkPage() {
     : null
 
   return (
-    <AppShell>
+    <>
       <section className="px-1 pb-4 pt-1 md:pt-4">
         <div className="flex flex-wrap items-center gap-2.5">
           <h1 className="m3-display text-[clamp(1.75rem,6vw,2.25rem)] font-extrabold tracking-[-0.035em]">
@@ -164,10 +163,7 @@ function NetworkPage() {
       </section>
 
       {devices.isPending ? (
-        <LoadingState
-          title="Asking Tailscale for devices…"
-          subtitle="Fetching devices and battery levels from your tailnet."
-        />
+        <PageLoading label="Loading network" />
       ) : error ? (
         <Card className="gap-4 rounded-[var(--shape-xl)] border-0 bg-[var(--md-error-container)] p-5 text-[var(--md-on-error-container)] shadow-none">
           <div className="flex items-center gap-3">
@@ -377,6 +373,6 @@ function NetworkPage() {
       >
         Refresh
       </ExtendedFab>
-    </AppShell>
+    </>
   )
 }

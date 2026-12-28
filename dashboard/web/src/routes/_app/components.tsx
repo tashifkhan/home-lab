@@ -21,7 +21,6 @@ import {
   StarIcon,
   TrashIcon,
 } from "lucide-react"
-import { AppShell } from "@/components/app/app-shell"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -32,7 +31,7 @@ import {
   LoadingIndicator,
   MiniLoader,
   LinearProgress,
-  LoadingState,
+  PageLoading,
 } from "@/components/ui/loading-indicator"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { SearchBar } from "@/components/ui/search-bar"
@@ -91,7 +90,7 @@ import { Separator } from "@/components/ui/separator"
 import { Spinner } from "@/components/ui/spinner"
 import { M3DatePicker, M3TimePicker } from "@/components/ui/m3-pickers"
 
-export const Route = createFileRoute("/components")({
+export const Route = createFileRoute("/_app/components")({
   head: () => ({ meta: [{ title: "Components · arr.tashif.codes" }] }),
   component: ComponentsPage,
 })
@@ -131,7 +130,7 @@ function ComponentsPage() {
   const [filled, setFilled] = useState("")
 
   return (
-    <AppShell>
+    <>
       <section className="px-1 pb-5 pt-1 md:pt-4">
         <h1 className="m3-display text-[clamp(1.75rem,6vw,2.25rem)] font-extrabold tracking-[-0.035em]">
           Material components
@@ -507,10 +506,10 @@ function ComponentsPage() {
 
         <Section title="Loading state" description="In-page Material loading screen used while fetching.">
           <div className="w-full rounded-[var(--shape-xl)] bg-[var(--md-surface-container)]">
-            <LoadingState title="Loading sample" subtitle="A Material loading state with expressive shape and linear progress." />
+            <PageLoading label="Loading sample" className="min-h-[280px]" />
           </div>
         </Section>
       </div>
-    </AppShell>
+    </>
   )
 }

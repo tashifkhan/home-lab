@@ -7,16 +7,15 @@ import {
   RefreshCwIcon,
   TriangleAlertIcon,
 } from "lucide-react"
-import { AppShell } from "@/components/app/app-shell"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { LoadingState } from "@/components/ui/loading-indicator"
+import { PageLoading } from "@/components/ui/loading-indicator"
 import { SearchBar } from "@/components/ui/search-bar"
 import { api, type ShortcutData } from "@/lib/api"
 import { cn } from "@/lib/utils"
 
-export const Route = createFileRoute("/go")({
+export const Route = createFileRoute("/_app/go")({
   head: () => ({ meta: [{ title: "Links · arr.tashif.codes" }] }),
   component: LinksPage,
 })
@@ -42,7 +41,7 @@ function LinksPage() {
   }, [shortcuts.data, clean])
 
   return (
-    <AppShell>
+    <>
       <section className="px-1 pb-4 pt-1 md:pt-4">
         <h1 className="m3-display text-[clamp(1.75rem,6vw,2.25rem)] font-extrabold tracking-[-0.035em]">
           Links
@@ -69,7 +68,7 @@ function LinksPage() {
       </section>
 
       {shortcuts.isPending ? (
-        <LoadingState title="Reading shortcuts" subtitle="Loading short paths for this host." />
+        <PageLoading label="Loading links" />
       ) : shortcuts.isError ? (
         <Card className="items-center gap-3 rounded-[var(--shape-xl)] border-0 bg-[var(--md-error-container)] p-8 text-center text-[var(--md-on-error-container)] shadow-none">
           <TriangleAlertIcon className="size-7" />
@@ -158,6 +157,6 @@ function LinksPage() {
           ) : null}
         </>
       )}
-    </AppShell>
+    </>
   )
 }
