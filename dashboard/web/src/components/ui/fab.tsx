@@ -21,7 +21,7 @@ export function Fab({
       aria-label={label}
       aria-busy={busy || undefined}
       className={cn(
-        "m3-state fixed right-4 bottom-[calc(var(--navbar-h)+var(--safe-bottom)+16px)] z-45 grid size-14 place-items-center rounded-[var(--shape-lg)] bg-primary-container text-primary-foreground shadow-[0_1px_3px_rgb(0_0_0/0.3),0_4px_8px_3px_rgb(0_0_0/0.15)] transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring/60 active:rounded-[var(--shape-xl)] active:scale-95 disabled:opacity-70 md:right-6 md:bottom-6 [&_svg]:size-6",
+        "m3-state fixed right-4 bottom-[calc(var(--navbar-h)+var(--safe-bottom)+16px)] z-45 grid size-14 place-items-center rounded-[var(--shape-lg)] bg-primary-container text-on-primary-container shadow-[0_1px_3px_rgb(0_0_0/0.3),0_4px_8px_3px_rgb(0_0_0/0.15)] transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring/60 active:rounded-[var(--shape-xl)] active:scale-95 disabled:opacity-70 md:right-6 md:bottom-6 [&_svg]:size-6",
         className,
       )}
       {...props}
@@ -48,7 +48,7 @@ export function ExtendedFab({
       data-slot="extended-fab"
       aria-busy={busy || undefined}
       className={cn(
-        "m3-state inline-flex h-14 shrink-0 items-center gap-3 rounded-[var(--shape-lg)] bg-primary-container px-5 text-sm font-semibold text-primary-foreground shadow-[0_1px_3px_rgb(0_0_0/0.3),0_4px_8px_3px_rgb(0_0_0/0.15)] transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring/60 active:rounded-[var(--shape-xl)] active:scale-[0.98] disabled:opacity-70 [&_svg]:size-6",
+        "m3-state inline-flex h-14 shrink-0 items-center gap-3 rounded-[var(--shape-lg)] bg-primary-container px-5 text-sm font-semibold text-on-primary-container shadow-[0_1px_3px_rgb(0_0_0/0.3),0_4px_8px_3px_rgb(0_0_0/0.15)] transition-all duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring/60 active:rounded-[var(--shape-xl)] active:scale-[0.98] disabled:opacity-70 [&_svg]:size-6",
         className,
       )}
       {...props}
@@ -97,7 +97,7 @@ export function FabMenuTrigger({ open, onClick, className }: { open: boolean; on
       aria-label={open ? "Close menu" : "Open actions"}
       onClick={onClick}
       className={cn(
-        "m3-state fixed right-4 bottom-[calc(var(--navbar-h)+var(--safe-bottom)+16px)] z-45 grid size-14 place-items-center rounded-[var(--shape-lg)] bg-primary-container text-primary-foreground shadow-[0_1px_3px_rgb(0_0_0/0.3),0_4px_8px_3px_rgb(0_0_0/0.15)] transition-all duration-200 active:rounded-[var(--shape-xl)] md:right-6 md:bottom-6",
+        "m3-state fixed right-4 bottom-[calc(var(--navbar-h)+var(--safe-bottom)+16px)] z-45 grid size-14 place-items-center rounded-[var(--shape-lg)] bg-primary-container text-on-primary-container shadow-[0_1px_3px_rgb(0_0_0/0.3),0_4px_8px_3px_rgb(0_0_0/0.15)] transition-all duration-200 active:rounded-[var(--shape-xl)] md:right-6 md:bottom-6",
         className,
       )}
     >

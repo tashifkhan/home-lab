@@ -12,7 +12,7 @@ import {
   type ShortcutData,
   type TailscaleData,
 } from "@/lib/api"
-import { NAV, NAV_TITLES, isActiveNav } from "@/lib/nav"
+import { NAV, isActiveNav } from "@/lib/nav"
 import { cn } from "@/lib/utils"
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -21,7 +21,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
   const [appearanceOpen, setAppearanceOpen] = useState(false)
   const searchFocusPending = useRef(false)
-  const title = NAV_TITLES[pathname] ?? "arr.tashif.codes"
 
   useEffect(() => {
     let cancelled = false
@@ -141,7 +140,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               className="size-8 shrink-0 rounded-full object-cover"
             />
             <span className="truncate text-[1.05rem] font-semibold tracking-[-0.01em]">
-              {title === "Dashboard" ? "arr.tashif.codes" : title}
+              arr.tashif.codes
             </span>
           </Link>
           <div className="ml-auto flex items-center gap-1">

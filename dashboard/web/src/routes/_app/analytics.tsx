@@ -338,7 +338,7 @@ function MachineGlyph({
         size === "md" && "size-11",
         size === "lg" && "size-14",
         selected
-          ? "rounded-full bg-primary-container text-primary-foreground"
+          ? "rounded-full bg-primary-container text-on-primary-container"
           : cn(style.tone, size !== "sm" && style.shape),
       )}
     >
@@ -452,7 +452,7 @@ function FleetCard({
           <span
             className={cn(
               "inline-flex items-center gap-1.5 truncate text-[11.5px] leading-tight text-muted-foreground",
-              selected && "text-inherit opacity-80",
+              selected && "text-inherit opacity-90",
             )}
           >
             <span
@@ -477,7 +477,7 @@ function FleetCard({
             <span
               className={cn(
                 "text-[9.5px] font-semibold uppercase tracking-[0.06em] text-muted-foreground",
-                selected && "text-inherit opacity-70",
+                selected && "text-inherit opacity-90",
               )}
             >
               {label}
@@ -1818,7 +1818,7 @@ function AnalyticsPage() {
                                             Stop
                                           </Button>
                                         ) : (
-                                          <span className="text-muted-foreground opacity-60">—</span>
+                                          <span className="text-muted-foreground">—</span>
                                         )
                                       ) : key === "name" && KINDS[tab] ? (
                                         <button

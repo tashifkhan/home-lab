@@ -49,7 +49,7 @@ function LinksPage() {
         <p className="mt-2 max-w-[70ch] text-sm leading-relaxed text-muted-foreground">
           Short paths on this host jump straight to a service. They use the public hostname when there is one and the
           Tailscale address otherwise.{" "}
-          <code className="rounded-md bg-primary-container px-2 py-0.5 font-mono text-xs text-primary-foreground">
+          <code className="rounded-md bg-primary-container px-2 py-0.5 font-mono text-xs text-on-primary-container">
             arr.tashif.codes/t3
           </code>{" "}
           and{" "}
@@ -139,7 +139,7 @@ function LinksPage() {
                       {item.target.replace(/^https?:\/\//, "")}
                     </span>
                     {item.aliases.length > 0 ? (
-                      <span className="mt-0.5 block truncate font-mono text-[10px] text-muted-foreground/70">
+                      <span className="mt-0.5 block truncate font-mono text-[10px] text-muted-foreground">
                         {item.aliases.map((alias) => `/${alias}`).join(" ")}
                       </span>
                     ) : null}
@@ -149,7 +149,7 @@ function LinksPage() {
                     className={cn(
                       "col-start-3 row-start-1 h-7 justify-self-end rounded-full px-2.5 font-sans text-[11px] font-semibold uppercase tracking-wider sm:col-start-4",
                       item.kind === "public"
-                        ? "bg-primary-container text-primary-foreground"
+                        ? "bg-primary-container text-on-primary-container"
                         : "bg-secondary text-secondary-foreground",
                     )}
                   >

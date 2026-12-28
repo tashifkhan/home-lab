@@ -90,7 +90,7 @@ function LoginPage() {
 
       <main className="flex flex-1 items-center justify-center px-4 pb-[calc(2rem+var(--safe-bottom))] pt-4">
         <Card className="m3-enter w-full max-w-[420px] gap-0 rounded-[calc(var(--shape-xl-inc))] border-0 bg-[var(--md-surface-container-low)] p-6 shadow-none sm:p-8">
-          <div className="mb-6 grid size-16 place-items-center rounded-[50%_50%_50%_16px] bg-primary-container text-primary-foreground">
+          <div className="mb-6 grid size-16 place-items-center rounded-[50%_50%_50%_16px] bg-primary-container text-on-primary-container">
             <LockKeyholeIcon className="size-7" />
           </div>
           <h1 className="m3-headline text-[1.9rem] font-bold leading-tight">

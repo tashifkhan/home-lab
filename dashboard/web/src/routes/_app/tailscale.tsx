@@ -355,6 +355,7 @@ function NetworkPage() {
             <span>Refreshes every {data?.cached_for ?? 60}s</span>
             {checkedLabel ? <span>Checked {checkedLabel}</span> : null}
           </div>
+          <div aria-hidden="true" className="h-16 md:h-12" />
         </>
       )}
 

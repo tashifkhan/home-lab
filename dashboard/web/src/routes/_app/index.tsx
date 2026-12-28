@@ -310,7 +310,7 @@ function DashboardPage() {
 
       {filteredFolders.length > 0 ? (
         <section aria-label="Pinned folders" className="mb-4">
-          <div className="no-scrollbar flex gap-2 overflow-x-auto px-1 pb-1">
+          <div className="flex flex-wrap gap-2 px-1 pb-1">
             {filteredFolders.map((folder) => (
               <a
                 key={folder.name}
@@ -429,7 +429,7 @@ function DashboardPage() {
                             target="_blank"
                             rel="noopener noreferrer"
                             title={`${service.short_path} → ${service.target_url}`}
-                            className="m3-state mr-1 hidden rounded-[var(--shape-sm)] px-1.5 py-0.5 font-mono text-[0.7rem] font-semibold text-[var(--md-outline)] transition-colors hover:bg-secondary hover:text-secondary-foreground min-[421px]:inline-block"
+                            className="m3-state mr-1 hidden rounded-[var(--shape-sm)] px-1.5 py-0.5 font-mono text-[0.7rem] font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-secondary-foreground min-[421px]:inline-block"
                           >
                             {service.short_path}
                           </a>
