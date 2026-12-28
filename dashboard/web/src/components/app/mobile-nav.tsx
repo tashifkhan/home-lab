@@ -138,7 +138,6 @@ export function MobileNav({
       if (ev.pointerId !== pointerId) return
       cleanup()
       if (ev.type === "pointerup" && dragged.current && target) {
-        if (!target.matches('[aria-current="page"]')) pulse("selection")
         target.click()
       }
     }
@@ -197,7 +196,11 @@ export function MobileNav({
               onPointerEnter={() => warm(item.href)}
               onFocus={() => warm(item.href)}
               onPointerDown={() => warm(item.href)}
-              onClick={(event) => playMotion(event.currentTarget, item.motion)}
+              onClick={(event) => {
+                if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+                if (!active) pulse("selection")
+                playMotion(event.currentTarget, item.motion)
+              }}
               className={cn("m3-nav-item", active && "is-active")}
             >
               <span className="m3-nav-icon">

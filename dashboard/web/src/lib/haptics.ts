@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from "react"
 import { WebHaptics } from "web-haptics"
 
-// Match tashif.codes. Full intensity keeps each pulse to a single beat.
-const durations = { selection: 4, light: 6, medium: 8, success: 8, error: 10 }
+// Use one short beat per committed action. Lower intensity can split a beat into multiple vibrations.
+const durations = { selection: 4, success: 6, error: 10 }
 type Kind = keyof typeof durations
 const key = "site-haptics-enabled"
 const preferenceChange = "haptics-preference-change"
@@ -48,11 +48,11 @@ export function setHapticsEnabled(value: boolean) {
     fallback = value
   }
   window.dispatchEvent(new Event(preferenceChange))
-  if (value) pulse("medium")
+  if (value) pulse("selection")
   else cancel()
 }
 
-export function pulse(kind: Kind = "light") {
+export function pulse(kind: Kind) {
   if (typeof document === "undefined" || document.hidden || !enabled()) return
   const now = performance.now()
   if (now < nextPulse) return
@@ -63,26 +63,10 @@ export function pulse(kind: Kind = "light") {
   } catch { /* Feedback is optional on unsupported browsers. */ }
 }
 
-function onClick(event: MouseEvent) {
-  if (!event.isTrusted || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-  if (!(event.target instanceof Element)) return
-  const control = event.target.closest(
-    'a[href],button,summary,[role="button"],[role="tab"],[role="option"],[role="menuitem"],[role="switch"],[role="checkbox"],[role="radio"]',
-  )
-  if (!control || control.closest('[disabled],[aria-disabled="true"],[inert],[data-haptic="off"]')) return
-  if (control.matches('[aria-current="page"],[aria-selected="true"],[role="radio"][aria-checked="true"]')) return
-  const selection = control.matches(
-    'nav a,summary,[role="tab"],[role="option"],[role="switch"],[role="checkbox"],[role="radio"],[aria-pressed],[aria-expanded]',
-  )
-  pulse(selection ? "selection" : "light")
-}
-
 export function installHaptics() {
   const onVisibility = () => { if (document.hidden) cancel() }
-  document.addEventListener("click", onClick, true)
   document.addEventListener("visibilitychange", onVisibility)
   return () => {
-    document.removeEventListener("click", onClick, true)
     document.removeEventListener("visibilitychange", onVisibility)
     engine?.destroy()
     engine = undefined

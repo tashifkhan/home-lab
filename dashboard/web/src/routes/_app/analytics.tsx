@@ -380,7 +380,11 @@ function M3Select({
           {label}
         </span>
       ) : null}
-      <Select value={value} onValueChange={(next) => onChange(String(next))}>
+      <Select value={value} onValueChange={(next) => {
+        if (next == null || next === value) return
+        pulse("selection")
+        onChange(String(next))
+      }}>
         <SelectTrigger
           aria-label={ariaLabel ?? label}
           className={cn(
@@ -1002,6 +1006,7 @@ function AnalyticsPage() {
   }
 
   function togglePause() {
+    pulse("selection")
     const next = !paused
     setPaused(next)
     if (!next) {
@@ -1012,6 +1017,7 @@ function AnalyticsPage() {
 
   function selectMachine(name: string) {
     if (!live || !live.fleet.some((item) => item.name === name) || name === selected) return
+    pulse("selection")
     setMachineChoice(name)
     setScope({ kind: "host", name: "" })
     setFleetAll(false)
@@ -1057,6 +1063,8 @@ function AnalyticsPage() {
   }, [selected, monitored.length, fleetAll])
 
   function selectTab(next: TabName) {
+    if (next === tab) return
+    pulse("selection")
     setTab(next)
     setSort(TAB_DEFAULTS[next])
     setDesc(next !== "Ports")

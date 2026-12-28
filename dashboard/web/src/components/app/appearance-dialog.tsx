@@ -314,36 +314,33 @@ export function AppearanceDialog({
             </div>
           </section>
 
-          <section className="mt-4">
-            <div className="flex items-center justify-between gap-4 rounded-[var(--shape-lg)] border border-[var(--md-outline-variant)] bg-[var(--md-surface-container-low)] px-4 py-3">
-              <div className="min-w-0">
+          <section className="mt-5" aria-labelledby="feedback-label">
+            <div id="feedback-label" className="m3-section-label">Motion and feedback</div>
+            <div className="divide-y divide-[var(--md-outline-variant)] rounded-[var(--shape-lg)] border border-[var(--md-outline-variant)] bg-[var(--md-surface-container-low)] px-4">
+              <div className="flex items-center justify-between gap-4 py-3">
                 <div className="flex items-center gap-2 text-sm font-semibold">
                   <WavesIcon className="size-4 text-muted-foreground" />
                   Reduce motion
                 </div>
-                <div className="mt-0.5 text-xs text-muted-foreground">
-                  Turn off expressive shape and transition animations.
+                <Switch
+                  checked={motion === "reduce"}
+                  onCheckedChange={(checked) => setMotion(checked ? "reduce" : "full")}
+                  aria-label="Reduce motion"
+                />
+              </div>
+              <div className="flex items-center justify-between gap-4 py-3">
+                <div>
+                  <div className="flex items-center gap-2 text-sm font-semibold">
+                    <VibrateIcon className="size-4 text-muted-foreground" />
+                    Haptic feedback
+                  </div>
+                  <div className="mt-0.5 text-xs text-muted-foreground">
+                    Light taps for selections and confirmations.
+                  </div>
                 </div>
-              </div>
-              <Switch
-                checked={motion === "reduce"}
-                onCheckedChange={(checked) => setMotion(checked ? "reduce" : "full")}
-                aria-label="Reduce motion"
-              />
-            </div>
-          </section>
-
-          <section className="mt-3 flex items-center justify-between gap-4 rounded-[var(--shape-lg)] border border-[var(--md-outline-variant)] bg-[var(--md-surface-container-low)] px-4 py-3">
-            <div>
-              <div className="flex items-center gap-2 text-sm font-semibold">
-                <VibrateIcon className="size-4 text-muted-foreground" />
-                Haptic feedback
-              </div>
-              <div className="mt-0.5 text-xs text-muted-foreground">
-                Feel taps and tab changes on supported devices.
+                <Switch checked={haptics} onCheckedChange={setHapticsEnabled} aria-label="Haptic feedback" />
               </div>
             </div>
-            <Switch data-haptic="off" checked={haptics} onCheckedChange={setHapticsEnabled} aria-label="Haptic feedback" />
           </section>
 
           <footer className="mt-5 flex flex-wrap items-center justify-between gap-2">

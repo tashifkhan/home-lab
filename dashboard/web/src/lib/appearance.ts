@@ -1,3 +1,4 @@
+import { pulse } from "@/lib/haptics"
 import { useEffect, useState } from "react"
 import {
   applyAmoled,
@@ -82,14 +83,17 @@ export function useAppearance() {
     navFrosted,
     amoled,
     setTheme: (next: ThemeId) => {
+      if (next !== theme) pulse("selection")
       setThemeState(next)
       applyColorTheme(next)
     },
     setMode: (next: Mode) => {
+      if (next !== mode) pulse("selection")
       setModeState(next)
       applyColorMode(next)
     },
     setShape: (next: ShapeId) => {
+      if (next !== shape) pulse("selection")
       setShapeState(next)
       applyShape(next)
     },
@@ -102,18 +106,22 @@ export function useAppearance() {
       applyMotion(next)
     },
     setNavFloating: (next: boolean) => {
+      if (next !== navFloating) pulse("selection")
       setNavFloatingState(next)
       applyNavFloating(next)
     },
     setNavLabels: (next: boolean) => {
+      if (next !== navLabels) pulse("selection")
       setNavLabelsState(next)
       applyNavLabels(next)
     },
     setNavFrosted: (next: boolean) => {
+      if (next !== navFrosted) pulse("selection")
       setNavFrostedState(next)
       applyNavFrosted(next)
     },
     setAmoled: (next: boolean) => {
+      if (next !== amoled) pulse("selection")
       setAmoledState(next)
       applyAmoled(next)
     },
