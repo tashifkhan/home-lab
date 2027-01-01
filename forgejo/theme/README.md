@@ -65,6 +65,8 @@ The script:
   `dist/themes/web-haptics.js` and only fetched on the first tap with haptics on.
 - `templates/` — `header.tmpl`, `footer.tmpl`, `extra_links.tmpl`, synced to
   `custom/templates/custom/`.
+- `templates/footer.tmpl` also loads PostHog for signed-out visitors, through
+  `https://tashif.codes/ph` into the tashif.codes project.
 - `templates/landing.tmpl` — the landing page body, included as
   `custom/landing`: hero with ember, ticker, taf.sh and tashif.codes cards,
   product cards (logos from `/<org>.png`), repo cards right under the hero, latest blog posts
