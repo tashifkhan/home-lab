@@ -1,12 +1,11 @@
 from fastapi import APIRouter, Cookie, Request
 from fastapi.responses import JSONResponse, RedirectResponse
-from fastapi.templating import Jinja2Templates
 
 from app.data.services import get_shortcuts, resolve_shortcut
 from app.deps.auth import verify_token
+from app.web import shell_response
 
 router = APIRouter(tags=["shortcuts"])
-templates = Jinja2Templates(directory="templates")
 
 
 def _redirect(key: str, access_token: str | None):
@@ -21,19 +20,19 @@ def _redirect(key: str, access_token: str | None):
     return RedirectResponse(svc["target_url"], status_code=302)
 
 
+def _not_found(request: Request, detail: str):
+    if "text/html" in request.headers.get("accept", ""):
+        return shell_response(404)
+    return JSONResponse({"error": detail}, status_code=404)
+
+
 @router.get("/go")
 async def shortcut_index(
-    request: Request,
     access_token: str | None = Cookie(default=None),
 ):
     if not verify_token(access_token):
         return RedirectResponse("/login?next=/go", status_code=303)
-
-    return templates.TemplateResponse(
-        request,
-        "shortcuts.html",
-        {"shortcuts": get_shortcuts()},
-    )
+    return shell_response()
 
 
 @router.get("/api/shortcuts")
@@ -58,17 +57,25 @@ async def shortcut_api(access_token: str | None = Cookie(default=None)):
 
 
 @router.api_route("/go/{key}", methods=["GET", "HEAD"], include_in_schema=False)
-async def go(key: str, access_token: str | None = Cookie(default=None)):
+async def go(
+    key: str,
+    request: Request,
+    access_token: str | None = Cookie(default=None),
+):
     response = _redirect(key, access_token)
     if response is None:
-        return JSONResponse({"error": f"unknown shortcut: {key}"}, status_code=404)
+        return _not_found(request, f"unknown shortcut: {key}")
     return response
 
 
 # Registered last in create_app() so it never shadows a real dashboard route.
 @router.api_route("/{key}", methods=["GET", "HEAD"], include_in_schema=False)
-async def go_root(key: str, access_token: str | None = Cookie(default=None)):
+async def go_root(
+    key: str,
+    request: Request,
+    access_token: str | None = Cookie(default=None),
+):
     response = _redirect(key, access_token)
     if response is None:
-        return JSONResponse({"error": f"not found: /{key}"}, status_code=404)
+        return _not_found(request, f"not found: /{key}")
     return response

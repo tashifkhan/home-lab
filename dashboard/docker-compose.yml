@@ -6,3 +6,11 @@ services:
       - "4200:4200"
     env_file: .env
     restart: unless-stopped
+    environment:
+      ANALYTICS_DB: /data/analytics.sqlite3
+    volumes:
+      - analytics-data:/data
+      - ./.analytics:/run/analytics:ro
+
+volumes:
+  analytics-data:

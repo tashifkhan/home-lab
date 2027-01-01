@@ -49,17 +49,23 @@ key or a key shadows a real route (`login`, `api`, `static`, …).
 
 ## Run
 
-```sh
-uv run main.py          # dev, :4200
-docker compose up -d    # prod
-```
-
-Styles are prebuilt, there is no Tailwind runtime in the browser. After changing
-Tailwind classes in `templates/` or `static/*.js`, rebuild `static/tw.css`:
+The UI is a TypeScript SPA built with TanStack Start, TanStack Router, TanStack
+Query, shadcn/ui (Base UI), Tailwind CSS v4 and the React Compiler. FastAPI
+serves the built shell and `/assets` alongside the JSON API.
 
 ```sh
-npx -y tailwindcss@3.4.17 -c tailwind/tailwind.config.js -i tailwind/input.css -o static/tw.css --minify
+cd web && bun install && bun run build   # build the SPA into web/dist/client
+cd .. && uv run main.py                  # dev, :4200
+docker compose up -d --build             # standalone, exposes port 4200
 ```
+
+For UI development, run FastAPI on :4200 and `bun run dev` in `web/` (:3000
+proxies `/api`, `/login` and `/logout`). `bun run typecheck` checks the
+TypeScript, and `bun run build` regenerates `src/routeTree.gen.ts`.
+
+The appearance picker (palette icon) stores the selected Material color theme,
+shade, mode, shape preset, corner scale and motion preference in `localStorage`
+so the inline boot script applies them before first paint.
 
 Config comes from `.env` (see `.env.example`): dashboard password, JWT secret,
 and Tailscale OAuth credentials for the network page.
@@ -67,7 +73,8 @@ and Tailscale OAuth credentials for the network page.
 ## Battery levels
 
 The Network page shows a battery level next to any device that reports one.
-The home server reads its own from `/sys/class/power_supply`. Other machines
+The VPS reads battery levels from monitor samples less than 30 seconds old.
+Standalone Linux deployments can also read local batteries. Other machines
 run `agents/battery_agent.py`, which serves `GET /battery` on their Tailscale
 IP at port 8399. The dashboard polls every IP in `BATTERY_AGENT_IPS`, which
 defaults to `MAC_AIR_TS_IP`.
@@ -80,3 +87,42 @@ dashboard/agents/install-mac.sh
 
 It copies the script to `~/.local/bin/battery-agent` and loads the
 `sh.taf.battery-agent` launchd agent, bound to the Mac's Tailscale IP only.
+
+## Analytics
+
+Open `/analytics` or press 4. See [the collection plan and deployment guide](analytics.md)
+for machine enrollment, sudo controls, Docker and Nginx Proxy Manager counters,
+history retention and verification.
+
+Choose Battery drain in Usage to see average discharge in watts per time bucket.
+Linux reads power or current and voltage. macOS reads AppleSmartBattery current
+and voltage. This excludes wall power. Older charge history has no wattage.
+
+## VPS deployment
+
+Run this in the dashboard directory on the proxy VPS.
+
+```sh
+docker compose -f docker-compose.yml -f compose.vps.yml up -d --build
+```
+
+The override joins Nginx Proxy Manager's Docker network and publishes no host
+ports. Point the proxy at `http://arr-dashboard:4200`. Keep the Compose project
+name `arr-dashboard` to reuse the history volume. The VPS uses the Docker host
+gateway for its own SSH monitor. The other monitors accept the VPS Tailscale
+address. The home monitor uses port 8401 because Tailscale SSH owns port 22.
+Keep the matching port in `ANALYTICS_HOSTS` and the pinned host key in
+`.analytics/known_hosts`. Keep `.env` and `.analytics` outside version control.
+
+GitHub Actions builds and uploads the static client, checks TypeScript and runs
+the Python tests. The Docker image also builds the client for direct deployments.
+One Uvicorn process runs the background sampler and serves the SPA and API.
+
+## Optional Google sign-in
+
+Register `https://arr.tashif.codes/auth/callback` as the Google web client's
+redirect URI. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and
+`GOOGLE_ALLOWED_EMAIL` in the VPS environment. Set `ANALYTICS_ORIGIN` to
+`https://arr.tashif.codes` and use a private random JWT secret of at least 32
+characters. Recreate the container. Only the verified email you specified
+can sign in through Google. Password login remains available.

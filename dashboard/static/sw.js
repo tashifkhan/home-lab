@@ -1,13 +1,8 @@
-const CACHE_NAME = 'arr-dashboard-v14';
+const CACHE_NAME = 'arr-dashboard-v25';
 const PRECACHE_ASSETS = [
-  '/',
+  '/static/offline.html',
   '/manifest.webmanifest',
   '/manifest.webmanifest?v=4',
-  '/static/offline.html',
-  '/static/m3.css?v=10',
-  '/static/m3.js?v=5',
-  '/static/tw.css?v=2',
-  '/static/transitions.css?v=3',
   '/static/favicon.png',
   '/static/favicon.png?v=3',
   '/static/icons/icon-192x192.png',
@@ -26,14 +21,11 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then((cache) => {
-        // Use Promise.allSettled or cache individually so one 401/303 redirect doesn't fail entire install
         return Promise.allSettled(
           PRECACHE_ASSETS.map((url) =>
             fetch(url, { credentials: 'same-origin' })
               .then((res) => {
-                if (res.ok) {
-                  return cache.put(url, res);
-                }
+                if (res.ok) return cache.put(url, res);
               })
               .catch(() => {})
           )
@@ -58,80 +50,51 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
 
-  // Only handle GET requests
-  if (request.method !== 'GET') {
-    return;
-  }
+  if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
 
-  // Exclude API requests and auth actions from caching
-  if (url.pathname.startsWith('/api/') || url.pathname === '/logout') {
+  // API and auth traffic is always live.
+  if (
+    url.pathname.startsWith('/api/') ||
+    url.pathname === '/login' ||
+    url.pathname === '/logout'
+  ) {
     return;
   }
 
-  // HTML navigation: Network-First strategy
+  // App shell / navigation: network-first, offline page as the fallback.
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
-        .then((response) => {
-          if (response && response.status === 200) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        })
+        .then((response) => response)
         .catch(async () => {
-          const cached = await caches.match(request);
-          if (cached) {
-            return cached;
-          }
           const offlinePage = await caches.match('/static/offline.html');
-          if (offlinePage) {
-            return offlinePage;
-          }
-          return new Response('Offline', { status: 503, headers: { 'Content-Type': 'text/plain' } });
+          if (offlinePage) return offlinePage;
+          return new Response('Offline', {
+            status: 503,
+            headers: { 'Content-Type': 'text/plain' },
+          });
         })
     );
     return;
   }
 
-  // Static assets (CSS, JS, images, fonts): Cache-First / Stale-While-Revalidate
-  if (
-    url.origin === self.location.origin &&
-    (url.pathname.startsWith('/static/') || url.pathname === '/manifest.webmanifest')
-  ) {
-    event.respondWith(
-      caches.match(request).then((cached) => {
-        const fetchPromise = fetch(request).then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const copy = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return networkResponse;
-        }).catch(() => cached);
-
-        return cached || fetchPromise;
-      })
-    );
-    return;
-  }
-
-  // External fonts and CDNs (Google Fonts, Tailwind CDN)
-  if (
-    url.hostname.includes('fonts.googleapis.com') ||
-    url.hostname.includes('fonts.gstatic.com')
-  ) {
+  // Hashed assets and static files: cache-first with background fill.
+  if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/static/')) {
     event.respondWith(
       caches.match(request).then((cached) => {
         if (cached) return cached;
-        return fetch(request).then((networkResponse) => {
-          if (networkResponse && (networkResponse.status === 200 || networkResponse.type === 'opaque')) {
-            const copy = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return networkResponse;
-        }).catch(() => cached);
+        return fetch(request)
+          .then((response) => {
+            if (response && response.ok) {
+              const copy = response.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+            }
+            return response;
+          })
+          .catch(() => cached);
       })
     );
   }

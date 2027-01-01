@@ -1,7 +1,6 @@
 """Battery levels for the Network page, keyed by Tailscale IPv4.
 
-The home server is a laptop, and /sys/class/power_supply is visible inside
-the container without extra mounts. Other machines run agents/battery_agent.py,
+Use recent monitor samples when the dashboard runs away from home. Other machines run agents/battery_agent.py,
 which serves GET /battery on their Tailscale IP.
 """
 
@@ -11,6 +10,8 @@ import time
 from pathlib import Path
 
 import httpx
+
+from app.services.analytics import latest, machines
 
 _SUPPLY = Path("/sys/class/power_supply")
 _AGENT_PORT = 8399
@@ -90,6 +91,19 @@ async def get_batteries(force: bool = False) -> dict[str, dict]:
     local = _read_local()
     if local and _LOCAL_IP:
         out[_LOCAL_IP] = local
+    for name, machine in machines().items():
+        stamp, snapshot = latest.get(name, (0, {}))
+        battery = snapshot.get("battery")
+        if not machine or not battery or time.monotonic() - stamp > 30:
+            continue
+        if battery.get("percent") is None:
+            continue
+        plugged = battery.get("power_plugged")
+        out[machine.host] = {
+            "percent": round(battery["percent"]),
+            "charging": bool(battery.get("charging", plugged)),
+            "status": "plugged in" if plugged else "discharging",
+        }
     if not _AGENT_IPS:
         return out
     stale = time.monotonic() - _agent_cache_at > _AGENT_TTL

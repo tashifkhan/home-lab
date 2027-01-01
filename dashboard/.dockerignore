@@ -3,4 +3,10 @@ __pycache__
 *.pyc
 .git
 README.md
-.env
+.env*
+analytics.sqlite3*
+.analytics/
+web/node_modules
+web/dist
+web/.tanstack
+tests
