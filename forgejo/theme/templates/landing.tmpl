@@ -1,7 +1,7 @@
 {{/* The git.taf.sh landing, shared by pages/home.tmpl (guests) and
      pages/user/dashboard/dashboard.tmpl (signed in). Synced to
      custom/templates/custom/landing.tmpl and included as "custom/landing".
-     quirk.js fills #crt-recent (public repos), #crt-posts (blog RSS) and
+     quirk.js fills #crt-repos (every repo the viewer can see), #crt-posts (blog RSS) and
      [data-delhi-clock]. */}}
 
 <section class="crt-hero">
@@ -32,6 +32,39 @@
 			</div>
 		{{end}}
 	</div>
+</section>
+
+<section class="crt-repos" id="repos" aria-labelledby="crt-repos-title">
+	<header class="crt-section-head crt-section-head--row">
+		<div>
+			<p class="crt-eyebrow">fresh from the fire</p>
+			<h2 id="crt-repos-title" class="crt-section-title">the repos</h2>
+		</div>
+		<a class="crt-more" href="{{AppSubUrl}}/explore/repos"><span id="crt-repos-count">all repos</span> {{svg "octicon-arrow-right" 16}}</a>
+	</header>
+	<ul class="crt-repos__grid" id="crt-repos" aria-busy="true">
+		<li class="crt-repos__note">stoking the fire<span class="crt-dots"></span></li>
+	</ul>
+	<template id="crt-repo-tpl">
+		<li class="crt-repo">
+			<img class="crt-repo__icon" width="44" height="44" alt="">
+			<div class="crt-repo__id">
+				<span class="crt-repo__owner"></span>
+				<h3 class="crt-repo__name"><a></a></h3>
+			</div>
+			<span class="crt-repo__state" hidden></span>
+			<p class="crt-repo__desc"></p>
+			<div class="crt-repo__foot">
+				<span class="crt-repo__lang" hidden><i></i><b></b></span>
+				<span class="crt-repo__when"></span>
+				<a class="crt-repo__rel" hidden>{{svg "octicon-tag" 14}}<span></span></a>
+				<span class="crt-repo__acts">
+					<a class="crt-copy crt-repo__site" rel="noopener" hidden>{{svg "octicon-link-external" 14}}site</a>
+					<button type="button" class="crt-copy crt-repo__clone">{{svg "octicon-copy" 14}}<span>clone</span></button>
+				</span>
+			</div>
+		</li>
+	</template>
 </section>
 
 <div class="crt-ticker" aria-hidden="true">
@@ -90,17 +123,6 @@
 			<span class="crt-product__tag crt-product__tag--quiet">github mirror</span>
 			<span class="crt-product__line">A clinic that runs inside WhatsApp. Bookings, prescriptions, reminders and billing, no app for patients.</span>
 		</a>
-	</div>
-
-	<div class="crt-term" aria-label="Recently pushed">
-		<div class="crt-term__bar" aria-hidden="true"><i></i><i></i><i></i><span>taf@git.taf.sh: ~</span></div>
-		<div class="crt-term__body">
-			<p class="crt-term__cmd"><span class="crt-term__ps">taf@git.taf.sh ~ %</span> ls -t repos/ | head</p>
-			<ul class="crt-term__list" id="crt-recent" aria-live="polite">
-				<li class="crt-term__loading">fetching<span class="crt-dots"></span></li>
-			</ul>
-			<p class="crt-term__cmd"><span class="crt-term__ps">taf@git.taf.sh ~ %</span> <span class="crt-term__cursor" aria-hidden="true"></span></p>
-		</div>
 	</div>
 </section>
 

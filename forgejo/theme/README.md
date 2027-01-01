@@ -67,7 +67,7 @@ The script:
   `custom/templates/custom/`.
 - `templates/landing.tmpl` — the landing page body, included as
   `custom/landing`: hero with ember, ticker, taf.sh and tashif.codes cards,
-  product cards (logos from `/<org>.png`), recent pushes, latest blog posts
+  product cards (logos from `/<org>.png`), repo cards right under the hero, latest blog posts
   (live from tashif.codes RSS, three static fallbacks), the office cats, and
   contact (me@taf.sh, LinkedIn, GitHub, X via tashif.codes/twitter).
 - `pages/` — full page overrides synced to `custom/templates/`:

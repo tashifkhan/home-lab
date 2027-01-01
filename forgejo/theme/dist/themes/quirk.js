@@ -1,5 +1,5 @@
 /* The fun layer for git.taf.sh: ember in the corner, kaomoji faces, the
-   landing page's recent-repo list, a tab-title pout and a Konami easter egg.
+   landing page's repo cards, a tab-title pout and a Konami easter egg.
    Bump ?v= in templates/footer.tmpl when this file changes. */
 (() => {
   const root = document.documentElement;
@@ -90,7 +90,7 @@
     });
   }
 
-  // ── landing: recent public repos ──
+  // ── landing: the repos ──
   const ago = (iso) => {
     const s = Math.max(1, (Date.now() - new Date(iso).getTime()) / 1000);
     const steps = [[60, "s"], [60, "m"], [24, "h"], [7, "d"], [4.35, "w"], [12, "mo"], [Infinity, "y"]];
@@ -102,39 +102,83 @@
     return "";
   };
 
-  async function fillRecent() {
-    const list = document.getElementById("crt-recent");
-    if (!list) return;
+  // GitHub's language colors, for the dot on each card.
+  const LANGS = {
+    Go: "#00add8", TypeScript: "#3178c6", JavaScript: "#f1e05a", Python: "#3572a5", Kotlin: "#a97bff",
+    Java: "#b07219", Rust: "#dea584", Astro: "#ff5a03", Svelte: "#ff3e00", Vue: "#41b883", HTML: "#e34c26",
+    CSS: "#663399", Shell: "#89e051", Swift: "#f05138", Dart: "#00b4ab", C: "#555555", "C++": "#f34b7d",
+  };
+
+  function repoCard(tpl, repo) {
+    const card = tpl.content.firstElementChild.cloneNode(true);
+    const $ = (name) => card.querySelector(`.crt-repo__${name}`);
+    $("icon").src = repo.avatar_url || repo.owner.avatar_url;
+    $("owner").textContent = repo.owner.login;
+    const link = $("name").firstElementChild;
+    link.href = repo.html_url;
+    link.textContent = repo.name;
+    $("desc").textContent = repo.description || "no description, just vibes";
+    $("when").textContent = `updated ${ago(repo.updated_at)}`;
+    $("when").title = new Date(repo.updated_at).toLocaleString();
+    if (repo.archived || repo.private) {
+      $("state").textContent = repo.archived ? "archived" : "private";
+      $("state").hidden = false;
+    }
+    if (repo.language) {
+      $("lang").querySelector("i").style.background = LANGS[repo.language] || "var(--accent)";
+      $("lang").querySelector("b").textContent = repo.language;
+      $("lang").hidden = false;
+    }
+    if (repo.release_counter) {
+      $("rel").href = `${repo.html_url}/releases`;
+      $("rel").querySelector("span").textContent = `${repo.release_counter} release${repo.release_counter === 1 ? "" : "s"}`;
+      $("rel").hidden = false;
+    }
+    if (/^https?:\/\//.test(repo.website)) {
+      $("site").href = repo.website;
+      $("site").setAttribute("aria-label", `Open the ${repo.name} site`);
+      $("site").hidden = false;
+    }
+    $("clone").dataset.copy = `git clone ${repo.clone_url}`;
+    $("clone").setAttribute("aria-label", `Copy the git clone command for ${repo.name}`);
+    return card;
+  }
+
+  async function fillRepos() {
+    const list = document.getElementById("crt-repos");
+    const tpl = document.getElementById("crt-repo-tpl");
+    if (!list || !tpl) return;
     const sub = (window.config && window.config.appSubUrl) || "";
+    const note = (text) => {
+      const li = document.createElement("li");
+      li.className = "crt-repos__note";
+      li.textContent = text;
+      list.replaceChildren(li);
+    };
     try {
-      const res = await fetch(`${sub}/api/v1/repos/search?sort=updated&order=desc&limit=12`, {
-        headers: { Accept: "application/json" },
-      });
-      const { data: all = [] } = await res.json();
-      // Org .profile repos only hold the org page README.
-      const data = all.filter((repo) => !repo.name.startsWith(".")).slice(0, 6);
-      list.textContent = "";
-      if (!data.length) {
-        list.innerHTML = `<li class="crt-term__loading">nothing public yet (・_・;)</li>`;
-        return;
+      const all = [];
+      for (let page = 1, total = 1; all.length < total; page++) {
+        const res = await fetch(`${sub}/api/v1/repos/search?sort=updated&order=desc&limit=50&page=${page}`, {
+          headers: { Accept: "application/json" },
+        });
+        if (!res.ok) throw new Error(`repo search: ${res.status}`);
+        const { data: batch = [] } = await res.json();
+        if (!batch.length) break;
+        all.push(...batch);
+        total = Number(res.headers.get("X-Total-Count")) || 0;
       }
-      for (const repo of data) {
-        const li = document.createElement("li");
-        const a = document.createElement("a");
-        a.className = "crt-term__name";
-        a.href = repo.html_url;
-        a.textContent = repo.full_name;
-        const when = document.createElement("span");
-        when.className = "crt-term__tag crt-term__tag--quiet";
-        when.textContent = ago(repo.updated_at);
-        const desc = document.createElement("span");
-        desc.className = "crt-term__desc";
-        desc.textContent = repo.description || "no description, just vibes";
-        li.append(a, when, desc);
-        list.append(li);
-      }
+      // Org .profile repos only hold the org page README. Archived ones go last.
+      const data = all
+        .filter((repo) => !repo.name.startsWith("."))
+        .sort((a, b) => a.archived - b.archived);
+      if (!data.length) return note("nothing public yet (・_・;)");
+      list.replaceChildren(...data.map((repo) => repoCard(tpl, repo)));
+      const count = document.getElementById("crt-repos-count");
+      if (count) count.textContent = `all ${data.length} repos`;
     } catch {
-      list.innerHTML = `<li class="crt-term__loading">couldn't reach the api (╥﹏╥)</li>`;
+      note("couldn't reach the api (╥﹏╥)");
+    } finally {
+      list.removeAttribute("aria-busy");
     }
   }
 
@@ -316,6 +360,7 @@
     const btn = event.target.closest("[data-copy]");
     if (!btn) return;
     const label = btn.querySelector("span");
+    if (label) btn.dataset.label ??= label.textContent;
     try {
       await navigator.clipboard.writeText(btn.dataset.copy);
       btn.classList.add("is-done");
@@ -325,7 +370,7 @@
     }
     setTimeout(() => {
       btn.classList.remove("is-done");
-      if (label) label.textContent = "copy";
+      if (label) label.textContent = btn.dataset.label;
     }, 1800);
   });
 
@@ -359,7 +404,7 @@
 
   const start = () => {
     mountEmber();
-    fillRecent();
+    fillRepos();
     monograms();
     greet();
     emptyProfile();
